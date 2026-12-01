@@ -4,7 +4,10 @@
       → 검증 → 틀린 대상만 오류를 붙여 1번 다시 요청 → 대상별 트랜잭션으로 쓰기 + llm_runs 기록.
 
 - 같은 (대상, prompt_version, input_hash) 가 ok 면 건너뛴다. --redo 면 다시 부른다.
-  input_hash 는 렌더링된 시스템 프롬프트 + 그 대상의 입력이라, 프롬프트나 분류 목록이 바뀌면 다시 처리된다.
+  input_hash 는 요청 모델 ID + 렌더링된 시스템 프롬프트 + 그 대상의 입력이라,
+  모델, 프롬프트, 분류 목록 중 하나라도 바뀌면 다시 처리된다.
+  (모델은 응답의 model_version 이 아니라 요청한 ID: 호출 전에 건너뛸지 정해야 하므로)
+- API 오류가 연속으로 max_errors 번 나면 멈춘다 (무료 한도, 서버 과부하에서 헛호출을 계속하지 않게).
 - 다시 요청해도 틀리면 llm_runs 에 invalid 로 남기고 그 대상의 auto 결과는 지운 채 비워 둔다.
 - API 오류(재시도 후에도 실패)는 llm_runs 에 error 로 남기고 기존 결과는 건드리지 않는다.
 """
@@ -39,8 +42,13 @@ class Stats:
     lines: list = field(default_factory=list)
 
 
-def input_hash(system: str, payload: dict) -> str:
+class StopRun(Exception):
+    """연속 API 오류로 실행을 멈춤."""
+
+
+def input_hash(model: str, system: str, payload: dict) -> str:
     h = hashlib.sha256()
+    h.update(model.encode("utf-8") + b"\n")
     h.update(system.encode("utf-8"))
     h.update(json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8"))
     return h.hexdigest()
@@ -48,12 +56,14 @@ def input_hash(system: str, payload: dict) -> str:
 
 class Runner:
     def __init__(self, conn, client, version=PROMPT_VERSION, redo=False, dry_run=False, show_first=False,
-                 printer=print, live=False):
+                 printer=print, live=False, max_errors=3):
         self.conn, self.client, self.version = conn, client, version
         self.redo, self.dry_run, self.show_first = redo, dry_run, show_first
         self.print = printer
         self.live = live                                  # True 면 진행 줄을 바로 출력 (긴 실행에서 멈췄는지 보이게)
         self.taxonomy = load_taxonomy(conn)
+        self.model_id = getattr(client, "model", None) or "dry-run"     # 해시에 넣는 요청 모델 ID
+        self.max_errors, self._errors_in_row = max_errors, 0
         self.stats = Stats()
         self._shown = False
 
@@ -67,7 +77,7 @@ class Runner:
         system = prompts.render(self.version, t.prompt, self.taxonomy)
         todo = []
         for it in t.load(self.conn):
-            it.extra["hash"] = input_hash(system, it.payload)
+            it.extra["hash"] = input_hash(self.model_id, system, it.payload)
             reason = safety.refuse_reason(it.pii_masked, it.file_path)
             if reason:
                 self.stats.refused += 1
@@ -119,7 +129,11 @@ class Runner:
             raw = call(user, items)
         except LLMCallError as e:
             self._record_all(t, items, call_id, "error", str(e), None, 1, model, tokens)
+            self._errors_in_row += 1
+            if self.max_errors and self._errors_in_row >= self.max_errors:
+                raise StopRun(f"API 오류가 {self._errors_in_row}번 연속으로 나서 멈춤 (마지막: {e})")
             return
+        self._errors_in_row = 0
         self._show(system, user, raw)
         outs, errors = self._check(t, items, raw)
 

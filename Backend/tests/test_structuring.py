@@ -231,6 +231,27 @@ def test_same_input_skipped_and_redo(conn):
     assert q(conn, "SELECT count(*) FROM startup_signals WHERE activity_id = 1") == 1   # 지우고 다시 넣음 (중복 없음)
 
 
+def test_model_change_reprocesses(conn):
+    """건너뛰기 기준에 모델 ID 가 들어간다: 같은 입력이라도 모델을 바꾸면 다시 처리."""
+    run(conn, FakeClient(GOOD_ACT))
+    same = FakeClient()
+    assert run(conn, same).skipped == 2 and same.calls == []
+    other = FakeClient(GOOD_ACT)
+    other.model = "other-model"
+    s = run(conn, other)
+    assert (s.done, s.skipped, s.calls) == (2, 0, 1)
+    assert q(conn, "SELECT count(DISTINCT input_hash) FROM llm_runs WHERE target_id = 1") == 2
+
+
+def test_consecutive_api_errors_stop_run(conn):
+    from structuring.runner import StopRun
+    err = LLMCallError("API 오류 429: quota")
+    r = Runner(conn, FakeClient(err, err, err, err), max_errors=2)
+    with pytest.raises(StopRun, match="2번 연속"):
+        r.run(["meetings", "notes"])
+    assert r.stats.error == 2 and len(r.client.calls) == 2              # 2번째 오류에서 멈춤, 메모는 부르지 않음
+
+
 def test_new_prompt_version_replaces_only_auto(conn, monkeypatch):
     run(conn, FakeClient(GOOD_ACT))
     conn.execute("UPDATE activities SET review_status = 'verified' WHERE id = 2")

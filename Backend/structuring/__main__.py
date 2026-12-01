@@ -18,7 +18,7 @@ def connect():
 
 def cmd_run(args) -> int:
     from .llm import GeminiClient
-    from .runner import Runner
+    from .runner import Runner, StopRun
 
     for w in safety.check_data_dir():                 # 실제 데이터면 여기서 멈춘다 (허용 시 경고만)
         print("경고:", w)
@@ -31,7 +31,14 @@ def cmd_run(args) -> int:
     with connect() as conn:
         runner = Runner(conn, client, redo=args.redo, dry_run=args.dry_run, show_first=args.show_first,
                         printer=lambda x: print(x, flush=True), live=True)
-        s = runner.run(names, limit=args.limit)
+        stopped = None
+        try:
+            runner.run(names, limit=args.limit)
+        except StopRun as e:
+            stopped = str(e)
+        s = runner.stats
+    if stopped:
+        print(f"\n[중단] {stopped}. 처리된 것은 저장됨, 다시 실행하면 이어서 처리함")
     print(f"\n처리 {s.done}건, 건너뜀 {s.skipped}건 (이미 처리), 검수됨 {s.protected}건, 거부 {s.refused}건, "
           f"invalid {s.invalid}건, error {s.error}건")
     print(f"호출 {s.calls}회, 토큰 입력 {s.input_tokens:,} / 출력 {s.output_tokens:,} (출력은 생각 토큰 포함)"

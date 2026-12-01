@@ -1,0 +1,65 @@
+[
+  {
+    "id": "I1",
+    "idea": "AI 창업팀과 개발자를 연결하는 팀빌딩·매칭 프로그램",
+    "expected": {
+      "pain_category": "people",
+      "startup_signal_orgs": [
+        "neuron",
+        "growup"
+      ],
+      "programs_with_related_improvement": [
+        "IDEA2025",
+        "CLUB2025",
+        "MENTOR2026H1"
+      ],
+      "staff_notes": [
+        "M03"
+      ],
+      "staff_notes_extra": [
+        "M07",
+        "M09"
+      ]
+    }
+  },
+  {
+    "id": "I2",
+    "idea": "AI 분야 창업 멘토링 확대",
+    "expected": {
+      "trend": "AI 분야 활동 1학기(3~6월) 대비 2학기(9~11월) 증가",
+      "pain_category": "mentoring",
+      "survey_ids": [
+        "A06",
+        "B12",
+        "C03",
+        "C07"
+      ],
+      "programs_with_related_improvement": [
+        "IDEA2025",
+        "MENTOR2026H1"
+      ],
+      "staff_notes": [
+        "M02"
+      ]
+    }
+  },
+  {
+    "id": "I3",
+    "idea": "동아리 서버·클라우드 비용 지원",
+    "expected": {
+      "pain_category": "funding",
+      "orgs": [
+        "lockpick",
+        "codeitda",
+        "neuron",
+        "pixel"
+      ],
+      "survey_ids": [
+        "B06"
+      ],
+      "programs_with_related_improvement": [
+        "CLUB2025"
+      ]
+    }
+  }
+]

@@ -46,6 +46,20 @@ def cmd_files(args) -> int:
     return 0
 
 
+def cmd_staff_notes(args) -> int:
+    from .orgs import OrgIndex
+    from .staff_notes import ingest_staff_notes
+
+    with connect() as conn:
+        out = ingest_staff_notes(conn, args.csv, orgs=OrgIndex.load(conn), dry_run=args.dry_run)
+    for line in out["lines"]:
+        print(line)
+    print()
+    print(f"처리 {out['done']}건, 건너뜀 {out['skipped']}건, 실패 {out['failed']}건"
+          + (" (dry-run: DB에 저장하지 않음)" if args.dry_run else ""))
+    return 0
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="python -m ingest", description="문서 적재 (LLM 없이, LLM 칸은 NULL)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -68,6 +82,11 @@ def build_parser():
                    help="--reprocess 때 LLM 결과, 검수 결과, 창업 신호, 애로사항이 있어도 진행")
     f.add_argument("--dry-run", action="store_true", help="파싱, 결정, 쓰기까지 해 보고 모두 롤백")
     f.set_defaults(func=cmd_files)
+
+    n = sub.add_parser("staff-notes", help="담당자 메모 CSV 적재 (note_id, noted_on, source_type, content)")
+    n.add_argument("csv")
+    n.add_argument("--dry-run", action="store_true")
+    n.set_defaults(func=cmd_staff_notes)
     return p
 
 

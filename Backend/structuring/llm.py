@@ -1,0 +1,114 @@
+"""LLM 호출: 속도 제한, 재시도, 사용량 기록.
+
+google-genai SDK (google-genai 3.6.1 에서 확인). 2026-12-01 에 확인한 공식 문서:
+  - 구조화 출력, usage_metadata, APIError:  https://googleapis.github.io/python-genai/
+      generate_content(config={'response_mime_type': 'application/json', 'response_json_schema': <dict>})
+      response.usage_metadata.prompt_token_count / candidates_token_count / thoughts_token_count
+      errors.APIError: .code (HTTP 상태), .message
+      response.model_version: 응답한 실제 모델 버전 (GenerateContentResponse 필드)
+  - JSON 스키마 지원 범위: https://ai.google.dev/gemini-api/docs/structured-output
+      enum, required, minItems/maxItems 는 지키고 minLength 등은 무시한다 -> 출력은 항상 코드로 다시 검증한다
+  - 모델: https://ai.google.dev/gemini-api/docs/models  (-latest 별칭은 예고 후 바뀜 -> 고정 ID 를 쓴다)
+  - 속도 제한: https://ai.google.dev/gemini-api/docs/rate-limits  (한도 초과 시 오류, "Wait and retry")
+
+temperature 는 설정하지 않는다. https://ai.google.dev/gemini-api/docs/gemini-3 (Gemini 3.6 변경 사항):
+  "temperature, top_p, and top_k are deprecated and ignored. In future model generations, supplying these
+  parameters returns an HTTP 400 error." Gemini 3.6 Flash 이후 모든 모델에 적용된다 (3.8 Flash 포함).
+  결과를 일정하게 하려면 시스템 지시에 규칙을 구체적으로 쓴다 (같은 문서의 권고).
+
+재시도는 SDK 의 HttpRetryOptions 대신 여기서 직접 한다: 문서에 필드 이름만 있고 동작·기본값 설명이 없어서.
+"""
+import json
+import os
+import random
+import time
+from dataclasses import dataclass
+
+from ingest import config
+
+RETRY_CODES = {429, 500, 502, 503, 504}
+
+
+@dataclass
+class LLMResult:
+    text: str
+    input_tokens: int
+    output_tokens: int          # 답변 + 생각(thinking) 토큰 (둘 다 출력 요금)
+    model: str                  # 응답의 model_version, 없으면 요청한 모델 ID
+
+
+class RateLimiter:
+    """분당 호출 수 제한: 호출 사이에 60/RPM 초 간격을 둔다."""
+
+    def __init__(self, rpm: int, clock=time.monotonic, sleep=time.sleep):
+        self.interval = 60.0 / rpm if rpm and rpm > 0 else 0.0
+        self.clock, self.sleep = clock, sleep
+        self.last = None
+
+    def wait(self):
+        if self.last is not None and self.interval:
+            delay = self.last + self.interval - self.clock()
+            if delay > 0:
+                self.sleep(delay)
+        self.last = self.clock()
+
+
+class LLMCallError(Exception):
+    """재시도 후에도 실패한 API 호출 (llm_runs.status='error')."""
+
+
+def call_with_retry(fn, limiter: RateLimiter, attempts=5, base_delay=2.0, sleep=time.sleep, on_retry=None):
+    """429, 5xx 는 지수 백오프(2, 4, 8, 16초 + 지터)로 다시 부른다. 그 밖의 오류는 바로 실패."""
+    from google.genai import errors
+
+    for i in range(attempts):
+        limiter.wait()
+        try:
+            return fn()
+        except errors.APIError as e:
+            code = getattr(e, "code", None)
+            if code not in RETRY_CODES or i == attempts - 1:
+                raise LLMCallError(f"API 오류 {code}: {getattr(e, 'message', None) or e}") from e
+            delay = base_delay * (2 ** i) + random.uniform(0, 1)
+            if on_retry:
+                on_retry(code, delay)
+            sleep(delay)
+    raise LLMCallError("재시도 횟수 초과")
+
+
+class GeminiClient:
+    def __init__(self, model=None, rpm=None, api_key=None, on_retry=None):
+        from google import genai
+
+        config.load_env()
+        self.model = model or os.environ.get("GEMINI_MODEL", "").split("#")[0].strip()
+        if not self.model:
+            raise SystemExit("GEMINI_MODEL 이 없습니다 (.env)")
+        key = api_key or os.environ.get("GEMINI_API_KEY")
+        if not key:
+            raise SystemExit("GEMINI_API_KEY 가 없습니다 (.env)")
+        rpm = rpm if rpm is not None else int(os.environ.get("LLM_RPM", "10").split("#")[0].strip() or 10)
+        self.limiter = RateLimiter(rpm)
+        self.client = genai.Client(api_key=key)     # 키를 명시: GOOGLE_API_KEY 가 따로 있어도 그쪽이 쓰이지 않게
+        self.on_retry = on_retry
+
+    def generate(self, system: str, user: str, schema: dict) -> LLMResult:
+        from google.genai import types
+
+        cfg = types.GenerateContentConfig(system_instruction=system, response_mime_type="application/json",
+                                          response_json_schema=schema)
+        resp = call_with_retry(
+            lambda: self.client.models.generate_content(model=self.model, contents=user, config=cfg),
+            self.limiter, on_retry=self.on_retry)
+        u = resp.usage_metadata
+        out_tokens = (getattr(u, "candidates_token_count", 0) or 0) + (getattr(u, "thoughts_token_count", 0) or 0)
+        return LLMResult(text=resp.text or "", input_tokens=getattr(u, "prompt_token_count", 0) or 0,
+                         output_tokens=out_tokens, model=getattr(resp, "model_version", None) or self.model)
+
+
+def parse_json(text: str):
+    """응답 텍스트 → JSON. 실패하면 ValueError (검증 실패와 같이 취급해 한 번 다시 요청)."""
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"JSON 이 아님: {e.msg} (위치 {e.pos})")

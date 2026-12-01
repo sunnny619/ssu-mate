@@ -412,9 +412,12 @@ def test_vocab_matches_db_checks(conn):
 def test_all_prompts_render(conn):
     from structuring.vocab import load_taxonomy
     tax = load_taxonomy(conn)
-    for name in prompts.NAMES:
-        text = prompts.render("v1", name, tax)
-        assert "{{" not in text and "목록에 없는 값은 쓰지 않는다" in text
+    versions = sorted(d.name for d in prompts.DIR.iterdir() if d.is_dir() and d.name.startswith("v"))
+    assert "v1" in versions and "v2" in versions
+    for v in versions:
+        for name in prompts.NAMES:
+            text = prompts.render(v, name, tax)
+            assert "{{" not in text and "목록에 없는 값은 쓰지 않는다" in text, (v, name)
 
 
 def test_fewshot_examples_not_from_fake_data():
@@ -428,8 +431,9 @@ def test_fewshot_examples_not_from_fake_data():
     with open(FAKE / "startup_center" / "survey_responses.csv", encoding="utf-8-sig") as f:
         corpus += [r["free_text"] for r in csv.DictReader(f)]
     big = "\n".join(re.sub(r"\s+", "", t or "") for t in corpus)
-    for name in prompts.NAMES:
-        text = (prompts.DIR / "v1" / f"{name}.md").read_text(encoding="utf-8")
+    for f in sorted(prompts.DIR.glob("v*/*.md")):
+        name = f"{f.parent.name}/{f.name}"
+        text = f.read_text(encoding="utf-8")
         example = text.split("## 예시", 1)[1]
         for s in re.findall(r'"([^"{}]{12,})"', example):
             sq = re.sub(r"\s+", "", s)

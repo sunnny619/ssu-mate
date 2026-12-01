@@ -8,4 +8,5 @@ LLM 칸과 해석 테이블(activity_topics, startup_signals, pain_points)을 �
 LLM 출력은 코드로 검증한다(목록 밖 값, 본문에 없는 인용은 거부).
 """
 
-PROMPT_VERSION = "v1"     # 프롬프트를 바꾸면 prompts/v2 를 새로 만들고 여기를 바꾼다 (v1 파일은 수정하지 않는다)
+PROMPT_VERSION = "v2"     # 프롬프트를 바꾸면 prompts/v<n+1> 을 새로 만들고 여기를 바꾼다 (이전 버전 파일은 수정하지 않는다)
+                          # v2: prompts/DEFINITIONS.md (2026-12-01) 반영

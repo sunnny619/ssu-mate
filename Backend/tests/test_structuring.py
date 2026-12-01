@@ -243,6 +243,18 @@ def test_model_change_reprocesses(conn):
     assert q(conn, "SELECT count(DISTINCT input_hash) FROM llm_runs WHERE target_id = 1") == 2
 
 
+def test_switch_back_to_first_model_reprocesses(conn):
+    """A 로 처리 → B 로 덮어씀 → 다시 A: 예전 A 기록이 ok 라도 지금 결과는 B 것이므로 다시 처리한다."""
+    run(conn, FakeClient(GOOD_ACT))
+    other = FakeClient(GOOD_ACT)
+    other.model = "other-model"
+    run(conn, other)
+    back = FakeClient(GOOD_ACT)
+    s = run(conn, back)
+    assert (s.done, s.skipped) == (2, 0)
+    assert run(conn, FakeClient()).skipped == 2                        # 이제 마지막 기록이 A 라서 건너뜀
+
+
 def test_consecutive_api_errors_stop_run(conn):
     from structuring.runner import StopRun
     err = LLMCallError("API 오류 429: quota")

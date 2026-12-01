@@ -98,10 +98,12 @@ class Runner:
             self.run_unit(t, system, unit)
 
     def _already_ok(self, t, it) -> bool:
-        return self.conn.execute(
-            """SELECT 1 FROM llm_runs WHERE target_table = %s AND target_id = %s AND prompt_version = %s
-               AND input_hash = %s AND status = 'ok' LIMIT 1""",
-            (t.table, it.target_id, self.version, it.extra["hash"])).fetchone() is not None
+        """그 대상의 **마지막** 기록이 같은 버전, 같은 입력 해시로 ok 일 때만 건너뛴다.
+        (예전 ok 기록만 보면, 다른 모델이 결과를 덮어쓴 뒤 원래 모델로 돌아왔을 때 덮어쓴 결과가 남는다)"""
+        last = self.conn.execute(
+            """SELECT prompt_version, input_hash, status FROM llm_runs WHERE target_table = %s AND target_id = %s
+               ORDER BY id DESC LIMIT 1""", (t.table, it.target_id)).fetchone()
+        return last == (self.version, it.extra["hash"], "ok")
 
     # ── 호출 1번 (+ 다시 요청 1번) ──
     def run_unit(self, t, system, items):

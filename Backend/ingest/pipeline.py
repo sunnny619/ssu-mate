@@ -12,7 +12,7 @@ import psycopg
 
 from parsers import parse
 
-from . import club
+from . import center, club
 from .context import CLUB_TYPES, Job
 from .orgs import OrgIndex, resolve_org
 
@@ -154,7 +154,9 @@ class Runner:
     def raw_text(self, doc_type, records, names):
         if doc_type in CLUB_TYPES:
             return club.raw_text(doc_type, records, names)
-        return None
+        if doc_type in center.RANK and records:
+            return center.raw_text(records[0])
+        return None      # 만족도: 응답은 survey_responses 에 있다
 
     def save_document(self, existing_id, d, warnings) -> int:
         conn = self.conn
@@ -205,14 +207,27 @@ class Runner:
             return f"활동 {club.write_activities(self.conn, doc_id, d['org_id'], records)}건"
         if t == "meeting_minutes":
             return f"회의 {club.write_meetings(self.conn, doc_id, d['org_id'], records, d['names'])}건"
+        if t in center.RANK:
+            if d["program"]:
+                warnings.append("--program 은 만족도 응답에만 씀 (내부 문서는 사업명, 연도, 기수로 연결)")
+            return center.write_internal(self.conn, doc_id, t, records[0], warnings)
+        if t == "survey_result":
+            try:
+                return center.write_survey(self.conn, doc_id, records, d["program"])
+            except center.ProgramNotFound as e:
+                raise IngestError(str(e))
         raise IngestError(f"아직 적재하지 않는 문서 종류: {t}")
 
     def delete_content(self, doc_id):
-        """재처리 전 이 문서에서 나온 행을 지운다 (activities 를 지우면 activity_topics, startup_signals 도 CASCADE)."""
+        """재처리 전 이 문서에서 나온 행을 지운다 (activities 를 지우면 activity_topics, startup_signals 도 CASCADE).
+        사업(programs) 행은 지우지 않는다: 다른 문서와 공유하고, 다시 넣을 때 연결 규칙대로 채운다."""
         # 애로사항은 회의(meeting_id) 없이 문서에 바로 붙은 것도 있다: 본문이 바뀌면 인용이 어긋나므로 함께 지운다
         for sql in ("DELETE FROM pain_points WHERE document_id = %s",
                     "DELETE FROM activities WHERE document_id = %s",
-                    "DELETE FROM meetings WHERE document_id = %s"):
+                    "DELETE FROM meetings WHERE document_id = %s",
+                    "DELETE FROM survey_responses WHERE document_id = %s",
+                    "DELETE FROM participant_stats WHERE document_id = %s",
+                    "DELETE FROM program_documents WHERE document_id = %s"):
             self.conn.execute(sql, (doc_id,))
 
     # ── --reprocess 안전장치 ──

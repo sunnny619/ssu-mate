@@ -16,3 +16,13 @@ def db_unavailable(reason: str):
         pytest.skip(f"{reason} ({SKIP_DB_ENV}=1)")
     pytest.fail(f"{reason} -- docker compose up -d 로 DB를 띄우거나, DB 테스트를 빼려면 {SKIP_DB_ENV}=1",
                 pytrace=False)
+
+
+def pytest_collection_modifyitems(config, items):
+    """@pytest.mark.llm 은 RUN_LLM_TESTS=1 일 때만 (실제 API 호출, 비용, 네트워크)."""
+    if os.environ.get("RUN_LLM_TESTS") == "1":
+        return
+    skip = pytest.mark.skip(reason="실제 LLM API 테스트: RUN_LLM_TESTS=1 일 때만")
+    for item in items:
+        if "llm" in item.keywords:
+            item.add_marker(skip)

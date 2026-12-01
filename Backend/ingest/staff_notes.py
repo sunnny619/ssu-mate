@@ -40,7 +40,8 @@ def ingest_staff_notes(conn, path, orgs=None, dry_run=False) -> dict:
                     out["lines"].append(f"[건너뜀] {ref}: 중복 (staff_notes.id={dup[0]})")
                     continue
                 nid = conn.execute(
-                    "INSERT INTO staff_notes (noted_on, source_type, content, org_id) VALUES (%s, %s, %s, %s) RETURNING id",
+                    "INSERT INTO staff_notes (noted_on, source_type, content, org_id, pii_masked) "
+                    "VALUES (%s, %s, %s, %s, true) RETURNING id",
                     (noted_on, source_type, content, org_id)).fetchone()[0]
                 out["done"] += 1
                 out["lines"].append(f"[처리] {ref} #{nid}")

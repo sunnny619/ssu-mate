@@ -8,3 +8,6 @@ alembic>=1.13
 sqlalchemy>=2.0
 psycopg[binary]>=3.2
 python-dotenv>=1.0
+
+# LLM 구조화 (structuring)
+google-genai>=3.6

@@ -60,6 +60,19 @@ def cmd_staff_notes(args) -> int:
     return 0
 
 
+def cmd_link_surveys(args) -> int:
+    from .link_surveys import link_surveys
+
+    with connect() as conn:
+        out = link_surveys(conn, dry_run=args.dry_run)
+    for line in out["unmatched"]:
+        print("[연결 못 함]", line)
+    print()
+    print(f"연결 {out['linked']}건, 이미 연결됨 {out['already']}건, 연결 못 함 {len(out['unmatched'])}건"
+          + (" (dry-run: DB에 저장하지 않음)" if args.dry_run else ""))
+    return 0
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="python -m ingest", description="문서 적재 (LLM 없이, LLM 칸은 NULL)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -87,6 +100,10 @@ def build_parser():
     n.add_argument("csv")
     n.add_argument("--dry-run", action="store_true")
     n.set_defaults(func=cmd_staff_notes)
+
+    k = sub.add_parser("link-surveys", help="만족도 응답의 사업명, 연도, 기수(extra)로 program_id 채우기")
+    k.add_argument("--dry-run", action="store_true")
+    k.set_defaults(func=cmd_link_surveys)
     return p
 
 

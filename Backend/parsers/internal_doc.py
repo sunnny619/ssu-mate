@@ -36,8 +36,8 @@ def mask(text: str) -> str:
 
 # ── 섹션 제목 판별 ──
 H1_NUM = re.compile(r"^(\d{1,2})\.\s*(?!\d)(\S.*)$")            # 1. 사업 개요   (1.5 같은 소수 제외)
-H1_ROMAN = re.compile(r"^([IVX]{1,4}|[Ⅰ-Ⅻ])\.?\s+(\S.*)$")      # Ⅰ. 추진 배경
-H1_BOX = re.compile(r"^[□■]\s*(\S.*)$")                           # □ 사업 개요
+H1_ROMAN = re.compile(r"^([IVX]{1,4}|[\u2160-\u216b])\.?\s+(\S.*)$")      # Ⅰ. 추진 배경
+H1_BOX = re.compile(r"^[\u25a1\u25a0]\s*(\S.*)$")                           # □ 사업 개요
 H2_KOR = re.compile(r"^([가-하])\.\s*(\S.*)$")                     # 가. 목적
 SENTENCE_END = re.compile(r"(다|음|함|임|것|됨|니다)[.)]?$")   # "개요"의 요는 제외
 KOR_ORDER = "가나다라마바사아자차카타파하"
@@ -70,7 +70,7 @@ def heading_level(line: str, state: dict):
 
 # ── 값 해석 ──
 def norm_label(s: str) -> str:
-    return re.sub(r"\(.*?\)|\s+|[:：·]", "", s or "")
+    return re.sub(r"\(.*?\)|\s+|[:：\u00b7]", "", s or "")
 
 
 LABELS = {  # 정규화한 표 라벨 → 칸

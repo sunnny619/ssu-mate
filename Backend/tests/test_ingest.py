@@ -99,7 +99,8 @@ def loaded(conn):
 def test_club_documents(conn, loaded):
     where = "FROM documents WHERE source = 'club_union'"
     assert q(conn, f"SELECT count(*) {where}") == 60                         # 중복 1건 건너뜀
-    assert q(conn, f"SELECT count(*) {where} AND is_current") == 59          # 수정본이 이전 버전을 내림
+    # 현재 버전 56 = 60 - 수정본에 대체된 1 - 같은 동아리·같은 달의 경계 사례 3 (검수 필요, 현재 버전 아님)
+    assert q(conn, f"SELECT count(*) {where} AND is_current") == 56
     assert q(conn, f"SELECT count(*) {where} AND extraction_status = 'failed'") == 2
     assert q(conn, f"SELECT count(*) {where} AND NOT pii_masked") == 0
 
@@ -111,6 +112,24 @@ def test_activities_and_meetings(conn, loaded):
                       WHERE d.org_resolved_by = 'upload_context'""") == 5
     # LLM 칸은 비어 있다
     assert q(conn, "SELECT count(*) FROM activities WHERE structured_at IS NOT NULL OR title IS NOT NULL") == 0
+
+
+def test_same_club_month_not_auto_replaced(conn, loaded):
+    """같은 동아리, 같은 보고 월의 활동보고서가 다른 URL 로 들어오면 자동 대체하지 않고 검수 필요로 남긴다."""
+    rows = conn.execute("""SELECT file_path, is_current, extraction_status FROM documents
+                           WHERE needs_review ORDER BY file_path""").fetchall()
+    assert rows == [("edge_cases/growup_2026-09_long_body.pdf", False, "done"),
+                    ("edge_cases/lockpick_2026-08_scanned.pdf", False, "failed"),
+                    ("edge_cases/pixel_2026-04_blank_fields.pdf", False, "failed")]
+    assert q(conn, "SELECT count(*) FROM documents WHERE needs_review AND review_reason LIKE '%%자동 대체하지 않음%%'") == 3
+    # 원본은 그대로 현재 버전, 같은 활동이 현재 문서에 두 번 들어가지 않는다
+    for f in ("growup_2026-09", "lockpick_2026-08", "pixel_2026-04"):
+        assert q(conn, "SELECT is_current FROM documents WHERE file_path = %s",
+                 (f"club_union/activity_reports/{f}.pdf",)) is True
+    assert q(conn, """SELECT count(*) FROM (SELECT d.org_id, d.report_month FROM documents d
+                      WHERE d.doc_type = 'activity_report' AND d.is_current GROUP BY 1, 2 HAVING count(*) > 1) x""") == 0
+    # 같은 URL 수정본(v2)은 예전처럼 대체 (검수 필요 아님)
+    assert q(conn, "SELECT needs_review FROM documents WHERE file_path = 'edge_cases/codeitda_2026-05_v2.pdf'") is False
 
 
 def test_version_chain(conn, loaded):
@@ -132,6 +151,7 @@ def test_startup_center(conn, loaded):
     assert q(conn, "SELECT count(*) FROM survey_responses WHERE extra ? 'program_name'") == 45
     assert q(conn, "SELECT count(*) FROM programs") == 3
     assert q(conn, "SELECT count(*) FROM staff_notes") == 9
+    assert q(conn, "SELECT count(*) FROM staff_notes WHERE NOT pii_masked") == 0
 
 
 def test_club2025_plan_then_result(conn, loaded):
@@ -278,6 +298,41 @@ def test_program_option(conn, loaded, capsys):
     # 원래대로 (연결 없이)
     cli(["files", str(SURVEY), "--manifest", m, "--reprocess"])
     assert _survey_link(conn) == (45, 0, None)
+
+
+def test_link_surveys(conn, loaded, capsys):
+    """extra 의 사업명, 연도, 기수로 program_id 채우기: 가상 데이터 45건 모두 3개 사업에 15건씩."""
+    from ingest.link_surveys import link_surveys
+    assert cli(["link-surveys", "--dry-run"]) == 0
+    assert q(conn, "SELECT count(program_id) FROM survey_responses") == 0          # dry-run 은 저장 안 함
+    assert cli(["link-surveys"]) == 0
+    assert "연결 45건" in capsys.readouterr().out
+    rows = conn.execute("""SELECT p.name, p.program_year, count(*) FROM survey_responses r
+                           JOIN programs p ON p.id = r.program_id GROUP BY 1, 2""").fetchall()
+    assert sorted(rows) == sorted([("SSU 창업아이디어 경진대회", 2025, 15), ("창업동아리 육성 지원사업", 2025, 15),
+                                   ("창업 멘토링 데이", 2026, 15)])
+    # 응답의 사업 키(group_key)와 연결된 사업이 서로 어긋나지 않는다
+    assert q(conn, """SELECT count(DISTINCT (group_key, program_id)) FROM survey_responses""") == 3
+    # 다시 실행해도 그대로 (이미 연결된 것은 건드리지 않음)
+    assert link_surveys(conn) == {"linked": 0, "already": 45, "unmatched": []}
+
+
+def test_link_surveys_reports_unmatched(conn, loaded):
+    """맞는 사업이 없거나 여럿이면 채우지 않고 목록으로 보고한다."""
+    from ingest.link_surveys import link_surveys
+    doc = q(conn, "SELECT id FROM documents WHERE doc_type = 'survey_result'")
+    try:
+        with conn.transaction():
+            conn.execute("""INSERT INTO survey_responses (document_id, row_no, response_id, extra) VALUES
+                (%s, 900, 'X1', '{"program_name": "없는 사업", "program_year": "2025"}'),
+                (%s, 901, 'X2', '{"program_name": "창업 멘토링 데이"}')""", (doc, doc))
+            out = link_surveys(conn)
+            assert out["linked"] == 0 and len(out["unmatched"]) == 2
+            assert "맞는 사업이 없음" in out["unmatched"][0] and "연도가 없음" in out["unmatched"][1]
+            assert q(conn, "SELECT count(*) FROM survey_responses WHERE row_no >= 900 AND program_id IS NOT NULL") == 0
+            raise psycopg.Rollback()
+    finally:
+        assert q(conn, "SELECT count(*) FROM survey_responses WHERE row_no >= 900") == 0
 
 
 # ── 사업 연결 규칙 (가상 레코드, 롤백) ──

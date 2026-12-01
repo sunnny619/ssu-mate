@@ -1,6 +1,13 @@
 # -*- coding: utf-8 -*-
 """SSU MATE 가상 데이터 생성기 (실제 연합회 양식 기준)
 
+    python build.py                 # 전부 새로 생성 (out/ssu_mate_fake_data, PDF 렌더링에 google-chrome, pdftoppm 필요)
+    python build.py --labels-only   # data/fake 의 PDF, CSV, manifest 는 그대로 두고
+                                    # eval/labels.json, eval/expected_stats.json 만 다시 생성 (정답 수정용)
+
+--labels-only 는 같은 순서로 같은 계산을 하고 파일 쓰기만 건너뛴다. 난수는 name(), next_url() 에서만 쓰므로
+(seed 고정) 정답 수정이 없으면 기존 labels.json, expected_stats.json 과 바이트까지 같게 나와야 한다.
+
 활동보고서: PDF 1개 = 동아리·월 1개, 1페이지 = 활동 1건 (일시/소속/활동장소/참여인원/활동내용/자료첨부)
 회의록:     동아리 정기회의 "'동아리명' 제N차 회의록" (보고안건/단위보고/논의안건/기타안건 + 일정공유)
 """
@@ -14,7 +21,9 @@ from data_clubs import CLUBS, PROJECTS, REPORTS, REPORTS_V2, ROOMS, A
 from data_minutes import CLUB_MEETINGS
 from data_center import SURVEY, PROGRAMS, STAFF_NOTES, ABSTAIN_QUESTIONS, PLANNING_IDEAS
 
-ROOT = HERE / "out" / "ssu_mate_fake_data"
+LABELS_ONLY = "--labels-only" in sys.argv
+# --labels-only: 저장소의 data/fake (generator 의 부모 폴더) 에 있는 기존 파일을 읽기만 한다
+ROOT = HERE.parent if LABELS_ONLY else HERE / "out" / "ssu_mate_fake_data"
 TMP = HERE / "tmp_html"
 random.seed(20261201)
 
@@ -256,6 +265,8 @@ def doc_page(title, body):
 
 
 def render(html_text, out_pdf):
+    if LABELS_ONLY:              # PDF 는 이미 있다
+        return
     TMP.mkdir(exist_ok=True)
     src = TMP / (out_pdf.stem + ".html")
     src.write_text(html_text, encoding="utf-8")
@@ -353,12 +364,12 @@ def plan_html():
 
 # ── 메인 ──
 def main():
-    if ROOT.exists():
+    if ROOT.exists() and not LABELS_ONLY:
         shutil.rmtree(ROOT)
     manifest, labels_docs, labels_acts, labels_meet = [], [], [], []
 
     def add_doc(path, source, doc_type, org, month, url, note="", org_in_doc=True, extra=None):
-        rel = str(path.relative_to(ROOT))
+        rel = path.relative_to(ROOT).as_posix()
         row = {"file": rel, "source": source, "doc_type": doc_type,
                "org_name_upload": CLUBS[org]["name"] if org else "",
                "report_month": f"{month[0]}-{month[1]:02d}-01" if month else "",
@@ -457,18 +468,21 @@ def main():
     rel = add_doc(out, "startup_center", "operation_plan", None, None, "", title, extra={"program": "CLUB2025"})
     next(p for p in prog_labels if p["key"] == "CLUB2025")["documents"].insert(0, rel)
 
-    with open(center / "survey_responses.csv", "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["response_id", "program_key", "program_name", "program_year", "cohort", "score", "scale", "free_text"])
-        for key, rows in SURVEY.items():
-            p = PROGRAMS[key]
-            for rid, sc, txt, _ in rows:
-                w.writerow([rid, key, p["name"], p["year"], p["cohort"], sc, 5, txt])
+    if not LABELS_ONLY:
+        with open(center / "survey_responses.csv", "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["response_id", "program_key", "program_name", "program_year", "cohort", "score", "scale",
+                        "free_text"])
+            for key, rows in SURVEY.items():
+                p = PROGRAMS[key]
+                for rid, sc, txt, _ in rows:
+                    w.writerow([rid, key, p["name"], p["year"], p["cohort"], sc, 5, txt])
     add_doc(center / "survey_responses.csv", "startup_center", "survey_result", None, None, "", "만족도 서술형 응답 45건")
-    with open(center / "staff_notes.csv", "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["note_id", "noted_on", "source_type", "content"])
-        w.writerows([r[:4] for r in STAFF_NOTES])
+    if not LABELS_ONLY:
+        with open(center / "staff_notes.csv", "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["note_id", "noted_on", "source_type", "content"])
+            w.writerows([r[:4] for r in STAFF_NOTES])
 
     # 4) 경계 사례
     edge = ROOT / "edge_cases"
@@ -483,20 +497,22 @@ def main():
     edge_notes.append((rel, "새 버전으로 저장. 스터디 인원 '10여 명'→'10명', 대동제 부스 페이지 추가"))
     # 4-2 바이트까지 같은 중복
     out = edge / "growup_2026-03_duplicate.pdf"
-    shutil.copy(ROOT / "club_union/activity_reports/growup_2026-03.pdf", out)
+    if not LABELS_ONLY:
+        shutil.copy(ROOT / "club_union/activity_reports/growup_2026-03.pdf", out)
     add_doc(out, "club_union", "activity_report", "growup", (2026, 3), report_urls[("growup", 3)],
             "원본과 바이트까지 같음 → 해시가 같으니 건너뜀")
-    edge_notes.append((str(out.relative_to(ROOT)), "건너뜀 (content_hash 중복)"))
+    edge_notes.append((out.relative_to(ROOT).as_posix(), "건너뜀 (content_hash 중복)"))
     # 4-3 스캔본
     src = ROOT / "club_union/activity_reports/lockpick_2026-08.pdf"
-    png = TMP / "scan"
-    subprocess.run(["pdftoppm", "-r", "110", "-png", "-singlefile", str(src), str(png)], check=True)
-    from PIL import Image
-    img = Image.open(str(png) + ".png").convert("L").rotate(0.7, expand=True, fillcolor=255)
     out = edge / "lockpick_2026-08_scanned.pdf"
-    img.save(out, "PDF", resolution=110)
+    if not LABELS_ONLY:
+        png = TMP / "scan"
+        subprocess.run(["pdftoppm", "-r", "110", "-png", "-singlefile", str(src), str(png)], check=True)
+        from PIL import Image
+        img = Image.open(str(png) + ".png").convert("L").rotate(0.7, expand=True, fillcolor=255)
+        img.save(out, "PDF", resolution=110)
     add_doc(out, "club_union", "activity_report", "lockpick", (2026, 8), next_url(), "이미지만 있는 스캔본")
-    edge_notes.append((str(out.relative_to(ROOT)), "실패 1건: 일시 항목을 찾지 못함 (텍스트 없음 → OCR 대상)"))
+    edge_notes.append((out.relative_to(ROOT).as_posix(), "실패 1건: 일시 항목을 찾지 못함 (텍스트 없음 → OCR 대상)"))
     # 4-4 빈 칸
     pages = all_pages[("pixel", 4)]
     out = edge / "pixel_2026-04_blank_fields.pdf"
@@ -524,10 +540,11 @@ def main():
     edge_notes.append((rel, "activity_date 2025-12-29, activity_end_date 2026-01-03 (해 넘김)"))
 
     # manifest
-    with open(ROOT / "manifest.csv", "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(manifest[0].keys()))
-        w.writeheader()
-        w.writerows(manifest)
+    if not LABELS_ONLY:
+        with open(ROOT / "manifest.csv", "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(manifest[0].keys()))
+            w.writeheader()
+            w.writerows(manifest)
 
     # 5) 정답 라벨
     survey_labels = [{"response_id": rid, "program": key, "mentioned_month": None,
@@ -535,6 +552,9 @@ def main():
                      for key, rows in SURVEY.items() for rid, _, txt, cats in rows]
     note_labels = [{"note_id": a, "noted_on": b, "source_type": c, "content": d,
                     "pain_points": [{"category": x, "quote": d} for x in e]} for a, b, c, d, e in STAFF_NOTES]
+    # 정의(DEFINITIONS.md)에 맞춘 정답 수정: data_label_fixes.py (PDF 와 어긋나지 않게 정답을 쓸 때만 덮어씀)
+    import data_label_fixes
+    fix_rows = data_label_fixes.apply(labels_acts, labels_meet, survey_labels, note_labels)
     labels = {
         "_readme": ("가상 데이터의 정답. 파서 칸(page_no~body)은 파서 출력과 그대로 비교하고, "
                     "llm 아래 칸은 LLM 구조화 결과와 비교한다. 인용문은 마스킹 전 원문 기준."),
@@ -554,10 +574,13 @@ def main():
     ev = ROOT / "eval"
     ev.mkdir(exist_ok=True)
     (ev / "labels.json").write_text(json.dumps(labels, ensure_ascii=False, indent=2), encoding="utf-8")
-    (ev / "abstain_questions.json").write_text(json.dumps(
-        [{"id": a, "question": b, "why_no_answer": c} for a, b, c in ABSTAIN_QUESTIONS],
-        ensure_ascii=False, indent=2), encoding="utf-8")
-    (ev / "planning_ideas.json").write_text(json.dumps(PLANNING_IDEAS, ensure_ascii=False, indent=2), encoding="utf-8")
+    (ev / "LABEL_CHANGES.md").write_text(data_label_fixes.changes_markdown(fix_rows), encoding="utf-8")
+    if not LABELS_ONLY:
+        (ev / "abstain_questions.json").write_text(json.dumps(
+            [{"id": a, "question": b, "why_no_answer": c} for a, b, c in ABSTAIN_QUESTIONS],
+            ensure_ascii=False, indent=2), encoding="utf-8")
+        (ev / "planning_ideas.json").write_text(json.dumps(PLANNING_IDEAS, ensure_ascii=False, indent=2),
+                                                encoding="utf-8")
 
     # 6) 기대 집계 (기본 세트 = club_union 폴더, version 1)
     base = [a for a in labels_acts if a["version"] == 1 and a["doc"].startswith("club_union/")]

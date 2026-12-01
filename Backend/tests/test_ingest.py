@@ -132,6 +132,7 @@ def test_startup_center(conn, loaded):
     assert q(conn, "SELECT count(*) FROM survey_responses WHERE extra ? 'program_name'") == 45
     assert q(conn, "SELECT count(*) FROM programs") == 3
     assert q(conn, "SELECT count(*) FROM staff_notes") == 9
+    assert q(conn, "SELECT count(*) FROM staff_notes WHERE NOT pii_masked") == 0
 
 
 def test_club2025_plan_then_result(conn, loaded):

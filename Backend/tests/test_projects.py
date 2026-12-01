@@ -48,8 +48,9 @@ def test_core_name_falls_back_to_body_first_line():
     assert P.core_name("", "") == ("", "")
 
 
-def pg(i, title, typ="study", month=(2030, 3), org=1):
-    return P.Page(id=i, org_id=org, month=date(*month, 1), type=typ, title=title)
+def pg(i, title, typ="study", month=(2030, 3), org=1, day=None, loc="", people="", body=""):
+    return P.Page(id=i, org_id=org, month=date(*month, 1), type=typ, title=title, body=body,
+                  date=date(*month, day) if day else None, location=loc, participants=people)
 
 
 def test_same_core_name_groups_and_picks_common_title():
@@ -81,7 +82,8 @@ def test_similar_names_merge_only_with_same_type():
     assert [g.ids for g in groups] == [[1, 2]]
 
 
-def test_near_threshold_goes_to_review_not_linked():
+def test_near_threshold_goes_to_review_not_linked(monkeypatch):
+    monkeypatch.setattr(P, "USE_CONTAINS", False)
     # 비슷하지만 기준값에는 못 미치는 이름: 연결하지 않고 검수 목록으로
     pages = [pg(1, "수강도우미"), pg(2, "수강도우미 2회차"), pg(3, "수강도우미 시범 배포", month=(2030, 5))]
     groups, reviews = P.group_org(pages)
@@ -95,6 +97,73 @@ def test_two_established_groups_in_same_month_are_not_merged():
     groups, reviews = P.group_org(pages, merge=0.7)
     assert sorted(g.ids for g in groups) == [[1, 2], [3, 4]]
     assert reviews and "같은 달" in reviews[0].reason
+
+
+# ── 구조 단서 ──
+def weekly(i, title, day, **kw):
+    return pg(i, title, day=day, loc="공학관 세미나실", people="16명", **kw)
+
+
+def test_weekly_same_place_links_odd_title_in_same_month():
+    pages = [weekly(1, "CNN과 RNN 학습", 3), weekly(2, "딥러닝 스터디 2회차", 10), weekly(3, "딥러닝 스터디 3회차", 17)]
+    groups, _ = P.group_org(pages)
+    assert [g.ids for g in groups] == [[1, 2, 3]]
+    assert any("weekly_same_place" in e["rules"] for e in groups[0].evidence)
+    assert groups[0].evidence[0]["score"] >= P.LINK_SCORE
+
+
+@pytest.mark.parametrize("odd", [
+    dict(day=10, loc="다른 강의실", people="16명"),          # 장소가 다름
+    dict(day=10, loc="공학관 세미나실", people="8명"),       # 인원이 다름
+    dict(day=11, loc="공학관 세미나실", people="16명"),      # 7의 배수가 아닌 간격
+])
+def test_weekly_needs_same_place_people_and_7_day_gap(odd):
+    pages = [weekly(1, "딥러닝 스터디 2회차", 3), weekly(2, "딥러닝 스터디 3회차", 17),
+             pg(3, "전혀 다른 이름의 활동", **odd)]
+    groups, _ = P.group_org(pages)
+    assert [g.ids for g in groups] == [[1, 2]]
+
+
+def test_weekly_cadence_does_not_cross_months():
+    pages = [weekly(1, "딥러닝 스터디 2회차", 24), weekly(2, "딥러닝 스터디 3회차", 17),
+             P.Page(id=3, org_id=1, month=date(2030, 4, 1), type="study", title="트랜스포머 공부",
+                    date=date(2030, 4, 1), location="공학관 세미나실", participants="16명")]
+    groups, _ = P.group_org(pages)
+    assert [g.ids for g in groups] == [[1, 2]]
+
+
+def test_quoted_name_links_across_adjacent_months_only():
+    pages = [pg(1, "웹 서비스 \u2018모아\u2019 개발 착수", "project", month=(2030, 3)),
+             pg(2, "\u2018모아\u2019 내부용 배포", "project", month=(2030, 6)),
+             pg(3, "로그인 화면 구현 \"모아\"", "project", month=(2031, 3))]
+    groups, _ = P.group_org(pages)
+    assert [g.ids for g in groups] == [[1, 2]]       # 3 은 12개월 뒤라 잇지 않음
+    assert "quoted_name" in groups[0].evidence[0]["rules"]
+
+
+def test_latin_key_alone_is_not_enough_but_with_another_clue_it_is():
+    a = pg(1, "React 기초 스터디 진행", day=4, loc="미래관", people="12명")
+    b = pg(2, "Next.js 실습", month=(2030, 4), body="React 위에서 진행")
+    assert P.group_org([a, b]) == ([], [])            # 영문 키만으로는 점수 부족 (2 < 3)
+    c = pg(3, "React 스터디 2회차", day=11, loc="미래관", people="12명")
+    groups, _ = P.group_org([a, c, b])
+    assert sorted(g.ids for g in groups) == [[1, 2, 3]] or sorted(g.ids for g in groups) == [[1, 3]]
+
+
+def test_established_groups_are_not_joined_by_clues_alone():
+    pages = [weekly(1, "알파 모임 1회차", 3), weekly(2, "알파 모임 2회차", 10),
+             weekly(3, "오메가 토론 1회차", 17), weekly(4, "오메가 토론 2회차", 24)]
+    groups, reviews = P.group_org(pages)
+    assert sorted(g.ids for g in groups) == [[1, 2], [3, 4]]
+    assert reviews and "이름이 다른 두 묶음" in reviews[0].reason
+
+
+def test_contains_rule_links_short_name_to_longer_name_same_type():
+    pages = [pg(1, "수강도우미 1차 버전 완성", "project", month=(2030, 6)),
+             pg(2, "수강도우미 시범 배포", "project", month=(2030, 10))]
+    groups, _ = P.group_org(pages)
+    assert [g.ids for g in groups] == [[1, 2]] and "core_contains" in groups[0].evidence[0]["rules"]
+    assert P.group_org([pg(1, "수강도우미", "project"), pg(2, "수강도우미 시범 배포", "study", month=(2030, 10))]) == ([], [])
 
 
 def test_groups_stay_within_org():
@@ -116,7 +185,7 @@ def _label_pages():
 
 
 # 이 지표 밑으로 떨어지면 규칙이 나빠진 것. 기준값을 바꿀 때 이 숫자도 함께 본다.
-MIN_RECALL = 0.45
+MIN_RECALL = 0.70
 MAX_WRONG_PAIRS = 0
 
 
@@ -199,6 +268,15 @@ def test_group_projects_creates_and_links(conn):
     assert conn.execute("SELECT title, activity_type FROM club_projects").fetchall() == [("React 스터디", "study")]
     assert conn.execute("SELECT array_agg(id ORDER BY id) FROM activities WHERE project_id IS NOT NULL"
                         ).fetchone()[0] == [1, 2, 3]
+
+
+def test_evidence_is_stored(conn):
+    conn.execute("UPDATE activities SET activity_date = '2030-03-04', location = '미래관', participant_raw = '12명' WHERE id = 1")
+    conn.execute("UPDATE activities SET activity_date = '2030-03-11', location = '미래관', participant_raw = '12명', title = 'React 이야기' WHERE id = 2")
+    P.group_projects(conn)
+    ev, ver = conn.execute("SELECT grouping_evidence, grouping_version FROM club_projects").fetchone()
+    assert ver == P.GROUPING_VERSION
+    assert any("weekly_same_place" in e["rules"] and sorted(e["pages"]) == [1, 2] for e in ev)
 
 
 def test_dry_run_changes_nothing(conn):

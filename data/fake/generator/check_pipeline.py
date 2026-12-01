@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """통합 검증: (수정한) 파서로 가상 데이터를 읽어 정답과 대조하고, 01~04 스키마 DB에 적재까지 해 본다.
 
+파서 대조는 dataset_check.py 에 있다 (pytest 와 같이 씀). 알려진 문제(KNOWN_ISSUES)는 총 문제에 세지 않는다.
+
 사용: python check_pipeline.py <parsers 폴더의 부모 경로> <데이터 폴더> [DB 접속 문자열]
 """
 import csv, json, logging, re, sys
-from collections import defaultdict
 from pathlib import Path
 
 logging.getLogger("pdfminer").setLevel(logging.ERROR)
@@ -22,82 +23,25 @@ def bad(msg):
     problems.append(msg)
 
 
-acts_by_doc = defaultdict(list)
-for a in L["activities"]:
-    acts_by_doc[a["doc"]].append(a)
-meet_by_doc = {m["doc"]: m for m in L["meetings"]}
 orgname = {o["key"]: o["name"] for o in L["organizations"]}
-parsed = {}
 
-# ── 1. 파서 출력 ↔ 정답 ──
-for d in L["documents"]:
-    if d["source"] != "club_union":
-        continue
-    r = parse(str(ROOT / d["file"]), doc_type=d["doc_type"])
-    parsed[d["file"]] = r
-    if d["doc_type"] == "activity_report" and d["file"] in acts_by_doc:
-        exp = sorted(acts_by_doc[d["file"]], key=lambda a: a["page_no"])
-        got = r["records"]
-        if r["failures"]:
-            bad(f"{d['file']}: 예상 못 한 실패 {r['failures']}")
-        if len(got) != len(exp):
-            bad(f"{d['file']}: 레코드 {len(got)}건, 정답 {len(exp)}건")
-            continue
-        for g, e in zip(got, exp):
-            where = f"{d['file']} p{e['page_no']}"
-            for k in ("activity_date", "activity_end_date", "participant_count"):
-                if g[k] != e[k]:
-                    bad(f"{where}: {k} {g[k]!r} ≠ {e[k]!r}")
-            if (g["participant_raw"] or "-") != e["participant_raw"]:
-                bad(f"{where}: participant_raw {g['participant_raw']!r} ≠ {e['participant_raw']!r}")
-            if ws(g["location"] or "-") != ws(e["location"]):
-                bad(f"{where}: location {g['location']!r} ≠ {e['location']!r}")
-            if ws(g["activity_body"]) != ws(e["body"]):
-                bad(f"{where}: body 불일치 {g['activity_body'][:40]!r}")
-            if g["_meta"]["club_name_raw"] != orgname[e["org"]]:
-                bad(f"{where}: club_name_raw {g['_meta']['club_name_raw']!r}")
-    elif d["doc_type"] == "meeting_minutes":
-        e = meet_by_doc[d["file"]]
-        if len(r["records"]) != 1:
-            bad(f"{d['file']}: 회의록 레코드 {len(r['records'])}건 {r['failures']}")
-            continue
-        g = r["records"][0]
-        for k_got, k_exp in (("meeting_date", "meeting_date"), ("session_no", "session_no"),
-                             ("attendee_count", "attendee_count")):
-            if g[k_got] != e[k_exp]:
-                bad(f"{d['file']}: {k_got} {g[k_got]!r} ≠ {e[k_exp]!r}")
-        if ws(g["location"]) != ws(e["location"]):
-            bad(f"{d['file']}: location {g['location']!r}")
-        for sec, txt in e["sections"].items():
-            if ws(g["agenda_sections"].get(sec)) != ws(txt):
-                bad(f"{d['file']}: {sec} {g['agenda_sections'].get(sec)!r} ≠ {txt!r}")
-        if ws(g["schedule_body"]) != ws(e["schedule"]):
-            bad(f"{d['file']}: 일정공유 {g['schedule_body']!r}")
-        want = orgname[e["org"]] if d["org_name_in_document"] else None
-        if g["_meta"]["club_name_raw"] != want:
-            bad(f"{d['file']}: club_name_raw {g['_meta']['club_name_raw']!r} ≠ {want!r}")
+# ── 1. 파서 출력 ↔ 정답 (dataset_check.py: pytest tests/test_fake_dataset.py 와 같은 대조) ──
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dataset_check import DatasetChecker, KNOWN_ISSUES  # noqa: E402
 
-# 경계 사례
-E = {Path(e["file"]).name: e for e in L["edge_cases"]}
-def edge(name):
-    return parsed[next(f for f in parsed if f.endswith(name))]
-r = edge("lockpick_2026-08_scanned.pdf")
-if r["records"] or not r["failures"]:
-    bad(f"스캔본: {r}")
-r = edge("pixel_2026-04_blank_fields.pdf")
-if [f["page_no"] for f in r["failures"]] != [1, 2]:
-    bad(f"빈 칸: failures {r['failures']}")
-r = edge("growup_2026-09_long_body.pdf")
-orig = parsed["club_union/activity_reports/growup_2026-09.pdf"]
-if r["failures"] or len(r["records"]) != len(orig["records"]) or "9월30일" not in ws(r["records"][0]["activity_body"]):
-    bad(f"긴 본문: 레코드 {len(r['records'])}건, failures {r['failures']}")
-r = edge("lockpick_2025-12_cross_year.pdf")
-if not r["records"] or r["records"][0]["activity_end_date"] != "2026-01-03":
-    bad(f"해 넘김: {r['records'][:1]}")
+checker = DatasetChecker(ROOT, parse)
+known = []
+for d in checker.documents():
+    for p in checker.check(d):
+        (known if d["file"] in KNOWN_ISSUES else problems).append(f"{d['file']}: {p}")
+parsed = {d["file"]: checker.parse(d["file"], d["doc_type"])
+          for d in checker.documents() if d["source"] == "club_union"}
 
-print(f"[파서] 문서 {len(parsed)}건 확인, 문제 {len(problems)}건")
+print(f"[파서] 문서 {len(checker.documents())}건 확인, 문제 {len(problems)}건, 알려진 문제 {len(known)}건")
 for p in problems[:30]:
     print("  -", p)
+for p in known:
+    print("  (알려진 문제)", p[:120])
 
 # ── 2. DB 적재 ──
 if DSN:

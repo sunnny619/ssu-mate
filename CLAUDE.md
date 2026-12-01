@@ -71,4 +71,7 @@ python -m ingest files <파일> --org 동아리명 --url <게시글 URL>       #
 python -m ingest files <만족도.csv> --program "사업명:연도:기수"      # 응답을 사업에 연결
 python -m ingest files <파일> --reprocess [--force] [--dry-run]     # 다시 넣기 (LLM·검수 결과 있으면 --force 필요)
 python -m ingest staff-notes ../data/fake/startup_center/staff_notes.csv
+
+# 프로젝트 묶기 (LLM 없이 규칙만, 같은 동아리 안에서 title 의 꼬리를 떼고 비교. 다시 실행해도 같은 결과)
+python -m structuring group-projects [--dry-run]   # 정답 대비 지표와 검수 필요 목록도 출력
 ```

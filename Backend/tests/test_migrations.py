@@ -100,3 +100,97 @@ def test_baseline_roundtrip(alembic_cfg, engine):
 
     command.upgrade(alembic_cfg, "0001")
     assert _counts(engine) == (17, 3, 1)
+
+
+def test_head_roundtrip(alembic_cfg, engine):
+    command.upgrade(alembic_cfg, "head")
+    assert _counts(engine) == (19, 3, 1)       # + survey_responses, participant_stats
+
+    command.downgrade(alembic_cfg, "0001")     # 0002 만 되돌리기
+    assert _counts(engine) == (17, 3, 1)
+    assert _scalar(engine, "SELECT count(*) FROM information_schema.columns "
+                           "WHERE table_name = 'programs' AND column_name = 'spent_krw'") == 0
+
+    command.downgrade(alembic_cfg, "base")
+    assert _counts(engine) == (0, 0, 0)
+
+    command.upgrade(alembic_cfg, "head")
+    assert _counts(engine) == (19, 3, 1)
+
+
+# ---------------------------------------------------------------------
+# 0002 제약 조건: 잘못된 값은 막히고, 정상 값은 들어간다
+# ---------------------------------------------------------------------
+SETUP = """
+INSERT INTO documents (id, source, doc_type, title, content_hash)
+VALUES (1, 'startup_center', 'result_report', '가상 결과보고서', 'hash-1');
+INSERT INTO programs (id, name, program_year, budget_krw) VALUES (1, '가상 사업', 2026, 1000000);
+"""
+
+
+def _run_in_rollback(engine, sql):
+    """SETUP 후 sql 을 실행하고 항상 되돌린다. 제약 위반이면 IntegrityError."""
+    with engine.connect() as c:
+        tx = c.begin()
+        try:
+            for stmt in (SETUP + sql).split(";"):
+                if stmt.strip():
+                    c.execute(text(stmt))
+        finally:
+            tx.rollback()
+
+
+@pytest.fixture
+def at_head(alembic_cfg):
+    command.upgrade(alembic_cfg, "head")
+
+
+@pytest.mark.parametrize("sql, constraint", [
+    ("UPDATE programs SET spent_krw = 1000001 WHERE id = 1", "programs_spent_within_budget"),
+    ("UPDATE programs SET spent_krw = -1 WHERE id = 1", "programs_spent_nonneg"),
+    ("UPDATE programs SET team_count = -1 WHERE id = 1", "programs_team_count_nonneg"),
+    ("INSERT INTO participant_stats VALUES (1, 1, 'grade', '1학년', -1)", "participant_stats_count_check"),
+    ("INSERT INTO participant_stats VALUES (1, 1, 'major', '경영학과', 3)", "participant_stats_dimension_check"),
+    ("INSERT INTO survey_responses (document_id, row_no) VALUES (1, 2);"
+     "INSERT INTO survey_responses (document_id, row_no) VALUES (1, 2)", "survey_responses_document_row_unique"),
+    ("INSERT INTO survey_responses (document_id, row_no, scores) VALUES (1, 2, '[1, 2]')",
+     "survey_responses_scores_check"),
+])
+def test_bad_values_rejected(at_head, engine, sql, constraint):
+    with pytest.raises(IntegrityError) as e:
+        _run_in_rollback(engine, sql)
+    assert constraint in str(e.value)
+
+
+def test_good_values_accepted(at_head, engine):
+    _run_in_rollback(engine, """
+        UPDATE programs SET spent_krw = 1000000, team_count = 12, cohort_label = '2기',
+                            satisfaction_respondents = 40 WHERE id = 1;
+        UPDATE programs SET budget_krw = NULL, spent_krw = 5 WHERE id = 1;
+        INSERT INTO participant_stats VALUES (1, 1, 'grade', '1학년', 0);
+        INSERT INTO participant_stats VALUES (1, 1, 'college', 'IT대학', 7);
+        INSERT INTO survey_responses (id, document_id, program_id, row_no, response_id, scores, free_texts)
+        VALUES (1, 1, 1, 2, 'R001', '{"전반적 만족도": 4.5}', '{"개선점": "멘토링 시간이 짧음"}');
+        INSERT INTO pain_points (document_id, survey_response_id, program_id, category,
+                                 mentioned_month, quote, extraction_model, prompt_version)
+        VALUES (1, 1, 1, 'mentoring', DATE '2026-11-01', '멘토링 시간이 짧음', 'test', 'v0');
+    """)
+
+
+def test_survey_cascade(at_head, engine):
+    """문서를 지우면 응답과 그 응답에서 나온 애로사항이 함께 지워진다."""
+    with engine.connect() as c:
+        tx = c.begin()
+        try:
+            for stmt in SETUP.split(";"):
+                if stmt.strip():
+                    c.execute(text(stmt))
+            c.execute(text("INSERT INTO survey_responses (id, document_id, row_no) VALUES (1, 1, 2)"))
+            c.execute(text("INSERT INTO pain_points (document_id, survey_response_id, category, mentioned_month,"
+                           " quote, extraction_model, prompt_version)"
+                           " VALUES (1, 1, 'space', DATE '2026-11-01', 'q', 'test', 'v0')"))
+            c.execute(text("DELETE FROM documents WHERE id = 1"))
+            assert c.execute(text("SELECT count(*) FROM survey_responses")).scalar() == 0
+            assert c.execute(text("SELECT count(*) FROM pain_points")).scalar() == 0
+        finally:
+            tx.rollback()

@@ -65,7 +65,8 @@ def seed(c, L):
     """정답 파일을 그대로 DB 에 넣는다 (club_union 문서만. edge_cases 는 expected_stats 에 포함되지 않음)."""
     org_id = {}
     for i, o in enumerate(L["organizations"], 1):
-        c.execute("INSERT INTO organizations (id, name, org_type) VALUES (%s, %s, %s)", (i, o["name"], o["org_type"]))
+        c.execute("INSERT INTO organizations (id, name, org_type, division) VALUES (%s, %s, %s, %s)",
+                  (i, o["name"], o["org_type"], o.get("division")))
         org_id[o["key"]] = i
     doc_id = {}
     meet_month = {m["doc"]: m["meeting_date"][:8] + "01" for m in L["meetings"]}

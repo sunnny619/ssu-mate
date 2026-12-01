@@ -10,12 +10,18 @@ def norm(name: str) -> str:
     return re.sub(r"[\s\-_\u00b7.]+", "", name or "").casefold()      # \u00b7 = 가운뎃점
 
 
+# 동아리연합회 분과 (Frontend 의 Division 타입과 같은 7개). 이 밖의 값은 화면에서 "미분류" 로 나온다.
+OFFICIAL_DIVISIONS = ("교양분과", "연대사업분과", "연행예술분과", "종교분과", "창작전시분과", "체육분과", "학술분과")
+
+
 def seed_orgs(conn, labels_path) -> dict:
     """labels.json 의 organizations (name, division, aliases) 를 넣는다. 여러 번 실행해도 결과가 같다."""
     L = json.loads(Path(labels_path).read_text(encoding="utf-8"))
     out = {"orgs_new": 0, "aliases_new": 0, "warnings": []}
     with conn.transaction():
         for o in L["organizations"]:
+            if o.get("division") not in OFFICIAL_DIVISIONS:
+                out["warnings"].append(f"{o['name']}: 분과 {o.get('division')!r} 는 공식 분과 7개에 없음 (화면에서 미분류)")
             row = conn.execute(
                 """INSERT INTO organizations (name, org_type, division) VALUES (%s, 'club', %s)
                    ON CONFLICT (name, org_type) DO NOTHING RETURNING id""",

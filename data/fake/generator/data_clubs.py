@@ -30,7 +30,7 @@ CLUBS = {
     "pixel": {
         "name": "픽셀하우스",
         "aliases": ["PIXEL HOUSE", "픽셀 하우스"],
-        "division": "문화예술분과",
+        "division": "창작전시분과",
         "members": {"h1": (26, 20), "h2": (29, 22)},
         "style": "formal",
     },

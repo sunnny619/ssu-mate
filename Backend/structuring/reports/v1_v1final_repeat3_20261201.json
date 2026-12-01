@@ -1,0 +1,883 @@
+{
+ "version": "v1",
+ "tag": "v1final",
+ "n": 3,
+ "stamp": "20261201T2047",
+ "labels": [
+  "final"
+ ],
+ "runs": [
+  {
+   "label": "v1-v1-20261201T1917-r1",
+   "summary": {
+    "final": {
+     "분야 집합 일치율": 0.9307692307692308,
+     "활동 유형 정확도": 0.9692307692307692,
+     "역할 F1": 0.3851851851851852,
+     "창업 신호 정밀도": 0.7727272727272727,
+     "창업 신호 재현율": 1.0,
+     "hard negative 오탐": 0,
+     "애로사항 분류 정확도 (회의록)": 0.9565217391304348,
+     "애로사항 분류 정확도 (만족도)": 0.8620689655172413,
+     "애로사항 분류 정확도 (메모)": 1.0,
+     "애로사항 재현율 (회의록)": 0.9583333333333334,
+     "애로사항 재현율 (만족도)": 1.0,
+     "애로사항 재현율 (메모)": 1.0,
+     "인용 유효율": 1.0,
+     "invalid": 0,
+     "error": 0,
+     "틀린 사례: 분야": 9,
+     "틀린 사례: 활동 유형": 4,
+     "틀린 사례: 창업 신호 오탐": 5,
+     "틀린 사례: 창업 신호 놓침": 0,
+     "틀린 사례: 애로사항": 8,
+     "입력 토큰": 126517,
+     "출력 토큰": 14967,
+     "호출 수": 68,
+     "소요 시간(초)": 449.320585
+    }
+   }
+  },
+  {
+   "label": "v1-v1-20261201T1917-r2",
+   "summary": {
+    "final": {
+     "분야 집합 일치율": 0.9153846153846154,
+     "활동 유형 정확도": 0.9692307692307692,
+     "역할 F1": 0.3851851851851852,
+     "창업 신호 정밀도": 0.8095238095238095,
+     "창업 신호 재현율": 1.0,
+     "hard negative 오탐": 0,
+     "애로사항 분류 정확도 (회의록)": 1.0,
+     "애로사항 분류 정확도 (만족도)": 0.8620689655172413,
+     "애로사항 분류 정확도 (메모)": 1.0,
+     "애로사항 재현율 (회의록)": 0.9583333333333334,
+     "애로사항 재현율 (만족도)": 1.0,
+     "애로사항 재현율 (메모)": 1.0,
+     "인용 유효율": 1.0,
+     "invalid": 0,
+     "error": 0,
+     "틀린 사례: 분야": 11,
+     "틀린 사례: 활동 유형": 4,
+     "틀린 사례: 창업 신호 오탐": 4,
+     "틀린 사례: 창업 신호 놓침": 0,
+     "틀린 사례: 애로사항": 7,
+     "입력 토큰": 126517,
+     "출력 토큰": 15020,
+     "호출 수": 68,
+     "소요 시간(초)": 437.50823
+    }
+   }
+  },
+  {
+   "label": "v1-v1-20261201T1917-r3",
+   "summary": {
+    "final": {
+     "분야 집합 일치율": 0.9153846153846154,
+     "활동 유형 정확도": 0.9615384615384616,
+     "역할 F1": 0.3565891472868217,
+     "창업 신호 정밀도": 0.8095238095238095,
+     "창업 신호 재현율": 1.0,
+     "hard negative 오탐": 0,
+     "애로사항 분류 정확도 (회의록)": 1.0,
+     "애로사항 분류 정확도 (만족도)": 0.8620689655172413,
+     "애로사항 분류 정확도 (메모)": 0.8571428571428571,
+     "애로사항 재현율 (회의록)": 0.9583333333333334,
+     "애로사항 재현율 (만족도)": 1.0,
+     "애로사항 재현율 (메모)": 1.0,
+     "인용 유효율": 1.0,
+     "invalid": 0,
+     "error": 0,
+     "틀린 사례: 분야": 11,
+     "틀린 사례: 활동 유형": 5,
+     "틀린 사례: 창업 신호 오탐": 4,
+     "틀린 사례: 창업 신호 놓침": 0,
+     "틀린 사례: 애로사항": 9,
+     "입력 토큰": 128800,
+     "출력 토큰": 14595,
+     "호출 수": 68,
+     "소요 시간(초)": 435.412737
+    }
+   }
+  }
+ ],
+ "aggregate": {
+  "final": {
+   "분야 집합 일치율": {
+    "mean": 0.9205128205128205,
+    "min": 0.9153846153846154,
+    "max": 0.9307692307692308,
+    "values": [
+     0.9307692307692308,
+     0.9153846153846154,
+     0.9153846153846154
+    ]
+   },
+   "활동 유형 정확도": {
+    "mean": 0.9666666666666667,
+    "min": 0.9615384615384616,
+    "max": 0.9692307692307692,
+    "values": [
+     0.9692307692307692,
+     0.9692307692307692,
+     0.9615384615384616
+    ]
+   },
+   "역할 F1": {
+    "mean": 0.37565317255239733,
+    "min": 0.3565891472868217,
+    "max": 0.3851851851851852,
+    "values": [
+     0.3851851851851852,
+     0.3851851851851852,
+     0.3565891472868217
+    ]
+   },
+   "창업 신호 정밀도": {
+    "mean": 0.7972582972582973,
+    "min": 0.7727272727272727,
+    "max": 0.8095238095238095,
+    "values": [
+     0.7727272727272727,
+     0.8095238095238095,
+     0.8095238095238095
+    ]
+   },
+   "창업 신호 재현율": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "values": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "hard negative 오탐": {
+    "mean": 0.0,
+    "min": 0,
+    "max": 0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "애로사항 분류 정확도 (회의록)": {
+    "mean": 0.9855072463768115,
+    "min": 0.9565217391304348,
+    "max": 1.0,
+    "values": [
+     0.9565217391304348,
+     1.0,
+     1.0
+    ]
+   },
+   "애로사항 분류 정확도 (만족도)": {
+    "mean": 0.8620689655172414,
+    "min": 0.8620689655172413,
+    "max": 0.8620689655172413,
+    "values": [
+     0.8620689655172413,
+     0.8620689655172413,
+     0.8620689655172413
+    ]
+   },
+   "애로사항 분류 정확도 (메모)": {
+    "mean": 0.9523809523809524,
+    "min": 0.8571428571428571,
+    "max": 1.0,
+    "values": [
+     1.0,
+     1.0,
+     0.8571428571428571
+    ]
+   },
+   "애로사항 재현율 (회의록)": {
+    "mean": 0.9583333333333334,
+    "min": 0.9583333333333334,
+    "max": 0.9583333333333334,
+    "values": [
+     0.9583333333333334,
+     0.9583333333333334,
+     0.9583333333333334
+    ]
+   },
+   "애로사항 재현율 (만족도)": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "values": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "애로사항 재현율 (메모)": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "values": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "인용 유효율": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "values": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "invalid": {
+    "mean": 0.0,
+    "min": 0,
+    "max": 0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "error": {
+    "mean": 0.0,
+    "min": 0,
+    "max": 0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "틀린 사례: 분야": {
+    "mean": 10.333333333333334,
+    "min": 9,
+    "max": 11,
+    "values": [
+     9,
+     11,
+     11
+    ]
+   },
+   "틀린 사례: 활동 유형": {
+    "mean": 4.333333333333333,
+    "min": 4,
+    "max": 5,
+    "values": [
+     4,
+     4,
+     5
+    ]
+   },
+   "틀린 사례: 창업 신호 오탐": {
+    "mean": 4.333333333333333,
+    "min": 4,
+    "max": 5,
+    "values": [
+     5,
+     4,
+     4
+    ]
+   },
+   "틀린 사례: 창업 신호 놓침": {
+    "mean": 0.0,
+    "min": 0,
+    "max": 0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "틀린 사례: 애로사항": {
+    "mean": 8.0,
+    "min": 7,
+    "max": 9,
+    "values": [
+     8,
+     7,
+     9
+    ]
+   },
+   "입력 토큰": {
+    "mean": 127278.0,
+    "min": 126517,
+    "max": 128800,
+    "values": [
+     126517,
+     126517,
+     128800
+    ]
+   },
+   "출력 토큰": {
+    "mean": 14860.666666666666,
+    "min": 14595,
+    "max": 15020,
+    "values": [
+     14967,
+     15020,
+     14595
+    ]
+   },
+   "호출 수": {
+    "mean": 68.0,
+    "min": 68,
+    "max": 68,
+    "values": [
+     68,
+     68,
+     68
+    ]
+   },
+   "소요 시간(초)": {
+    "mean": 440.747184,
+    "min": 435.412737,
+    "max": 449.320585,
+    "values": [
+     449.320585,
+     437.50823,
+     435.412737
+    ]
+   }
+  }
+ },
+ "unstable": [
+  [
+   "활동 club_union/activity_reports/codeitda_2026-03.pdf#1",
+   "roles",
+   [
+    [],
+    [
+     "개발"
+    ],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/codeitda_2026-10.pdf#2",
+   "topics",
+   [
+    [
+     "web_app"
+    ],
+    [],
+    [
+     "web_app"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/codeitda_2026-10.pdf#3",
+   "roles",
+   [
+    [],
+    [
+     "운영"
+    ],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/codeitda_2026-10.pdf#4",
+   "topics",
+   [
+    [
+     "ai",
+     "startup"
+    ],
+    [
+     "ai"
+    ],
+    [
+     "ai",
+     "startup"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/codeitda_2026-10.pdf#4",
+   "roles",
+   [
+    [],
+    [
+     "운영"
+    ],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/codeitda_2026-10.pdf#5",
+   "roles",
+   [
+    [],
+    [
+     "마케팅"
+    ],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/codeitda_2026-11.pdf#1",
+   "topics",
+   [
+    [
+     "ai",
+     "web_app"
+    ],
+    [
+     "ai",
+     "web_app"
+    ],
+    [
+     "web_app"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-06.pdf#1",
+   "type",
+   [
+    "project",
+    "other",
+    "other"
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-06.pdf#1",
+   "topics",
+   [
+    [
+     "startup"
+    ],
+    [],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-07.pdf#1",
+   "roles",
+   [
+    [],
+    [],
+    [
+     "운영"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-08.pdf#1",
+   "topics",
+   [
+    [
+     "startup"
+    ],
+    [
+     "startup",
+     "web_app"
+    ],
+    [
+     "startup",
+     "web_app"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-08.pdf#2",
+   "type",
+   [
+    "competition",
+    "event",
+    "competition"
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-08.pdf#2",
+   "signals",
+   [
+    [
+     "startup_competition"
+    ],
+    [],
+    [
+     "startup_competition"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-09.pdf#2",
+   "roles",
+   [
+    [],
+    [
+     "운영"
+    ],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-09.pdf#3",
+   "roles",
+   [
+    [],
+    [
+     "운영"
+    ],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-10.pdf#1",
+   "topics",
+   [
+    [
+     "ai",
+     "startup",
+     "web_app"
+    ],
+    [
+     "ai",
+     "startup"
+    ],
+    [
+     "ai",
+     "web_app"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-10.pdf#2",
+   "type",
+   [
+    "meeting",
+    "meeting",
+    "study"
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-11.pdf#1",
+   "roles",
+   [
+    [
+     "기획",
+     "운영"
+    ],
+    [],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-11.pdf#2",
+   "roles",
+   [
+    [
+     "운영"
+    ],
+    [],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-11.pdf#3",
+   "roles",
+   [
+    [
+     "기획"
+    ],
+    [],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/growup_2026-11.pdf#3",
+   "signals",
+   [
+    [
+     "launch"
+    ],
+    [
+     "startup_competition"
+    ],
+    [
+     "startup_competition"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/neuron_2026-09.pdf#1",
+   "roles",
+   [
+    [
+     "개발",
+     "디자인"
+    ],
+    [
+     "개발",
+     "디자인"
+    ],
+    [
+     "개발"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/neuron_2026-09.pdf#1",
+   "signals",
+   [
+    [
+     "launch",
+     "real_users"
+    ],
+    [
+     "launch",
+     "real_users"
+    ],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/neuron_2026-09.pdf#2",
+   "topics",
+   [
+    [
+     "ai"
+    ],
+    [
+     "ai"
+    ],
+    [
+     "ai",
+     "non_tech"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/neuron_2026-09.pdf#2",
+   "roles",
+   [
+    [],
+    [],
+    [
+     "운영"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/neuron_2026-09.pdf#4",
+   "roles",
+   [
+    [],
+    [
+     "운영"
+    ],
+    [
+     "운영"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/neuron_2026-10.pdf#1",
+   "topics",
+   [
+    [
+     "ai",
+     "startup"
+    ],
+    [
+     "ai",
+     "startup",
+     "web_app"
+    ],
+    [
+     "ai",
+     "startup",
+     "web_app"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/pixel_2026-03.pdf#1",
+   "roles",
+   [
+    [
+     "디자인"
+    ],
+    [],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/pixel_2026-03.pdf#2",
+   "roles",
+   [
+    [
+     "디자인"
+    ],
+    [],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/pixel_2026-03.pdf#3",
+   "roles",
+   [
+    [
+     "디자인"
+    ],
+    [],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/pixel_2026-03.pdf#5",
+   "roles",
+   [
+    [
+     "디자인"
+    ],
+    [],
+    []
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/pixel_2026-06.pdf#1",
+   "topics",
+   [
+    [
+     "design"
+    ],
+    [
+     "design",
+     "web_app"
+    ],
+    [
+     "design"
+    ]
+   ]
+  ],
+  [
+   "활동 club_union/activity_reports/pixel_2026-10.pdf#4",
+   "roles",
+   [
+    [],
+    [
+     "운영"
+    ],
+    []
+   ]
+  ],
+  [
+   "회의 club_union/meeting_minutes/codeitda_2026-10-07.pdf",
+   "애로사항 분류",
+   [
+    [
+     "funding",
+     "mentoring",
+     "tech"
+    ],
+    [
+     "funding",
+     "funding",
+     "mentoring"
+    ],
+    [
+     "funding",
+     "funding",
+     "mentoring"
+    ]
+   ]
+  ],
+  [
+   "회의 club_union/meeting_minutes/growup_2026-11-18.pdf",
+   "창업 신호",
+   [
+    [
+     "business_entity",
+     "real_users"
+    ],
+    [
+     "business_entity",
+     "real_users"
+    ],
+    [
+     "business_entity",
+     "real_users",
+     "revenue_model"
+    ]
+   ]
+  ],
+  [
+   "회의 club_union/meeting_minutes/lockpick_2026-09-16.pdf",
+   "애로사항 분류",
+   [
+    [
+     "funding",
+     "mentoring"
+    ],
+    [
+     "funding",
+     "mentoring",
+     "promotion"
+    ],
+    [
+     "funding",
+     "mentoring",
+     "promotion"
+    ]
+   ]
+  ],
+  [
+   "만족도 A13",
+   "애로사항 분류",
+   [
+    [
+     "people",
+     "tech"
+    ],
+    [
+     "people"
+    ],
+    [
+     "people",
+     "tech"
+    ]
+   ]
+  ],
+  [
+   "만족도 C09",
+   "애로사항 분류",
+   [
+    [
+     "promotion"
+    ],
+    [
+     "admin"
+    ],
+    [
+     "promotion"
+    ]
+   ]
+  ],
+  [
+   "메모 M08",
+   "애로사항 분류",
+   [
+    [
+     "admin"
+    ],
+    [
+     "admin"
+    ],
+    [
+     "other"
+    ]
+   ]
+  ]
+ ],
+ "models": [
+  "gemini-3.5-flash-lite"
+ ]
+}

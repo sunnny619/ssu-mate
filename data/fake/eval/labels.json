@@ -2167,7 +2167,12 @@
         ],
         "roles": [],
         "evidence_quote": "사업자등록을 위해 공동대표 2명을 정하고 필요 서류를 준비하고 있습니다.",
-        "startup_signals": []
+        "startup_signals": [
+          {
+            "type": "business_entity",
+            "evidence": "사업자등록을 위해 공동대표 2명을 정하고 필요 서류를 준비하고 있습니다."
+          }
+        ]
       },
       "project": "G2",
       "note": null
@@ -4903,6 +4908,12 @@
           "section": "보고안건",
           "type": "real_users",
           "evidence": "'책다리' 누적 가입자 710명"
+        },
+        {
+          "org": "growup",
+          "section": "논의안건",
+          "type": "business_entity",
+          "evidence": "12월 중 사업자등록을 마치는 것을 목표로 공동대표 2명을 정함"
         }
       ]
     },

@@ -5,7 +5,8 @@ export type Division =
   | "종교분과"
   | "창작전시분과"
   | "체육분과"
-  | "학술분과";
+  | "학술분과"
+  | "미분류";
 
 export type ClubDocument = {
   type: "활동보고서" | "회의록";
@@ -13,6 +14,7 @@ export type ClubDocument = {
   title: string;
   aiFinding?: string;
   aiTags?: string[];
+  file?: string;
 };
 
 export type ClubActivityFlow = {
@@ -24,13 +26,10 @@ export type Club = {
   id: string;
   name: string;
   division: Division;
-  intro: string;
-  head: {
-    name: string;
-    email: string;
-    phone: string;
-  };
-  members: number;
+  intro: string | null;
+  head: { email: string } | null;
+  members?: number;
+  activityMonths?: string[];
   activity: number[];
   running: string[];
   talking: string[];
@@ -39,7 +38,9 @@ export type Club = {
   fields?: string[];
   activityFlow?: ClubActivityFlow[];
   aiSummary?: string;
+  aiSummarySources?: string[];
   connection?: "높음" | "보통" | "낮음";
+  connectionReasons?: string[];
   recommendedTypes?: string[];
 };
 

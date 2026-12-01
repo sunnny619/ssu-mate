@@ -177,6 +177,7 @@
   "startup_watchlist": {
     "창업동아리 그로우업": {
       "signal_types": [
+        "business_entity",
         "launch",
         "real_users",
         "revenue_model",
@@ -226,6 +227,13 @@
           "evidence": "창업지원단 멘토링을 통해 플랫폼 거래 수수료 정책에 대한 조언을 받았습니다."
         },
         {
+          "type": "business_entity",
+          "month": "2026-11",
+          "doc": "club_union/activity_reports/growup_2026-11.pdf",
+          "page_no": 1,
+          "evidence": "사업자등록을 위해 공동대표 2명을 정하고 필요 서류를 준비하고 있습니다."
+        },
+        {
           "type": "revenue_model",
           "month": "2026-04",
           "doc": "club_union/meeting_minutes/growup_2026-04-22.pdf",
@@ -245,6 +253,13 @@
           "doc": "club_union/meeting_minutes/growup_2026-11-18.pdf",
           "section": "보고안건",
           "evidence": "'책다리' 누적 가입자 710명"
+        },
+        {
+          "type": "business_entity",
+          "month": "2026-11",
+          "doc": "club_union/meeting_minutes/growup_2026-11-18.pdf",
+          "section": "논의안건",
+          "evidence": "12월 중 사업자등록을 마치는 것을 목표로 공동대표 2명을 정함"
         }
       ]
     },

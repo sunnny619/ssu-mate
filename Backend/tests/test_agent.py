@@ -199,6 +199,31 @@ def test_abstains_without_calling_the_answer_model_when_there_is_no_evidence(con
     assert all(s.tag == "일반" and not s.source_ids for s in t.answer.sentences)
 
 
+def test_abstain_looks_at_search_and_sql_tool_results_together(conn):  # noqa: F811
+    # 키워드 검색은 0건이지만 SQL 도구(pain_point_stats)에는 데이터가 있는 통계 질문: abstain 하지 않고 답한다
+    ask_tools = res("", [ToolCallReq("pain_point_stats", {})])
+    f = Fake(rewrite=[rw("반복되는 애로사항 TOP 3", "통계", ["반복되는xyz"])], tools=[ask_tools],
+             answer=[ans_json(("가장 많이 언급된 것은 인력 21건이다.", "내부", ["pain:people"]))])
+    t = agent(conn, f).ask("반복되는 애로사항 TOP 3")
+    assert t.tool_log[0]["name"] == "search_evidence" and t.tool_log[0]["items"] == 0          # 강제 검색은 비었다
+    assert not t.answer.abstained and f.count("answer") == 1                                   # 그래도 SQL 도구 결과로 답함
+    assert t.answer.sentences[0].source_ids == ["pain:people"] and not t.dropped
+    # 강제 검색도, 모델이 부른 SQL 도구도 모두 비면 abstain (LLM 답변 호출 없음)
+    empty_pain = res("", [ToolCallReq("pain_point_stats", {"start": "2030-01", "end": "2030-02"})])
+    f2 = Fake(rewrite=[rw("2030년 애로사항", "통계", ["반복되는xyz"])], tools=[empty_pain])
+    t2 = agent(conn, f2).ask("q")
+    assert t2.answer.abstained and f2.count("answer") == 0
+    empty_trend = res("", [ToolCallReq("trend_overview", {"periods": [{"label": "x", "start": "2030-01", "end": "2030-02"}]})])
+    f3 = Fake(rewrite=[rw("2030년 분야", "통계", ["반복되는xyz"])], tools=[empty_trend])
+    t3 = agent(conn, f3).ask("q")
+    assert t3.answer.abstained and f3.count("answer") == 0
+    # 강제 검색에 결과가 있으면 SQL 도구가 비어도 답한다
+    ids, _ = ids_for(conn, "딥러닝")
+    f4 = Fake(rewrite=[rw("q", "통계", ["딥러닝"])], tools=[empty_pain],
+              answer=[ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]]))])
+    assert not agent(conn, f4).ask("q").answer.abstained
+
+
 def test_external_question_says_it_is_not_supported(conn):  # noqa: F811
     f = Fake(rewrite=[rw("학교 근처 맛집 알려줘", "외부", ["맛집"])])
     t = agent(conn, f).ask("맛집?")

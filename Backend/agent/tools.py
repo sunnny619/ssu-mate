@@ -94,11 +94,13 @@ def _t_trend(conn, periods):
         a, z = bp[first]["orgs"], bp[last]["orgs"]
         items.append(Item(f"trend:{row['code']}:change",
                           f"{row['name']}: 활동 동아리 {first} {a}곳, {last} {z}곳 (변화 {z - a:+d}곳)"))
-    return items
+    return items if len(items) > 1 else []                  # 해당 기간에 활동이 없으면 설명 항목(trend:note)만 남으므로 빈 결과로
 
 
 def _t_pain(conn, start=None, end=None):
     res = pain_point_stats(conn, start, end)
+    if not res["total"]:
+        return []                                            # 0건짜리 요약 항목만 남기면 abstain 판단이 흐려진다
     items = [Item("pain:total", f"전체 애로사항 {res['total']}건 (회의록 {res['by_source']['meeting']}건, "
                                 f"만족도 {res['by_source']['survey']}건, 메모 {res['by_source']['note']}건)")]
     for rank, c in enumerate(res["categories"], 1):

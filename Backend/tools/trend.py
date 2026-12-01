@@ -9,16 +9,17 @@ def month_start(ym: str) -> date:
     return date(int(y), int(m), 1)
 
 
-def trend_overview(conn, periods) -> dict:
+def trend_overview(conn, periods, grouping_recall=None) -> dict:
     """periods: [(라벨, 'YYYY-MM', 'YYYY-MM'), ...] (끝 달 포함).
 
     주 지표 orgs: 그 분야 활동이 있는 동아리 수 (count DISTINCT org_id).
     보조 지표 activities: 프로젝트 묶음 하나 또는 묶이지 않은 활동 하나를 1로 센 수. 추정치. pages 는 참고용 페이지 수.
     LLM 구조화가 끝난(structured_at) 현재 문서의 활동만. 근거는 (동아리, 문서, 페이지, 제목).
+    grouping_recall: 지금 해석 버전의 묶기 재현율 (quality.grouping). 결과에 그대로 싣는다.
     """
     topics = conn.execute("SELECT id, code, name FROM topics ORDER BY id").fetchall()
     out = {"periods": [p[0] for p in periods], "topics": [], "activities_is_estimate": True,
-           "grouping_recall": quality.GROUPING["recall"], "caution": quality.CAUTION}
+           "grouping_recall": grouping_recall, "caution": quality.caution(grouping_recall)}
     per = {}
     for label, start, end in periods:
         s, e = month_start(start), month_start(end)

@@ -14,6 +14,9 @@ Backend/
     survey.py            만족도 응답
     loaders.py           형식별 읽기 → 문단/표 블록
   ingest/           파서 출력 → DB 적재 (LLM 없이, LLM 칸은 NULL). python -m ingest ...
+  structuring/     LLM 구조화 (사실 -> 해석), 평가, 프로젝트 묶기 (python -m structuring run | eval | restore | group-projects ...)
+  tools/            담당자용 분석: trend_overview, pain_point_stats, startup_watchlist (SQL 로만 계산), report (HTML 한 장)
+  reports/          python -m tools.report 가 만든 리포트 (Backend 에서 실행하면 Backend/reports/)
   migrations/       Alembic (versions/0001~, sql/ 는 0001_baseline 이 실행하는 01~04 사본)
   alembic.ini       접속 정보는 .env 의 DATABASE_URL (이 파일은 ASCII 만: Windows 가 cp949 로 읽음)
   tests/            pytest, tests/fixtures 는 가상 데이터. DB 테스트는 임시 DB 를 만들어 쓰고 지움
@@ -71,6 +74,13 @@ python -m ingest files <파일> --org 동아리명 --url <게시글 URL>       #
 python -m ingest files <만족도.csv> --program "사업명:연도:기수"      # 응답을 사업에 연결
 python -m ingest files <파일> --reprocess [--force] [--dry-run]     # 다시 넣기 (LLM·검수 결과 있으면 --force 필요)
 python -m ingest staff-notes ../data/fake/startup_center/staff_notes.csv
+
+# 구조화 결과 되돌리기 (API 호출 없음): llm_runs 에 남은 그 회차의 출력을 다시 씀. 리포트는 평가한 해석 버전 하나로만 만든다
+python -m structuring restore --prompt-version v1 --run-label <llm_runs.run_label> [--dry-run]   # 대상별 prompt_version 분포도 출력
+python -m structuring rescore --prompt-version v1 --run-label <r1> --run-label <r2> --run-label <r3> --labels 이름=<정답>   # 새 정답으로 다시 채점
+
+# 담당자용 탐색, 발굴 리포트 (Backend 에서). 해석 버전이 섞여 있으면 정확도를 싣지 않는다. 가상 데이터에서는 정답과 다른 신호를 *_check.md 로 뺀다
+python -m tools.report --out reports/explore_<날짜>.html [--no-labels]
 
 # 프로젝트 묶기 (LLM 없이 규칙만, 같은 동아리 안에서 title 의 꼬리를 떼고 비교. 다시 실행해도 같은 결과)
 python -m structuring group-projects [--dry-run]   # 정답 대비 지표와 검수 필요 목록도 출력

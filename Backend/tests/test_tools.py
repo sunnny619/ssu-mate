@@ -18,7 +18,7 @@ from alembic.config import Config
 from conftest import db_unavailable
 from ingest import config
 from structuring import vocab
-from tools import report
+from tools import quality, report
 from tools.pain import pain_point_stats
 from tools.trend import trend_overview
 from tools.watchlist import startup_watchlist
@@ -169,10 +169,11 @@ def test_trend_org_counts_and_pages_match_expected_stats(conn):
 
 def test_trend_activity_count_is_flagged_estimate_and_only_printed(conn, capsys):
     _, E = load()
-    t = trend_overview(conn, PERIODS)
+    t = trend_overview(conn, PERIODS, grouping_recall=quality.grouping("v1")["recall"])
     assert t["activities_is_estimate"] is True
-    assert t["grouping_recall"] == pytest.approx(0.712)
-    assert "71.2%" in t["caution"]
+    assert t["grouping_recall"] == pytest.approx(0.682)
+    assert "68.2%" in t["caution"]
+    assert "측정되지 않았습니다" in trend_overview(conn, PERIODS)["caution"]
     with capsys.disabled():
         for label, key in EXPECTED_KEYS.items():
             for code, vals in E[key].items():
@@ -232,8 +233,12 @@ def test_watchlist_matches_expected_stats(conn):
 # ── LABEL_CHANGES.md 반영 ──
 def test_label_changes_are_reflected(conn):
     L, E = load()
-    # growup 2026-11 p1, 2026-11-18 회의의 business_entity 는 '목표, 준비 중' 이라 신호가 아니다
-    assert all("business_entity" not in x["signal_types"] for x in startup_watchlist(conn))
+    # business_entity 정의 확정: 서류 준비, 대표자 결정은 포함 (growup 2026-11 p1 과 11-18 회의), 멘토가 필요하다는 언급은 제외
+    be = [s for x in startup_watchlist(conn) for s in x["signals"] if s["type"] == "business_entity"]
+    assert {(s["doc"], s["page"]) for s in be} == {("club_union/activity_reports/growup_2026-11.pdf", 1),
+                                                   ("club_union/meeting_minutes/growup_2026-11-18.pdf", None)}
+    assert not any("neuron" in s["doc"] for s in be)
+    assert "business_entity" in next(x for x in startup_watchlist(conn) if "그로우업" in x["org"])["signal_types"]
     pains = pain_point_stats(conn)
     cats = {c["category"]: c for c in pains["categories"]}
     assert "tech" not in cats                                           # lockpick 서버 구축 조언: tech -> mentoring
@@ -244,15 +249,68 @@ def test_label_changes_are_reflected(conn):
 
 
 # ── report ──
-def test_report_is_one_self_contained_html(conn, tmp_path):
-    doc, data = report.build_html(conn, report.parse_periods(report.DEFAULT_PERIODS))
+def add_runs(c, version, label, n=3):
+    for i in range(n):
+        c.execute("""INSERT INTO llm_runs (call_id, target_table, target_id, prompt_version, model, input_hash, status,
+                                           run_label)
+                     VALUES (gen_random_uuid(), 'activities', %s, %s, 'gemini-test', 'h', 'ok', %s)""",
+                  (1000 + i, version, label))
+
+
+@pytest.fixture
+def runs(conn):
+    conn.execute("DELETE FROM llm_runs")
+    yield
+    conn.execute("DELETE FROM llm_runs")
+
+
+def test_report_is_one_self_contained_html(conn, runs):
+    add_runs(conn, "v1", "restore:v1-test-r3")
+    doc, data = report.build_html(conn, report.parse_periods(report.DEFAULT_PERIODS),
+                                  labels_path=FAKE / "eval" / "labels.json")
     assert doc.startswith("<!doctype html>")
-    assert not re.search(r"<(script|link|img)\b|https?://|src=|@import", doc)       # 외부 파일 없음
-    assert "92.1%" in doc and "71.2%" in doc and "추정치" in doc
+    assert not re.search(r"<(script|link|img)|https?://|src=|@import", doc)       # 외부 파일 없음
+    assert "해석: 프롬프트 v1, gemini-test, 실행 v1-test-r3" in doc                 # restore: 접두어는 원래 실행 이름으로
+    assert "92.1%" in doc and "68.2%" in doc and "추정치" in doc
     assert doc.count("<h2>") == 3
     assert "club_union/activity_reports/growup_2026-09.pdf" in doc                   # 근거 문서
+    assert doc.count("검수 전</span>") >= sum(len(x["signals"]) for x in data["watch"])   # 신호마다 검수 전 표시
     top5 = [c["category"] for c in data["pain"]["categories"][:5]]
     assert len(top5) == 5 and top5[0] == "people"
-    out = tmp_path / "r.html"
-    out.write_text(doc, encoding="utf-8")
-    assert out.stat().st_size > 5000
+
+
+def test_report_does_not_print_accuracy_for_mixed_versions(conn, runs):
+    add_runs(conn, "v1", "a", 2)
+    add_runs(conn, "v2", "b", 1)
+    doc, _ = report.build_html(conn, report.parse_periods(report.DEFAULT_PERIODS))
+    assert "섞여 있어 정확도를 싣지 않습니다" in doc
+    assert "92.1%" not in doc and "68.2%" not in doc and "71.2%" not in doc
+
+
+def test_signals_not_in_labels_go_to_a_separate_check_list(conn, runs):
+    add_runs(conn, "v1", "a")
+    labels = FAKE / "eval" / "labels.json"
+    aid = conn.execute("""SELECT a.id FROM activities a WHERE NOT EXISTS
+                          (SELECT 1 FROM startup_signals s WHERE s.activity_id = a.id) ORDER BY a.id LIMIT 1""").fetchone()[0]
+    conn.execute("""INSERT INTO startup_signals (org_id, activity_id, signal_type, signal_month, evidence_quote,
+                                                 extraction_model, prompt_version)
+                    SELECT org_id, id, 'launch', activity_month, evidence_quote, 'x', 'x' FROM activities WHERE id = %s""",
+                 (aid,))
+    try:
+        doc, data = report.build_html(conn, report.parse_periods(report.DEFAULT_PERIODS), labels_path=labels)
+        assert len(data["flagged"]) == 1 and data["flagged"][0]["type"] == "launch"
+        assert all(s["quote"] != data["flagged"][0]["quote"] for x in data["watch"] for s in x["signals"])
+        assert "별도 확인 목록" in doc
+        assert "오탐 가능성" in report.render_flagged(data["flagged"], labels)
+        doc2, data2 = report.build_html(conn, report.parse_periods(report.DEFAULT_PERIODS))   # 정답 없이는 그대로 싣는다
+        assert data2["flagged"] == [] and any(s["quote"] == data["flagged"][0]["quote"]
+                                              for x in data2["watch"] for s in x["signals"])
+    finally:
+        conn.execute("DELETE FROM startup_signals WHERE extraction_model = 'x'")
+
+
+def test_gold_seed_has_no_flagged_signals(conn, runs):
+    add_runs(conn, "v1", "a")
+    _, data = report.build_html(conn, report.parse_periods(report.DEFAULT_PERIODS),
+                                labels_path=FAKE / "eval" / "labels.json")
+    assert data["flagged"] == []

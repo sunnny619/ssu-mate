@@ -5,6 +5,7 @@
 """
 import argparse
 import html
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -113,27 +114,57 @@ def trend_evidence(items) -> list[str]:
     return [f"{e(i['org'])} / {e(loc(i['doc'], i['page']))} / {e(i['month'])} / {e(i['title'])}" for i in items]
 
 
-def header_html(ov, periods_label) -> str:
-    c, g = quality.CLASSIFICATION, quality.GROUPING
+def interpretation(conn) -> list:
+    """대상별 마지막 ok 기록 기준으로 지금 DB 의 해석이 어느 버전, 모델, 실행인지. 복원(restore) 기록은 원래 실행 이름으로 묶는다."""
+    rows = conn.execute("""
+        SELECT prompt_version, model, regexp_replace(coalesce(run_label, '(라벨 없음)'), '^restore:', ''), count(*)
+        FROM (SELECT DISTINCT ON (target_table, target_id) *
+              FROM llm_runs WHERE status = 'ok' ORDER BY target_table, target_id, id DESC) x
+        GROUP BY 1, 2, 3 ORDER BY 4 DESC""").fetchall()
+    return [{"version": v, "model": m, "run_label": r, "targets": n} for v, m, r, n in rows]
+
+
+def single_version(interp):
+    """해석이 한 버전, 한 모델이면 그 버전. 아니면 None (섞여 있음)."""
+    versions = {i["version"] for i in interp}
+    return versions.pop() if len(versions) == 1 else None
+
+
+def header_html(ov, periods_label, interp, grp, n_flagged=None) -> str:
+    version = single_version(interp)
+    c = quality.classification(version) if version else None
     badges = ('<span class="badge fake">가상 데이터</span>' if ov["fake"]
               else '<span class="badge warn">실제 데이터 (검수 전 외부 공유 금지)</span>')
-    ver = ", ".join(f"{k} {v}건" for k, v in sorted(ov["versions"].items())) or "없음"
     docs = ", ".join(f"{DOC_TYPE_NAMES.get(k, k)} {v}" for k, v in sorted(ov["docs"].items()))
-    mixed = ("" if len(ov["versions"]) <= 1 else
-             '<div class="note">활동 해석이 서로 다른 프롬프트 버전으로 섞여 있습니다. 같은 버전으로 다시 처리하면 값이 달라질 수 있습니다.</div>')
+    runs = "; ".join(f"프롬프트 {i['version']}, {i['model']}, 실행 {i['run_label']} (대상 {i['targets']}건)" for i in interp)
+    mixed = ("" if version or not interp else
+             '<div class="note"><span class="badge warn">주의</span>해석이 서로 다른 프롬프트 버전으로 섞여 있어 정확도를 싣지 않습니다. '
+             '평가한 한 버전으로 되돌린 뒤(python -m structuring restore) 다시 만드세요.</div>')
+    if c:
+        acc = (f"<div><b>{pct(c['value'])}</b><span>분류 정확도 ({e(c['metric'])}, {e(version)} {c['runs']}회 평균, "
+               f"{pct(c['min'])}~{pct(c['max'])}). 가상 데이터의 정답과 비교한 값이며 실제 문서에서는 다를 수 있음</span></div>")
+    else:
+        acc = "<div><b>-</b><span>이 해석 버전의 분류 정확도는 평가되지 않았습니다</span></div>"
+    if grp:
+        gr = (f"<div><b>{pct(grp['recall'])}</b><span>묶기 재현율: 같은 프로젝트의 페이지 쌍 중 하나로 묶인 비율. 잘못 묶은 쌍 "
+              f"{grp['wrong_pairs']}개. 나머지는 따로 세어지므로 활동 수는 실제보다 많게 나올 수 있어 보조 지표로만 쓴다</span></div>")
+    else:
+        gr = "<div><b>-</b><span>이 해석 버전의 묶기 재현율은 측정되지 않았습니다</span></div>"
+    flagged = ("" if n_flagged is None else
+               f'<div class="note">정답과 다른 창업 신호 {n_flagged}건(오탐 가능)은 이 리포트에서 빼고 별도 확인 목록으로 두었습니다.</div>')
     return f"""
 <h1>창업지원단 탐색, 발굴 리포트</h1>
 <div>{badges}<span class="badge est">LLM 해석은 검수 전 ({ov['unreviewed']}건 검수됨)</span></div>
+<div class="note"><b>해석: {e(runs) if runs else '기록 없음 (llm_runs 가 비어 있음)'}</b></div>
+{mixed}
 <div class="kv">
  <div><b>{e(month_range(ov))}</b><span>데이터 기간 (활동, 회의 기준)</span></div>
  <div><b>{ov['docs_total']}건</b><span>현재 버전 문서: {e(docs)}</span></div>
- <div><b>{ov['acts_done']} / {ov['acts']}건</b><span>LLM 구조화가 끝난 활동 (프롬프트 {e(ver)})</span></div>
- <div><b>{pct(c['value'])}</b><span>분류 정확도 ({e(c['metric'])}, {e(c['prompt'])} {c['runs']}회 평균, {pct(c['min'])}~{pct(c['max'])}).
-   가상 데이터의 정답과 비교한 값이며 실제 문서에서는 다를 수 있음</span></div>
- <div><b>{pct(g['recall'])}</b><span>묶기 재현율: 같은 프로젝트의 페이지 쌍 중 하나로 묶인 비율. 잘못 묶은 쌍 {g['wrong_pairs']}개.
-   나머지는 따로 세어지므로 활동 수는 실제보다 많게 나올 수 있어 보조 지표로만 쓴다</span></div>
+ <div><b>{ov['acts_done']} / {ov['acts']}건</b><span>LLM 구조화가 끝난 활동</span></div>
+ {acc}
+ {gr}
 </div>
-{mixed}
+{flagged}
 <p class="sub">주 지표는 분야별 활동 동아리 수입니다. 숫자 아래 &quot;근거&quot;를 펼치면 문서와 페이지가 나옵니다.
 비교 기간: {e(periods_label)}</p>"""
 
@@ -193,35 +224,81 @@ def section_watch(w) -> str:
     for x in w:
         chips = "".join(f"<span class='badge est'>{e(SIGNAL_NAMES[s])}</span>" for s in x["signal_types"])
         rows = "".join(
-            f"<tr><td class='n'>{e(s['month'])}</td><td>{e(SIGNAL_NAMES[s['type']])}</td><td><q>{e(s['quote'])}</q></td>"
-            f"<td class='src'>{e(loc(s['doc'], s['page']))}</td></tr>" for s in x["signals"])
+            f"<tr><td class='n'>{e(s['month'])}</td><td>{e(SIGNAL_NAMES[s['type']])}"
+            f"<div><span class='badge {'est' if s['review_status'] == 'auto' else 'fake'}'>"
+            f"{'검수 전' if s['review_status'] == 'auto' else '검수됨 (' + e(s['review_status']) + ')'}</span></div></td>"
+            f"<td><q>{e(s['quote'])}</q></td><td class='src'>{e(loc(s['doc'], s['page']))}</td></tr>" for s in x["signals"])
         cards.append(f"""<div class="card"><h3>{e(x['org'])} <span class="aux">신호 {len(x['signals'])}건,
  종류 {len(x['signal_types'])}가지</span></h3><div>{chips}</div>
  <table><tr><th>월</th><th>신호</th><th>근거 문장</th><th>문서, 페이지</th></tr>{rows}</table></div>""")
     body = "".join(cards) or "<p>창업 신호가 잡힌 동아리가 없습니다.</p>"
     return f"""
 <h2>3. 주목할 동아리 (창업 신호)</h2>
-<div class="note">신호는 LLM 해석이며 검수 전입니다. 동아리 내부용 배포, 보안, 디자인 대회 수상처럼 창업 신호가 아닌 것이
+<div class="note">모든 신호는 LLM 해석이며 <b>검수 전</b>입니다. 동아리 내부용 배포, 보안, 디자인 대회 수상처럼 창업 신호가 아닌 것이
 섞여 있을 수 있으니 근거 문장을 확인한 뒤 판단하세요.</div>{body}"""
 
 
-def build_html(conn, periods, pain_start=None, pain_end=None) -> tuple[str, dict]:
+def gold_signals(labels_path) -> tuple[set, set]:
+    """정답의 창업 신호: 활동 (문서, 페이지, 종류), 회의 (문서, 종류)."""
+    L = json.loads(Path(labels_path).read_text(encoding="utf-8"))
+    acts = {(a["doc"], a["page_no"], s["type"]) for a in L["activities"] for s in a["llm"]["startup_signals"]}
+    meets = {(m["doc"], s["type"]) for m in L["meetings"] for s in m["startup_signals"]}
+    return acts, meets
+
+
+def split_by_labels(watch, labels_path):
+    """정답에 없는 신호를 (오탐 가능) 빼서 따로 돌려준다. → (남은 워치리스트, 확인 목록)"""
+    acts, meets = gold_signals(labels_path)
+    kept, flagged = [], []
+    for x in watch:
+        ok = []
+        for s in x["signals"]:
+            key_ok = ((s["doc"], s["page"], s["type"]) in acts if s["kind"] == "activity"
+                      else (s["doc"], s["type"]) in meets)
+            (ok if key_ok else flagged).append(s if key_ok else {**s, "org": x["org"]})
+        if ok:
+            kept.append({"org": x["org"], "signal_types": sorted({s["type"] for s in ok}), "signals": ok})
+    kept.sort(key=lambda x: (-len(x["signal_types"]), x["org"]))
+    return kept, flagged
+
+
+def render_flagged(flagged, labels_path) -> str:
+    lines = [f"# 창업 신호 확인 목록 ({date.today():%Y-%m-%d})", "",
+             f"정답({Path(labels_path).name})에 없는 신호 {len(flagged)}건. 오탐 가능성이 있어 리포트 본문에서 뺐다. "
+             "근거 문장을 보고 정답 쪽이 맞는지, 모델 쪽이 맞는지 확인한다.", "",
+             "| 동아리 | 월 | 신호 | 근거 문장 | 문서, 페이지 |", "|---|---|---|---|---|"]
+    for s in sorted(flagged, key=lambda s: (s["org"], s["month"], s["type"])):
+        lines.append(f"| {s['org']} | {s['month']} | {SIGNAL_NAMES[s['type']]} ({s['type']}) | {s['quote']} | "
+                     f"{loc(s['doc'], s['page'])} |")
+    return "\n".join(lines) + "\n"
+
+
+def build_html(conn, periods, pain_start=None, pain_end=None, labels_path=None) -> tuple[str, dict]:
     ov = overview(conn)
-    t = trend_overview(conn, periods)
+    interp = interpretation(conn)
+    version = single_version(interp)
+    grp = quality.grouping(version) if version else None
+    t = trend_overview(conn, periods, grouping_recall=grp["recall"] if grp else None)
     p = pain_point_stats(conn, pain_start, pain_end)
     w = startup_watchlist(conn)
+    flagged = None
+    if labels_path and Path(labels_path).exists():
+        w, flagged = split_by_labels(w, labels_path)
     label = ", ".join(f"{a} {b}~{c}" for a, b, c in periods)
+    cls = quality.classification(version) if version else None
+    src = ", ".join(x for x in (cls and cls["source"], grp and grp["source"]) if x) or "측정값 없음"
     doc = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>창업지원단 탐색, 발굴 리포트</title>
 <style>{CSS}</style></head><body><main>
-{header_html(ov, label)}
+{header_html(ov, label, interp, grp, None if flagged is None else len(flagged))}
 {section_topics(t)}
 {section_pain(p)}
 {section_watch(w)}
 <footer>생성일 {date.today():%Y-%m-%d}. 숫자는 SQL 로 계산했고 문장은 원문 인용입니다. 분류 정확도와 묶기 재현율은
-가상 데이터로 측정한 값입니다 ({e(quality.CLASSIFICATION['source'])}, {e(quality.GROUPING['source'])}).</footer>
+가상 데이터로 측정한 값입니다 ({e(src)}).</footer>
 </main></body></html>"""
-    return doc, {"overview": ov, "trend": t, "pain": p, "watch": w}
+    return doc, {"overview": ov, "interpretation": interp, "trend": t, "pain": p, "watch": w,
+                 "flagged": flagged or []}
 
 
 def main(argv=None) -> int:
@@ -230,14 +307,23 @@ def main(argv=None) -> int:
     ap.add_argument("--periods", default=DEFAULT_PERIODS, help="라벨=YYYY-MM:YYYY-MM 를 쉼표로 (기본 1학기, 2학기)")
     ap.add_argument("--pain-start")
     ap.add_argument("--pain-end")
+    ap.add_argument("--labels", default=str(config.REPO_DIR / "data" / "fake" / "eval" / "labels.json"),
+                    help="정답 파일. 있으면 정답에 없는 창업 신호를 본문에서 빼고 확인 목록으로 출력 (가상 데이터 전용)")
+    ap.add_argument("--no-labels", action="store_true", help="정답과 대조하지 않음")
     args = ap.parse_args(argv)
     today = f"{date.today():%Y-%m-%d}"
     out = Path(args.out.replace("{date}", today).replace("<날짜>", today))
+    labels = None if args.no_labels else args.labels
     with psycopg.connect(config.database_url()) as conn:
-        doc, data = build_html(conn, parse_periods(args.periods), args.pain_start, args.pain_end)
+        doc, data = build_html(conn, parse_periods(args.periods), args.pain_start, args.pain_end, labels)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(doc, encoding="utf-8")
     print(out.resolve())
+    if labels and Path(labels).exists():
+        check = out.with_name(out.stem + "_check.md")
+        text = render_flagged(data["flagged"], labels)
+        check.write_text(text, encoding="utf-8")
+        print(f"\n{text}\n확인 목록 파일: {check.resolve()}")
     return 0
 
 

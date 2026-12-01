@@ -118,3 +118,23 @@ def test_ai_summary_is_absent_without_a_stored_summary(data):
     assert all("aiSummary" not in c for c in data["clubs"])
     assert data["meta"]["fake"] is True or data["meta"]["fake"] is False   # 값은 DATA_DIR 에 따라 다름 (키는 항상 있음)
     assert set(data["meta"]) == {"fake", "generatedAt", "dataEnd", "interpretation"}
+
+
+def test_fake_clubs_use_only_official_divisions(data):
+    from ingest.orgs import OFFICIAL_DIVISIONS
+    assert set(OFFICIAL_DIVISIONS) == cp.DIVISIONS
+    assert {c["division"] for c in data["clubs"]} <= set(OFFICIAL_DIVISIONS)       # 미분류가 없다
+    assert club(data, "픽셀하우스")["division"] == "창작전시분과"
+
+
+def test_seed_orgs_warns_about_an_unofficial_division(conn, tmp_path):  # noqa: F811
+    from ingest.orgs import seed_orgs
+    f = tmp_path / "labels.json"
+    f.write_text(json.dumps({"organizations": [{"name": "시험동아리", "division": "문화예술분과", "aliases": []}]},
+                            ensure_ascii=False), encoding="utf-8")
+    conn.execute("SELECT setval(pg_get_serial_sequence('organizations', 'id'), 1000)")      # 시드가 id 를 직접 넣어 둠
+    try:
+        out = seed_orgs(conn, f)
+        assert any("문화예술분과" in w and "공식 분과" in w for w in out["warnings"])
+    finally:
+        conn.execute("DELETE FROM organizations WHERE name = '시험동아리'")

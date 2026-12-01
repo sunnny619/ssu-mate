@@ -24,6 +24,8 @@ SCORE_HINT = re.compile(r"만족|점수|평가|score|추천")
 NOT_SCORE = re.compile(r"기수|cohort|학년|year|연도|회차|횟수|번호|^\s*(척도|만점|scale)\s*$", re.I)
 GROUP_COL = re.compile(r"program_key|사업\s*명|프로그램\s*명|사업\s*코드", re.I)
 TEXT_HINT = re.compile(r"의견|건의|개선|좋았|아쉬|바라|자유|서술|기타|comment|free", re.I)
+# 사업을 가리키는 열: 값이 길어도 서술형이 아니다 (응답을 사업에 연결하는 근거로 extra 에 남긴다)
+META_COL = re.compile(r"program_?(name|year)|(사업|프로그램)\s*(명|연도)|연\s*도|기\s*수|cohort", re.I)
 NUM = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*(?:점)?\s*$")
 
 
@@ -60,7 +62,7 @@ def classify_columns(header, rows):
         if PII_COL.search(name):
             cols["pii"].append(i)
             continue
-        if SKIP_COL.search(name):
+        if SKIP_COL.search(name) or META_COL.search(name):
             cols["other"].append(i)
             continue
         if cols["id"] is None and ID_COL.match(name.strip()):
@@ -114,6 +116,8 @@ def extract(path: str, doc_type: str = DOC_TYPE) -> dict:
             if m:
                 scores[header[i]] = float(m.group(1))
         texts = {header[i]: mask(get(i)) for i in cols["texts"] if get(i)}
+        # 점수·서술형·ID·그룹이 아닌 열(사업명·연도·기수·제출 시각 등). 개인정보 열은 cols["pii"] 라 들어오지 않는다.
+        extra = {header[i]: mask(get(i)) for i in cols["other"] if get(i)}
         if not scores and not texts:
             failures.append({"page_no": n, "reason": "빈 응답"})
             continue
@@ -123,6 +127,7 @@ def extract(path: str, doc_type: str = DOC_TYPE) -> dict:
             "group": get(cols["group"]) or None,            # 한 파일에 여러 사업 응답이 섞인 경우
             "scores": scores,
             "free_texts": texts,
+            "extra": extra,                                # {열 이름: 값} 사업에 연결할 근거 등
             "_meta": {"scale_raw": get(scale_col) if scale_col is not None else None},
         })
 

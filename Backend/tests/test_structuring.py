@@ -445,6 +445,25 @@ def test_eval_report_runs(conn, tmp_path, monkeypatch):
     assert "| 분야 집합 일치율 | 100.0% |" in text
     assert "| hard negative 오탐 | 1 / 1 |" in text and "hard negative 오탐 (목표 미달)" in text   # 일부러 오탐 1건
 
+    # --tag, 예측 JSON, compare: b 의 분야를 하나 틀리게 바꾸면 'a만 맞힘' 으로 잡힌다
+    path, _ = evaluate.write_report(conn, tmp_path / "labels.json", "v1", tag="a", model="fake")
+    assert path.name.startswith("v1_a_") and path.with_suffix(".json").exists()
+    a = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+    assert a["models"] == ["fake-model-001"] and a["summary"]["호출 수"] == 1
+    b = json.loads(json.dumps(a))
+    b["tag"] = "b"
+    b["pred"]["activities"]["club_union/a.pdf#1"]["topics"] = ["ai"]
+    bp = tmp_path / "b.json"
+    bp.write_text(json.dumps(b, ensure_ascii=False), encoding="utf-8")
+    from structuring.compare import write_compare
+    out, head = write_compare(path.with_suffix(".json"), bp, tmp_path / "labels.json", out=tmp_path / "cmp.md")
+    text = out.read_text(encoding="utf-8")
+    assert "| 분야 | 1 | 0 |" in text and "**a만 맞힘**" in text and "원문: 교내 중고 교재" in text
+    assert "| 분야 집합 일치율 | 100.0% | 100.0% |" in head          # 요약 지표는 각 json 의 summary
+    # 다른 모델로 거르면 집계가 비어 있다
+    path2, _ = evaluate.write_report(conn, tmp_path / "labels.json", "v1", tag="none", model="other")
+    assert json.loads(path2.with_suffix(".json").read_text(encoding="utf-8"))["summary"]["호출 수"] == 0
+
 
 # ── 실제 API (RUN_LLM_TESTS=1 일 때만) ──
 @pytest.mark.llm

@@ -101,7 +101,7 @@ def _notes(conn):
 
 
 # ── 리포트 ──
-def evaluate(conn, labels_path, version):
+def evaluate(conn, labels_path, version, model=None):
     labels_path = Path(labels_path)
     L = json.loads(labels_path.read_text(encoding="utf-8"))
     E = json.loads((labels_path.parent / "expected_stats.json").read_text(encoding="utf-8"))
@@ -188,24 +188,54 @@ def evaluate(conn, labels_path, version):
     valid = sum(1 for text, q in quotes if quote_in(q, text)) + ev[1]
     r["quotes"] = (valid, len(quotes) + ev[0])
 
-    # 호출 기록
-    runs = dict(conn.execute("""SELECT status, count(*) FROM (
-                                    SELECT DISTINCT ON (target_table, target_id) status FROM llm_runs
-                                    WHERE prompt_version = %s ORDER BY target_table, target_id, id DESC) last
-                                 GROUP BY 1""", (version,)).fetchall())
-    r["runs"] = runs
-    r["tokens"] = conn.execute("""SELECT coalesce(sum(input_tokens), 0), coalesce(sum(output_tokens), 0),
-                                         count(DISTINCT call_id) FROM llm_runs WHERE prompt_version = %s""",
-                               (version,)).fetchone()
-    r["models"] = [m for m, in conn.execute("SELECT DISTINCT model FROM llm_runs WHERE prompt_version = %s", (version,))]
+    # 호출 기록: 대상별 마지막 기록 (model 을 주면 그 모델의 기록만). 토큰과 시간은 그 마지막 기록을 만든 호출만 센다
+    #   (시험 실행이나 다른 모델로 부른 이전 호출이 섞이지 않게)
+    last = """SELECT DISTINCT ON (target_table, target_id) * FROM llm_runs
+              WHERE prompt_version = %(v)s AND model LIKE %(m)s ORDER BY target_table, target_id, id DESC"""
+    prm = {"v": version, "m": (model or "") + "%"}
+    r["runs"] = dict(conn.execute(f"SELECT status, count(*) FROM ({last}) l GROUP BY 1", prm).fetchall())
+    r["tokens"] = conn.execute(f"""SELECT coalesce(sum(input_tokens), 0), coalesce(sum(output_tokens), 0),
+                                          count(DISTINCT call_id),
+                                          extract(epoch FROM max(created_at) - min(created_at))
+                                   FROM llm_runs WHERE call_id IN (SELECT call_id FROM ({last}) l)""", prm).fetchone()
+    r["models"] = [m for m, in conn.execute(f"SELECT DISTINCT model FROM ({last}) l", prm)]
     r["invalid_list"] = [f"{t}#{i} {st}: {(e or '')[:150]}" for t, i, st, e in conn.execute(
-        """SELECT * FROM (SELECT DISTINCT ON (target_table, target_id) target_table, target_id, status, error
-                          FROM llm_runs WHERE prompt_version = %s ORDER BY target_table, target_id, id DESC) last
-           WHERE status <> 'ok' ORDER BY 1, 2""", (version,))]
+        f"SELECT target_table, target_id, status, error FROM ({last}) l WHERE status <> 'ok' ORDER BY 1, 2", prm)]
     r["survey_month_fallback"] = conn.execute("""
         SELECT count(*) FROM pain_points p JOIN survey_responses s ON s.id = p.survey_response_id
         LEFT JOIN programs g ON g.id = s.program_id WHERE g.ended_on IS NULL""").fetchone()[0]
+
+    # 모델 비교(compare)용 대상별 예측. 틀린 사례를 원문과 같이 보여 주려고 본문을 함께 둔다
+    note_id = {squash(n["content"]): n["note_id"] for n in L["staff_notes"]}
+    r["pred"] = {
+        "activities": {f"{d}#{pg}": {"title": p["title"], "type": p["type"], "topics": sorted(p["topics"]),
+                                     "roles": sorted(p["roles"]), "signals": sorted({t for t, _ in p["signals"]}),
+                                     "body": p["body"]} for (d, pg), p in acts.items()},
+        "meetings": {d: {"signals": sorted({t for t, _ in m["signals"]}), "pains": m["pains"], "text": m["text"]}
+                     for d, m in meets.items()},
+        "surveys": {k: {"pains": v["pains"], "text": v["text"]} for k, v in survs.items()},
+        "notes": {note_id.get(k, k): {"pains": v["pains"], "text": v["text"]} for k, v in notes.items()},
+    }
     return r
+
+
+def summary_metrics(r) -> dict:
+    v, n = r["quotes"]
+    return {
+        "분야 집합 일치율": r["topic_exact"], "활동 유형 정확도": r["type_acc"], "역할 F1": r["roles"][5],
+        "창업 신호 정밀도": r["signals"][3], "창업 신호 재현율": r["signals"][4],
+        "hard negative 오탐": r["hard_neg"][0],
+        **{f"애로사항 분류 정확도 ({k})": p["cat_acc"] for k, p in r["pain"].items()},
+        **{f"애로사항 재현율 ({k})": p["recall"] for k, p in r["pain"].items()},
+        "인용 유효율": v / n if n else None,
+        "invalid": r["runs"].get("invalid", 0), "error": r["runs"].get("error", 0),
+        "틀린 사례: 분야": len(r["cases"]["topic"]), "틀린 사례: 활동 유형": len(r["cases"]["type"]),
+        "틀린 사례: 창업 신호 오탐": len(r["cases"]["signal_fp"]),
+        "틀린 사례: 창업 신호 놓침": len(r["cases"]["signal_fn"]),
+        "틀린 사례: 애로사항": len(r["cases"]["pain"]),
+        "입력 토큰": r["tokens"][0], "출력 토큰": r["tokens"][1], "호출 수": r["tokens"][2],
+        "소요 시간(초)": float(r["tokens"][3]) if r["tokens"][3] is not None else None,
+    }
 
 
 def render_report(r, version, today) -> str:
@@ -234,6 +264,7 @@ def render_report(r, version, today) -> str:
         f"| 인용 유효율 | {pct(v / n if n else None)} ({v}/{n}) | 100% |",
         "| 대상별 마지막 상태 (llm_runs) | " + ", ".join(f"{k} {c}" for k, c in sorted(r["runs"].items())) + " | |",
         f"| 토큰 (입력 / 출력, 호출 {r['tokens'][2]}회) | {r['tokens'][0]:,} / {r['tokens'][1]:,} | |",
+        f"| 소요 시간 (첫 호출 기록 ~ 마지막 기록) | {_dur(r['tokens'][3])} | |",
         f"| 만족도 애로사항 중 문서 수집 월로 채운 건수 | {r['survey_month_fallback']} | (사업이 연결 안 됨) |", "",
         "## 분야별 정밀도, 재현율", "", "| 분야 | TP | FP | FN | 정밀도 | 재현율 |", "|---|---|---|---|---|---|",
     ]
@@ -257,12 +288,24 @@ def render_report(r, version, today) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_report(conn, labels_path, version):
+def _dur(sec):
+    if sec is None:
+        return "-"
+    sec = int(float(sec))
+    return f"{sec // 60}분 {sec % 60}초"
+
+
+def write_report(conn, labels_path, version, tag=None, model=None):
+    """리포트 <버전>[_<tag>]_<날짜>.md 와 같은 이름의 .json (요약 지표 + 대상별 예측, compare 용)."""
     today = dt.date.today().isoformat()
-    r = evaluate(conn, labels_path, version)
+    r = evaluate(conn, labels_path, version, model=model)
     text = render_report(r, version, today)
     REPORT_DIR.mkdir(exist_ok=True)
-    path = REPORT_DIR / f"{version}_{today}.md"
+    stem = f"{version}_{tag}_{today}" if tag else f"{version}_{today}"
+    path = REPORT_DIR / f"{stem}.md"
     path.write_text(text, encoding="utf-8")
+    (REPORT_DIR / f"{stem}.json").write_text(json.dumps(
+        {"version": version, "tag": tag, "models": r["models"], "summary": summary_metrics(r), "pred": r["pred"]},
+        ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     summary = "\n".join(text.split("## 분야별")[0].splitlines()[2:])
     return path, summary

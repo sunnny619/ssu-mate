@@ -50,9 +50,19 @@ def cmd_eval(args) -> int:
     from .evaluate import write_report
 
     with connect() as conn:
-        path, summary = write_report(conn, args.labels, version=args.version)
+        path, summary = write_report(conn, args.labels, version=args.version, tag=args.tag, model=args.model)
     print(summary)
     print(f"\n리포트: {path}")
+    return 0
+
+
+def cmd_compare(args) -> int:
+    from .compare import write_compare
+
+    path, head = write_compare(args.a, args.b, args.labels, out=args.out)
+    print(head)
+    print()
+    print(f"리포트: {path}")
     return 0
 
 
@@ -69,7 +79,15 @@ def build_parser():
     e = sub.add_parser("eval", help="DB 결과를 labels.json 과 비교한 리포트")
     e.add_argument("--labels", default=str(config.REPO_DIR / "data" / "fake" / "eval" / "labels.json"))
     e.add_argument("--version", default=PROMPT_VERSION)
+    e.add_argument("--tag", help="리포트 이름에 붙일 이름 (예: lite -> v1_lite_<날짜>.md)")
+    e.add_argument("--model", help="토큰, 상태 집계를 이 모델의 llm_runs 기록으로 한정 (앞부분 일치)")
     e.set_defaults(func=cmd_eval)
+    c = sub.add_parser("compare", help="eval 이 저장한 두 .json 을 비교한 리포트")
+    c.add_argument("a")
+    c.add_argument("b")
+    c.add_argument("--labels", default=str(config.REPO_DIR / "data" / "fake" / "eval" / "labels.json"))
+    c.add_argument("--out", help="저장할 .md (기본: reports/<버전>_compare_<날짜>.md)")
+    c.set_defaults(func=cmd_compare)
     return p
 
 

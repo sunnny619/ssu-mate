@@ -10,6 +10,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./db/init:/docker-entrypoint-initdb.d:ro   # 처음 생성될 때 스키마 자동 적용
+      # 스키마는 Alembic 으로 만든다: cd Backend && python -m alembic upgrade head
+      # (db/init 은 Alembic 이전 기록이라 마운트하지 않는다)
 volumes:
   pgdata:

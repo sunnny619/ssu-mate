@@ -1,0 +1,72 @@
+# SSU MATE
+
+창업지원단 담당자가 새 프로그램을 기획할 때 근거(동아리 활동, 내부 사업 자료, 외부 자료)를 모아
+분석 리포트와 기획안 초안을 만들어 주는 사내 챗봇. 설계안: "SSU MATE 설계안 v2" (Claude 문서).
+
+## 구조
+
+```
+Backend/
+  parsers/          PDF·HWP·HWPX·DOCX·CSV·XLSX → { doc_type, records[], failures[] }
+    activity_report.py   동아리 활동보고서 (1페이지 = 활동 1건)
+    meeting_minutes.py   동아리 정기회의록 (1파일 = 회의 1건)
+    internal_doc.py      창업지원단 결과보고서·운영계획서·사업계획서
+    survey.py            만족도 응답
+    loaders.py           형식별 읽기 → 문단/표 블록
+  ingest/           파서 출력 → DB 적재 (LLM 없이, LLM 칸은 NULL). python -m ingest ...
+  migrations/       Alembic (versions/0001~, sql/ 는 0001_baseline 이 실행하는 01~04 사본)
+  alembic.ini       접속 정보는 .env 의 DATABASE_URL (이 파일은 ASCII 만: Windows 가 cp949 로 읽음)
+  tests/            pytest, tests/fixtures 는 가상 데이터. DB 테스트는 임시 DB 를 만들어 쓰고 지움
+  samples/          실제 문서 (커밋 금지, .gitignore)
+  storage/          업로드 원본 (커밋 금지, .gitignore)
+db/init/            Alembic 이전 기록 (DB 에 자동 적용하지 않음)
+data/fake/          가상 데이터 v2 + manifest.csv(업로드 맥락) + eval/labels.json(정답) + eval/expected_stats.json(기대 집계)
+  generator/        생성기, dataset_check.py(파서 ↔ 정답 대조), check_pipeline.py
+docker-compose.yml  PostgreSQL 16 + pgvector (서비스명 db, DB·유저 ssumate, 비밀번호는 .env 의 DB_PASSWORD)
+```
+
+## 원칙 (모든 작업에 적용)
+
+1. **사실과 해석을 나눈다.** 파서가 읽은 값(일시·장소·인원·본문)과 LLM이 해석한 값(유형·분야·신호·애로사항)은
+   다른 칸·테이블에 둔다. LLM 칸에는 모델명·프롬프트 버전·검수 상태를 함께 저장한다.
+2. **숫자는 SQL이, 문장은 LLM이.** 집계·평균·건수는 코드와 SQL로 계산한다. LLM이 숫자를 만들지 않는다.
+3. **모든 해석에는 원문 인용이 붙는다.** 인용은 본문에 실제로 있어야 한다 (DB CHECK가 확인함).
+4. **정해진 목록만 저장한다.** 분야(topics), 활동 유형(activity_types), 역할, 창업 신호 5종, 애로사항 8종.
+5. **개인정보.** 이름·학번·연락처는 저장하지 않는다 (회의 참석자는 인원 수만). 마스킹 전 텍스트는 LLM·임베딩에 보내지 않는다.
+6. **실제 데이터.** 학교 보안 협의 전까지 개발·테스트는 data/fake 로만 한다. 실제 문서를 무료 API 키로 보내지 않는다.
+7. **수요는 페이지 수로 세지 않는다.** 같은 스터디가 회차마다 1페이지씩 나온다. count(DISTINCT project_id) 등 활동 단위로 센다.
+
+## 규칙
+
+- 파서 반환 형식 `{ doc_type, records[], failures[] }` 를 바꾸지 않는다. 실패는 예외가 아니라 failures 로.
+- 파서를 고치면 tests/ 에 재현 테스트를 먼저 추가한다. `pytest -q` 가 항상 통과해야 한다.
+- 경로·접속 정보는 코드에 박지 않고 `.env` 에서 읽는다 (DATABASE_URL, DATA_DIR).
+- 한글 특수문자(‘ ’ “ ” 등)는 소스에서 `\u2018` 같은 이스케이프로 쓴다 (복사 중 곧은 따옴표로 바뀐 사고가 있었음).
+- 주석·커밋 메시지는 한국어. 커밋은 작은 단위로, `feat(ingest): ...` 형식.
+- `samples/`, `storage/`, `.env` 는 절대 커밋하지 않는다. 커밋 전에 `git status` 로 확인한다.
+
+## 명령
+
+```bash
+docker compose up -d                      # DB (빈 상태로 뜬다)
+cd Backend && pip install -r requirements.txt pytest
+python -m alembic upgrade head            # 스키마 만들기·올리기 (alembic 명령이 PATH 에 없을 수 있음)
+python -m alembic downgrade -1            # 한 단계 되돌리기
+
+# 테스트 (Backend 에서)
+pytest -q -m "not slow"                   # 평소: 파서·마이그레이션·적재 (DB 필요)
+pytest -q                                 # 전체: + data/fake 66개 문서 정답 대조 (slow)
+SSU_MATE_SKIP_DB_TESTS=1 pytest -q        # DB 없이 (DB 테스트만 skip, 기본은 DB 없으면 실패)
+
+# 파싱·대조
+python -m parsers <파일>                   # 파일 하나 파싱 결과 보기
+python ../data/fake/generator/check_pipeline.py . ../data/fake   # 가상 데이터 대조 (총 문제: 0, 알려진 문제는 따로 출력)
+
+# 적재 (DATA_DIR 기준 상대경로로 file_path 저장)
+python -m ingest seed-orgs ../data/fake/eval/labels.json           # 개발용 가상 동아리·별칭
+python -m ingest files ../data/fake/club_union --manifest ../data/fake/manifest.csv
+python -m ingest files <파일> --org 동아리명 --url <게시글 URL>       # manifest 없이 한 건
+python -m ingest files <만족도.csv> --program "사업명:연도:기수"      # 응답을 사업에 연결
+python -m ingest files <파일> --reprocess [--force] [--dry-run]     # 다시 넣기 (LLM·검수 결과 있으면 --force 필요)
+python -m ingest staff-notes ../data/fake/startup_center/staff_notes.csv
+```

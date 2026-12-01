@@ -1,0 +1,5737 @@
+{
+  "_readme": "가상 데이터의 정답. 파서 칸(page_no~body)은 파서 출력과 그대로 비교하고, llm 아래 칸은 LLM 구조화 결과와 비교한다. 인용문은 마스킹 전 원문 기준.",
+  "taxonomy": {
+    "topics": [
+      "ai",
+      "web_app",
+      "design",
+      "startup",
+      "hardware",
+      "security",
+      "academic_etc",
+      "non_tech"
+    ],
+    "activity_types": [
+      "project",
+      "study",
+      "event",
+      "competition",
+      "meeting",
+      "other"
+    ],
+    "roles": [
+      "기획",
+      "디자인",
+      "개발",
+      "데이터",
+      "마케팅",
+      "운영"
+    ],
+    "startup_signals": {
+      "launch": "서비스 출시·배포 (동아리 밖 사용자 대상)",
+      "real_users": "실사용자 확보 (동아리 밖 사용자 수치)",
+      "revenue_model": "수익 모델 논의",
+      "startup_competition": "창업 대회 참가·수상 (실제 참가 시점)",
+      "business_entity": "사업자·법인 언급"
+    },
+    "pain_points": {
+      "people": "인력",
+      "space": "공간",
+      "funding": "자금",
+      "mentoring": "멘토링",
+      "tech": "기술",
+      "promotion": "홍보",
+      "admin": "행정",
+      "other": "기타"
+    }
+  },
+  "organizations": [
+    {
+      "key": "neuron",
+      "name": "딥러닝연구회 뉴런",
+      "aliases": [
+        "뉴런",
+        "NEURON",
+        "딥러닝 연구회 뉴런"
+      ],
+      "org_type": "club",
+      "division": "학술분과"
+    },
+    {
+      "key": "codeitda",
+      "name": "코드잇다",
+      "aliases": [
+        "CODE-IT-DA",
+        "코드 잇다"
+      ],
+      "org_type": "club",
+      "division": "학술분과"
+    },
+    {
+      "key": "growup",
+      "name": "창업동아리 그로우업",
+      "aliases": [
+        "그로우업",
+        "GROW UP",
+        "Grow-Up"
+      ],
+      "org_type": "club",
+      "division": "학술분과"
+    },
+    {
+      "key": "pixel",
+      "name": "픽셀하우스",
+      "aliases": [
+        "PIXEL HOUSE",
+        "픽셀 하우스"
+      ],
+      "org_type": "club",
+      "division": "문화예술분과"
+    },
+    {
+      "key": "lockpick",
+      "name": "정보보안연구회 락픽",
+      "aliases": [
+        "락픽",
+        "LOCKPICK"
+      ],
+      "org_type": "club",
+      "division": "학술분과"
+    }
+  ],
+  "documents": [
+    {
+      "file": "club_union/activity_reports/codeitda_2026-03.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "codeitda",
+      "org_name_in_document": "코드잇다",
+      "report_month": "2026-03-01",
+      "original_url": "https://club-union.example.com/board/1012",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/codeitda_2026-04.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "codeitda",
+      "org_name_in_document": "코드잇다",
+      "report_month": "2026-04-01",
+      "original_url": "https://club-union.example.com/board/1023",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/codeitda_2026-05.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "codeitda",
+      "org_name_in_document": "코드잇다",
+      "report_month": "2026-05-01",
+      "original_url": "https://club-union.example.com/board/1036",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/codeitda_2026-06.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "codeitda",
+      "org_name_in_document": "코드잇다",
+      "report_month": "2026-06-01",
+      "original_url": "https://club-union.example.com/board/1044",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/codeitda_2026-09.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "codeitda",
+      "org_name_in_document": "코드잇다",
+      "report_month": "2026-09-01",
+      "original_url": "https://club-union.example.com/board/1056",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/codeitda_2026-10.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "codeitda",
+      "org_name_in_document": "코드잇다",
+      "report_month": "2026-10-01",
+      "original_url": "https://club-union.example.com/board/1067",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/codeitda_2026-11.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "codeitda",
+      "org_name_in_document": "코드잇다",
+      "report_month": "2026-11-01",
+      "original_url": "https://club-union.example.com/board/1083",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/growup_2026-03.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-03-01",
+      "original_url": "https://club-union.example.com/board/1099",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/growup_2026-04.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-04-01",
+      "original_url": "https://club-union.example.com/board/1113",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/growup_2026-05.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-05-01",
+      "original_url": "https://club-union.example.com/board/1120",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/growup_2026-06.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-06-01",
+      "original_url": "https://club-union.example.com/board/1129",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/growup_2026-07.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-07-01",
+      "original_url": "https://club-union.example.com/board/1146",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/growup_2026-08.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-08-01",
+      "original_url": "https://club-union.example.com/board/1156",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/growup_2026-09.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-09-01",
+      "original_url": "https://club-union.example.com/board/1168",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/growup_2026-10.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-10-01",
+      "original_url": "https://club-union.example.com/board/1180",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/growup_2026-11.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-11-01",
+      "original_url": "https://club-union.example.com/board/1192",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/lockpick_2026-03.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "lockpick",
+      "org_name_in_document": "정보보안연구회 락픽",
+      "report_month": "2026-03-01",
+      "original_url": "https://club-union.example.com/board/1196",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/lockpick_2026-04.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "lockpick",
+      "org_name_in_document": "정보보안연구회 락픽",
+      "report_month": "2026-04-01",
+      "original_url": "https://club-union.example.com/board/1207",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/lockpick_2026-05.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "lockpick",
+      "org_name_in_document": "정보보안연구회 락픽",
+      "report_month": "2026-05-01",
+      "original_url": "https://club-union.example.com/board/1215",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/lockpick_2026-06.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "lockpick",
+      "org_name_in_document": "정보보안연구회 락픽",
+      "report_month": "2026-06-01",
+      "original_url": "https://club-union.example.com/board/1226",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/lockpick_2026-08.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "lockpick",
+      "org_name_in_document": "정보보안연구회 락픽",
+      "report_month": "2026-08-01",
+      "original_url": "https://club-union.example.com/board/1236",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/lockpick_2026-09.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "lockpick",
+      "org_name_in_document": "정보보안연구회 락픽",
+      "report_month": "2026-09-01",
+      "original_url": "https://club-union.example.com/board/1239",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/lockpick_2026-10.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "lockpick",
+      "org_name_in_document": "정보보안연구회 락픽",
+      "report_month": "2026-10-01",
+      "original_url": "https://club-union.example.com/board/1253",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/lockpick_2026-11.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "lockpick",
+      "org_name_in_document": "정보보안연구회 락픽",
+      "report_month": "2026-11-01",
+      "original_url": "https://club-union.example.com/board/1267",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/neuron_2026-03.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "neuron",
+      "org_name_in_document": "딥러닝연구회 뉴런",
+      "report_month": "2026-03-01",
+      "original_url": "https://club-union.example.com/board/1274",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/neuron_2026-04.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "neuron",
+      "org_name_in_document": "딥러닝연구회 뉴런",
+      "report_month": "2026-04-01",
+      "original_url": "https://club-union.example.com/board/1281",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/neuron_2026-05.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "neuron",
+      "org_name_in_document": "딥러닝연구회 뉴런",
+      "report_month": "2026-05-01",
+      "original_url": "https://club-union.example.com/board/1297",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/neuron_2026-06.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "neuron",
+      "org_name_in_document": "딥러닝연구회 뉴런",
+      "report_month": "2026-06-01",
+      "original_url": "https://club-union.example.com/board/1302",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/neuron_2026-07.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "neuron",
+      "org_name_in_document": "딥러닝연구회 뉴런",
+      "report_month": "2026-07-01",
+      "original_url": "https://club-union.example.com/board/1319",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/neuron_2026-09.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "neuron",
+      "org_name_in_document": "딥러닝연구회 뉴런",
+      "report_month": "2026-09-01",
+      "original_url": "https://club-union.example.com/board/1328",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/neuron_2026-10.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "neuron",
+      "org_name_in_document": "딥러닝연구회 뉴런",
+      "report_month": "2026-10-01",
+      "original_url": "https://club-union.example.com/board/1331",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/neuron_2026-11.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "neuron",
+      "org_name_in_document": "딥러닝연구회 뉴런",
+      "report_month": "2026-11-01",
+      "original_url": "https://club-union.example.com/board/1340",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/pixel_2026-03.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "pixel",
+      "org_name_in_document": "픽셀하우스",
+      "report_month": "2026-03-01",
+      "original_url": "https://club-union.example.com/board/1352",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/pixel_2026-04.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "pixel",
+      "org_name_in_document": "픽셀하우스",
+      "report_month": "2026-04-01",
+      "original_url": "https://club-union.example.com/board/1360",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/pixel_2026-05.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "pixel",
+      "org_name_in_document": "픽셀하우스",
+      "report_month": "2026-05-01",
+      "original_url": "https://club-union.example.com/board/1365",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/pixel_2026-06.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "pixel",
+      "org_name_in_document": "픽셀하우스",
+      "report_month": "2026-06-01",
+      "original_url": "https://club-union.example.com/board/1372",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/pixel_2026-09.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "pixel",
+      "org_name_in_document": "픽셀하우스",
+      "report_month": "2026-09-01",
+      "original_url": "https://club-union.example.com/board/1382",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/pixel_2026-10.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "pixel",
+      "org_name_in_document": "픽셀하우스",
+      "report_month": "2026-10-01",
+      "original_url": "https://club-union.example.com/board/1386",
+      "note": null
+    },
+    {
+      "file": "club_union/activity_reports/pixel_2026-11.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "pixel",
+      "org_name_in_document": "픽셀하우스",
+      "report_month": "2026-11-01",
+      "original_url": "https://club-union.example.com/board/1391",
+      "note": null
+    },
+    {
+      "file": "club_union/meeting_minutes/neuron_2026-03-13.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "neuron",
+      "org_name_in_document": "딥러닝연구회 뉴런",
+      "report_month": "2026-03-01",
+      "original_url": "https://club-union.example.com/board/1402",
+      "note": null,
+      "attached_to_report": "club_union/activity_reports/neuron_2026-03.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/neuron_2026-06-19.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "neuron",
+      "org_name_in_document": null,
+      "report_month": "2026-06-01",
+      "original_url": "https://club-union.example.com/board/1410",
+      "note": "제목의 동아리명이 양식 그대로 → 업로드 맥락으로 동아리 결정",
+      "attached_to_report": "club_union/activity_reports/neuron_2026-06.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/neuron_2026-09-11.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "neuron",
+      "org_name_in_document": "딥러닝연구회 뉴런",
+      "report_month": "2026-09-01",
+      "original_url": "https://club-union.example.com/board/1423",
+      "note": null,
+      "attached_to_report": "club_union/activity_reports/neuron_2026-09.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/neuron_2026-10-24.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "neuron",
+      "org_name_in_document": "딥러닝연구회 뉴런",
+      "report_month": "2026-10-01",
+      "original_url": "https://club-union.example.com/board/1440",
+      "note": null,
+      "attached_to_report": "club_union/activity_reports/neuron_2026-10.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/codeitda_2026-04-08.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "codeitda",
+      "org_name_in_document": "코드잇다",
+      "report_month": "2026-04-01",
+      "original_url": "https://club-union.example.com/board/1457",
+      "note": null,
+      "attached_to_report": "club_union/activity_reports/codeitda_2026-04.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/codeitda_2026-05-13.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "codeitda",
+      "org_name_in_document": null,
+      "report_month": "2026-05-01",
+      "original_url": "https://club-union.example.com/board/1473",
+      "note": "제목의 동아리명이 양식 그대로 → 업로드 맥락으로 동아리 결정",
+      "attached_to_report": "club_union/activity_reports/codeitda_2026-05.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/codeitda_2026-10-07.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "codeitda",
+      "org_name_in_document": "코드잇다",
+      "report_month": "2026-10-01",
+      "original_url": "https://club-union.example.com/board/1477",
+      "note": null,
+      "attached_to_report": "club_union/activity_reports/codeitda_2026-10.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/growup_2026-03-18.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-03-01",
+      "original_url": "https://club-union.example.com/board/1486",
+      "note": null,
+      "attached_to_report": "club_union/activity_reports/growup_2026-03.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/growup_2026-04-22.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "growup",
+      "org_name_in_document": null,
+      "report_month": "2026-04-01",
+      "original_url": "https://club-union.example.com/board/1498",
+      "note": "제목의 동아리명이 양식 그대로 → 업로드 맥락으로 동아리 결정",
+      "attached_to_report": "club_union/activity_reports/growup_2026-04.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/growup_2026-09-16.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-09-01",
+      "original_url": "https://club-union.example.com/board/1506",
+      "note": null,
+      "attached_to_report": "club_union/activity_reports/growup_2026-09.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/growup_2026-11-18.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-11-01",
+      "original_url": "https://club-union.example.com/board/1511",
+      "note": null,
+      "attached_to_report": "club_union/activity_reports/growup_2026-11.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/pixel_2026-03-19.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "pixel",
+      "org_name_in_document": "픽셀하우스",
+      "report_month": "2026-03-01",
+      "original_url": "https://club-union.example.com/board/1524",
+      "note": null,
+      "attached_to_report": "club_union/activity_reports/pixel_2026-03.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/pixel_2026-05-20.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "pixel",
+      "org_name_in_document": null,
+      "report_month": "2026-05-01",
+      "original_url": "https://club-union.example.com/board/1534",
+      "note": "제목의 동아리명이 양식 그대로 → 업로드 맥락으로 동아리 결정",
+      "attached_to_report": "club_union/activity_reports/pixel_2026-05.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/pixel_2026-10-15.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "pixel",
+      "org_name_in_document": "픽셀하우스",
+      "report_month": "2026-10-01",
+      "original_url": "https://club-union.example.com/board/1551",
+      "note": null,
+      "attached_to_report": "club_union/activity_reports/pixel_2026-10.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/lockpick_2026-05-27.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "lockpick",
+      "org_name_in_document": "정보보안연구회 락픽",
+      "report_month": "2026-05-01",
+      "original_url": "https://club-union.example.com/board/1555",
+      "note": null,
+      "attached_to_report": "club_union/activity_reports/lockpick_2026-05.pdf"
+    },
+    {
+      "file": "club_union/meeting_minutes/lockpick_2026-09-16.pdf",
+      "source": "club_union",
+      "doc_type": "meeting_minutes",
+      "org": "lockpick",
+      "org_name_in_document": null,
+      "report_month": "2026-09-01",
+      "original_url": "https://club-union.example.com/board/1561",
+      "note": "제목의 동아리명이 양식 그대로 → 업로드 맥락으로 동아리 결정",
+      "attached_to_report": "club_union/activity_reports/lockpick_2026-09.pdf"
+    },
+    {
+      "file": "startup_center/programs/IDEA2025_result_report.pdf",
+      "source": "startup_center",
+      "doc_type": "result_report",
+      "org": null,
+      "org_name_in_document": null,
+      "report_month": null,
+      "original_url": null,
+      "note": "2025 SSU 창업아이디어 경진대회 결과보고서",
+      "program": "IDEA2025"
+    },
+    {
+      "file": "startup_center/programs/CLUB2025_result_report.pdf",
+      "source": "startup_center",
+      "doc_type": "result_report",
+      "org": null,
+      "org_name_in_document": null,
+      "report_month": null,
+      "original_url": null,
+      "note": "2025 창업동아리 육성 지원사업 결과보고서",
+      "program": "CLUB2025"
+    },
+    {
+      "file": "startup_center/programs/MENTOR2026H1_result_report.pdf",
+      "source": "startup_center",
+      "doc_type": "result_report",
+      "org": null,
+      "org_name_in_document": null,
+      "report_month": null,
+      "original_url": null,
+      "note": "2026 창업 멘토링 데이 (상반기) 결과보고서",
+      "program": "MENTOR2026H1"
+    },
+    {
+      "file": "startup_center/programs/CLUB2025_operation_plan.pdf",
+      "source": "startup_center",
+      "doc_type": "operation_plan",
+      "org": null,
+      "org_name_in_document": null,
+      "report_month": null,
+      "original_url": null,
+      "note": "2025 창업동아리 육성 지원사업 운영계획서",
+      "program": "CLUB2025"
+    },
+    {
+      "file": "startup_center/survey_responses.csv",
+      "source": "startup_center",
+      "doc_type": "survey_result",
+      "org": null,
+      "org_name_in_document": null,
+      "report_month": null,
+      "original_url": null,
+      "note": "만족도 서술형 응답 45건"
+    },
+    {
+      "file": "edge_cases/codeitda_2026-05_v2.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "codeitda",
+      "org_name_in_document": "코드잇다",
+      "report_month": "2026-05-01",
+      "original_url": "https://club-union.example.com/board/1036",
+      "note": "수정 제출본: 같은 original_url → 새 버전 저장, 이전 버전 is_current=false"
+    },
+    {
+      "file": "edge_cases/growup_2026-03_duplicate.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-03-01",
+      "original_url": "https://club-union.example.com/board/1099",
+      "note": "원본과 바이트까지 같음 → 해시가 같으니 건너뜀"
+    },
+    {
+      "file": "edge_cases/lockpick_2026-08_scanned.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "lockpick",
+      "org_name_in_document": "정보보안연구회 락픽",
+      "report_month": "2026-08-01",
+      "original_url": "https://club-union.example.com/board/1566",
+      "note": "이미지만 있는 스캔본"
+    },
+    {
+      "file": "edge_cases/pixel_2026-04_blank_fields.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "pixel",
+      "org_name_in_document": "픽셀하우스",
+      "report_month": "2026-04-01",
+      "original_url": "https://club-union.example.com/board/1574",
+      "note": "1페이지 일시 빈 칸, 2페이지 활동 내용 빈 칸"
+    },
+    {
+      "file": "edge_cases/growup_2026-09_long_body.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "growup",
+      "org_name_in_document": "창업동아리 그로우업",
+      "report_month": "2026-09-01",
+      "original_url": "https://club-union.example.com/board/1589",
+      "note": "출시 보고 페이지의 활동 내용이 길어 다음 페이지로 넘어감"
+    },
+    {
+      "file": "edge_cases/lockpick_2025-12_cross_year.pdf",
+      "source": "club_union",
+      "doc_type": "activity_report",
+      "org": "lockpick",
+      "org_name_in_document": "정보보안연구회 락픽",
+      "report_month": "2025-12-01",
+      "original_url": "https://club-union.example.com/board/1596",
+      "note": "일시 '2025년 12월 29일 ~ 1월 3일'"
+    }
+  ],
+  "projects": [
+    {
+      "key": "N1",
+      "org": "neuron",
+      "title": "딥러닝 기초 스터디",
+      "activity_type": "study",
+      "topics": [
+        "ai"
+      ]
+    },
+    {
+      "key": "N2",
+      "org": "neuron",
+      "title": "수강도우미 챗봇",
+      "activity_type": "project",
+      "topics": [
+        "ai",
+        "web_app"
+      ]
+    },
+    {
+      "key": "N4",
+      "org": "neuron",
+      "title": "LLM 논문 리딩 세미나",
+      "activity_type": "study",
+      "topics": [
+        "ai"
+      ]
+    },
+    {
+      "key": "C1",
+      "org": "codeitda",
+      "title": "React 스터디",
+      "activity_type": "study",
+      "topics": [
+        "web_app"
+      ]
+    },
+    {
+      "key": "C2",
+      "org": "codeitda",
+      "title": "동아리 일정관리 웹 '모아'",
+      "activity_type": "project",
+      "topics": [
+        "web_app"
+      ]
+    },
+    {
+      "key": "C3",
+      "org": "codeitda",
+      "title": "AI 코드리뷰 봇",
+      "activity_type": "project",
+      "topics": [
+        "ai",
+        "web_app"
+      ]
+    },
+    {
+      "key": "C5",
+      "org": "codeitda",
+      "title": "Docker·배포 스터디",
+      "activity_type": "study",
+      "topics": [
+        "web_app"
+      ]
+    },
+    {
+      "key": "G1",
+      "org": "growup",
+      "title": "린 스타트업 스터디",
+      "activity_type": "study",
+      "topics": [
+        "startup"
+      ]
+    },
+    {
+      "key": "G2",
+      "org": "growup",
+      "title": "전공서적 중고거래 플랫폼 '책다리'",
+      "activity_type": "project",
+      "topics": [
+        "startup",
+        "web_app"
+      ]
+    },
+    {
+      "key": "P1",
+      "org": "pixel",
+      "title": "Figma UI/UX 스터디",
+      "activity_type": "study",
+      "topics": [
+        "design"
+      ]
+    },
+    {
+      "key": "P4",
+      "org": "pixel",
+      "title": "생성형 AI 디자인 스터디",
+      "activity_type": "study",
+      "topics": [
+        "design",
+        "ai"
+      ]
+    },
+    {
+      "key": "L1",
+      "org": "lockpick",
+      "title": "웹 해킹 스터디",
+      "activity_type": "study",
+      "topics": [
+        "security"
+      ]
+    },
+    {
+      "key": "L3",
+      "org": "lockpick",
+      "title": "리버싱 스터디",
+      "activity_type": "study",
+      "topics": [
+        "security"
+      ]
+    },
+    {
+      "key": "L6",
+      "org": "lockpick",
+      "title": "모의해킹 실습 서버 구축",
+      "activity_type": "project",
+      "topics": [
+        "security"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-03.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 1,
+      "activity_date": "2026-03-04",
+      "activity_end_date": "2026-03-04",
+      "activity_month": "2026-03-01",
+      "location": "미래관 204호",
+      "participant_raw": "12명",
+      "participant_count": 12,
+      "body": "React 기초 스터디 4회 진행함.\n컴포넌트, 상태 관리, 라우팅 순서로 실습함.\n회차별 과제를 GitHub에 제출하고 코드 리뷰를 진행함.",
+      "llm": {
+        "title_reference": "React 스터디 1회차",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "React 기초 스터디 4회 진행함.",
+        "startup_signals": []
+      },
+      "project": "C1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-03.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 2,
+      "activity_date": "2026-03-09",
+      "activity_end_date": "2026-03-09",
+      "activity_month": "2026-03-01",
+      "location": "기획 미래관 204호\n디자인 미래관 205호\n개발 디스코드(비대면)",
+      "participant_raw": "6명",
+      "participant_count": 6,
+      "body": "동아리 내부 일정과 회의실 예약을 한곳에서 관리하는 웹 서비스 '모아' 개발 착수함.\n기획 1명, 디자인 1명, 개발 4명으로 구성함.\n요구사항 정리와 화면 설계를 마침.",
+      "llm": {
+        "title_reference": "동아리 일정관리 웹 '모아'",
+        "activity_type": "project",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "디자인",
+          "개발"
+        ],
+        "evidence_quote": "동아리 내부 일정과 회의실 예약을 한곳에서 관리하는 웹 서비스 '모아' 개발 착수함.",
+        "startup_signals": []
+      },
+      "project": "C2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-03.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 3,
+      "activity_date": "2026-03-11",
+      "activity_end_date": "2026-03-11",
+      "activity_month": "2026-03-01",
+      "location": "미래관 204호",
+      "participant_raw": "12명",
+      "participant_count": 12,
+      "body": "React 스터디 2회차",
+      "llm": {
+        "title_reference": "React 스터디 2회차",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "React 스터디 2회차",
+        "startup_signals": []
+      },
+      "project": "C1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-03.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 4,
+      "activity_date": "2026-03-18",
+      "activity_end_date": "2026-03-18",
+      "activity_month": "2026-03-01",
+      "location": "미래관 204호",
+      "participant_raw": "12명",
+      "participant_count": 12,
+      "body": "React 스터디 3회차",
+      "llm": {
+        "title_reference": "React 스터디 3회차",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "React 스터디 3회차",
+        "startup_signals": []
+      },
+      "project": "C1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-03.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 5,
+      "activity_date": "2026-03-25",
+      "activity_end_date": "2026-03-25",
+      "activity_month": "2026-03-01",
+      "location": "미래관 204호",
+      "participant_raw": "12명",
+      "participant_count": 12,
+      "body": "React 스터디 4회차",
+      "llm": {
+        "title_reference": "React 스터디 4회차",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "React 스터디 4회차",
+        "startup_signals": []
+      },
+      "project": "C1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-04.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 1,
+      "activity_date": "2026-04-01",
+      "activity_end_date": "2026-04-29",
+      "activity_month": "2026-04-01",
+      "location": "미래관 204호",
+      "participant_raw": "11명",
+      "participant_count": 11,
+      "body": "Next.js와 API 연동 실습 진행함.\n중간고사 기간 2주는 휴회함.",
+      "llm": {
+        "title_reference": "React 스터디",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "Next.js와 API 연동 실습 진행함.",
+        "startup_signals": []
+      },
+      "project": "C1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-04.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 2,
+      "activity_date": "2026-04-01",
+      "activity_end_date": "2026-04-30",
+      "activity_month": "2026-04-01",
+      "location": "미래관 204호, 디스코드(비대면) 병행",
+      "participant_raw": "6명",
+      "participant_count": 6,
+      "body": "로그인, 일정 등록, 캘린더 화면 구현함.\n백엔드는 FastAPI, DB는 PostgreSQL 사용함.",
+      "llm": {
+        "title_reference": "동아리 일정관리 웹 '모아'",
+        "activity_type": "project",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "로그인, 일정 등록, 캘린더 화면 구현함.",
+        "startup_signals": []
+      },
+      "project": "C2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-04.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 3,
+      "activity_date": "2026-04-08",
+      "activity_end_date": "2026-04-08",
+      "activity_month": "2026-04-01",
+      "location": "미래관 204호",
+      "participant_raw": "14명",
+      "participant_count": 14,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제2차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-05.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 1,
+      "activity_date": "2026-05-01",
+      "activity_end_date": "2026-05-31",
+      "activity_month": "2026-05-01",
+      "location": "미래관 204호, 디스코드(비대면) 병행",
+      "participant_raw": "6명",
+      "participant_count": 6,
+      "body": "회의실 예약 기능과 알림 기능 구현함.\n부원 대상 내부 테스트 진행함.",
+      "llm": {
+        "title_reference": "동아리 일정관리 웹 '모아'",
+        "activity_type": "project",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "회의실 예약 기능과 알림 기능 구현함.",
+        "startup_signals": []
+      },
+      "project": "C2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-05.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 2,
+      "activity_date": "2026-05-06",
+      "activity_end_date": "2026-05-27",
+      "activity_month": "2026-05-01",
+      "location": "미래관 204호",
+      "participant_raw": "10여 명",
+      "participant_count": null,
+      "body": "React 스터디 최종 발표회 진행함.\n개인 미니 프로젝트 9건 발표함.",
+      "llm": {
+        "title_reference": "React 스터디",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "React 스터디 최종 발표회 진행함.",
+        "startup_signals": []
+      },
+      "project": "C1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-05.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 3,
+      "activity_date": "2026-05-13",
+      "activity_end_date": "2026-05-13",
+      "activity_month": "2026-05-01",
+      "location": "미래관 204호",
+      "participant_raw": "12명",
+      "participant_count": 12,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제3차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-06.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 1,
+      "activity_date": "2026-06-01",
+      "activity_end_date": "2026-06-26",
+      "activity_month": "2026-06-01",
+      "location": "미래관 204호, 디스코드(비대면) 병행",
+      "participant_raw": "7명",
+      "participant_count": 7,
+      "body": "'모아'를 동아리 내부용으로 배포함.\n부원 40명이 일정 관리에 사용 중임.\n외부 공개나 수익화 계획은 없음.",
+      "llm": {
+        "title_reference": "동아리 일정관리 웹 '모아'",
+        "activity_type": "project",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "'모아'를 동아리 내부용으로 배포함.",
+        "startup_signals": []
+      },
+      "project": "C2",
+      "note": "동아리 내부용 배포·내부 사용자는 창업 신호 아님 (hard negative)"
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-06.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 2,
+      "activity_date": "2026-06-24",
+      "activity_end_date": "2026-06-24",
+      "activity_month": "2026-06-01",
+      "location": "미래관 204호",
+      "participant_raw": "15명",
+      "participant_count": 15,
+      "body": "1학기 활동 결산 및 2학기 계획 논의함.\n2학기 주제로 AI 활용 개발을 하자는 의견이 다수였음.",
+      "llm": {
+        "title_reference": "1학기 활동 결산 회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "1학기 활동 결산 및 2학기 계획 논의함.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-09.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 1,
+      "activity_date": "2026-09-02",
+      "activity_end_date": "2026-09-02",
+      "activity_month": "2026-09-01",
+      "location": "미래관 204호",
+      "participant_raw": "14명",
+      "participant_count": 14,
+      "body": "Docker와 클라우드 배포 기초 스터디 진행함.\n신입 부원 비중이 높아 실습 위주로 운영함.",
+      "llm": {
+        "title_reference": "Docker·배포 스터디 1회차",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "Docker와 클라우드 배포 기초 스터디 진행함.",
+        "startup_signals": []
+      },
+      "project": "C5",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-09.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 2,
+      "activity_date": "2026-09-07",
+      "activity_end_date": "2026-09-07",
+      "activity_month": "2026-09-01",
+      "location": "미래관 204호, 디스코드(비대면) 병행",
+      "participant_raw": "5명",
+      "participant_count": 5,
+      "body": "GitHub 풀 리퀘스트에 LLM이 리뷰 의견을 다는 'AI 코드리뷰 봇' 개발 시작함.\n동아리 스터디 과제 저장소에 먼저 적용할 예정임.",
+      "llm": {
+        "title_reference": "AI 코드리뷰 봇",
+        "activity_type": "project",
+        "topics": [
+          "ai",
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "개발"
+        ],
+        "evidence_quote": "GitHub 풀 리퀘스트에 LLM이 리뷰 의견을 다는 'AI 코드리뷰 봇' 개발 시작함.",
+        "startup_signals": []
+      },
+      "project": "C3",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-09.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 3,
+      "activity_date": "2026-09-09",
+      "activity_end_date": "2026-09-09",
+      "activity_month": "2026-09-01",
+      "location": "미래관 204호",
+      "participant_raw": "14명",
+      "participant_count": 14,
+      "body": "Docker·배포 스터디 2회차",
+      "llm": {
+        "title_reference": "Docker·배포 스터디 2회차",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "Docker·배포 스터디 2회차",
+        "startup_signals": []
+      },
+      "project": "C5",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-09.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 4,
+      "activity_date": "2026-09-16",
+      "activity_end_date": "2026-09-16",
+      "activity_month": "2026-09-01",
+      "location": "미래관 204호",
+      "participant_raw": "14명",
+      "participant_count": 14,
+      "body": "Docker·배포 스터디 3회차",
+      "llm": {
+        "title_reference": "Docker·배포 스터디 3회차",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "Docker·배포 스터디 3회차",
+        "startup_signals": []
+      },
+      "project": "C5",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-09.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 5,
+      "activity_date": "2026-09-23",
+      "activity_end_date": "2026-09-23",
+      "activity_month": "2026-09-01",
+      "location": "미래관 204호",
+      "participant_raw": "14명",
+      "participant_count": 14,
+      "body": "Docker·배포 스터디 4회차",
+      "llm": {
+        "title_reference": "Docker·배포 스터디 4회차",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "Docker·배포 스터디 4회차",
+        "startup_signals": []
+      },
+      "project": "C5",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-09.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 6,
+      "activity_date": "2026-09-30",
+      "activity_end_date": "2026-09-30",
+      "activity_month": "2026-09-01",
+      "location": "미래관 204호",
+      "participant_raw": "14명",
+      "participant_count": 14,
+      "body": "Docker·배포 스터디 5회차",
+      "llm": {
+        "title_reference": "Docker·배포 스터디 5회차",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "Docker·배포 스터디 5회차",
+        "startup_signals": []
+      },
+      "project": "C5",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-10.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 1,
+      "activity_date": "2026-10-01",
+      "activity_end_date": "2026-10-31",
+      "activity_month": "2026-10-01",
+      "location": "미래관 204호, 디스코드(비대면) 병행",
+      "participant_raw": "5명",
+      "participant_count": 5,
+      "body": "리뷰 봇을 스터디 저장소 3곳에 적용함.\nLLM API 호출 비용이 예상보다 커서 무료 모델로 바꾸는 방안을 검토 중임.",
+      "llm": {
+        "title_reference": "AI 코드리뷰 봇",
+        "activity_type": "project",
+        "topics": [
+          "ai",
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "리뷰 봇을 스터디 저장소 3곳에 적용함.",
+        "startup_signals": []
+      },
+      "project": "C3",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-10.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 2,
+      "activity_date": "2026-10-07",
+      "activity_end_date": "2026-10-28",
+      "activity_month": "2026-10-01",
+      "location": "미래관 204호",
+      "participant_raw": "12명",
+      "participant_count": 12,
+      "body": "Kubernetes 기초까지 진행 후 종료함.",
+      "llm": {
+        "title_reference": "Docker·배포 스터디",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "Kubernetes 기초까지 진행 후 종료함.",
+        "startup_signals": []
+      },
+      "project": "C5",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-10.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 3,
+      "activity_date": "2026-10-07",
+      "activity_end_date": "2026-10-07",
+      "activity_month": "2026-10-01",
+      "location": "미래관 204호",
+      "participant_raw": "17명",
+      "participant_count": 17,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제6차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-10.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 4,
+      "activity_date": "2026-10-17",
+      "activity_end_date": "2026-10-18",
+      "activity_month": "2026-10-01",
+      "location": "학생회관 대강당",
+      "participant_raw": "참가자 64명 (16팀)",
+      "participant_count": 64,
+      "body": "'생성형 AI로 캠퍼스 문제 해결'을 주제로 24시간 해커톤을 운영함.\n타 동아리 포함 16팀 64명이 참가함.\n참가 팀의 절반 이상이 디자이너 없이 개발자만으로 팀을 꾸려 화면 완성도가 낮았다는 심사 의견이 있었음.",
+      "llm": {
+        "title_reference": "교내 해커톤 '잇다톤' 운영",
+        "activity_type": "event",
+        "topics": [
+          "ai",
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "운영"
+        ],
+        "evidence_quote": "'생성형 AI로 캠퍼스 문제 해결'을 주제로 24시간 해커톤을 운영함.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-10.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 5,
+      "activity_date": "2026-10-20",
+      "activity_end_date": "2026-10-20",
+      "activity_month": "2026-10-01",
+      "location": "-",
+      "participant_raw": "-",
+      "participant_count": null,
+      "body": "인스타그램 활동 홍보 게시글 :\n잇다톤 수상작 소개\nhttps://instagram.example.com/p/C0deItDaHackath0n/?utm_source=ig_web_copy_link&igsh=Y29kZWl0ZGFGYWtl",
+      "llm": {
+        "title_reference": "인스타그램 활동 홍보",
+        "activity_type": "other",
+        "topics": [],
+        "roles": [
+          "마케팅"
+        ],
+        "evidence_quote": "인스타그램 활동 홍보 게시글 :",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/codeitda_2026-11.pdf",
+      "version": 1,
+      "org": "codeitda",
+      "page_no": 1,
+      "activity_date": "2026-11-01",
+      "activity_end_date": "2026-11-30",
+      "activity_month": "2026-11-01",
+      "location": "미래관 204호, 디스코드(비대면) 병행",
+      "participant_raw": "6명",
+      "participant_count": 6,
+      "body": "리뷰 봇 1차 버전 완성함.\n스터디 저장소에서 한 달간 리뷰 210건을 남겼고, 부원 설문에서 '도움이 됨' 응답이 78%였음.",
+      "llm": {
+        "title_reference": "AI 코드리뷰 봇",
+        "activity_type": "project",
+        "topics": [
+          "ai",
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "리뷰 봇 1차 버전 완성함.",
+        "startup_signals": []
+      },
+      "project": "C3",
+      "note": "부원 대상 사용은 실사용자 확보 신호 아님 (hard negative)"
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-03.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 1,
+      "activity_date": "2026-03-05",
+      "activity_end_date": "2026-03-05",
+      "activity_month": "2026-03-01",
+      "location": "창업지원단 공유 오피스",
+      "participant_raw": "9명",
+      "participant_count": 9,
+      "body": "린 스타트업 방법론을 교재로 가설 검증 방법을 공부했습니다.\n매주 팀별 창업 아이템의 핵심 가설을 정리해 발표했습니다.",
+      "llm": {
+        "title_reference": "린 스타트업 스터디 1회차",
+        "activity_type": "study",
+        "topics": [
+          "startup"
+        ],
+        "roles": [
+          "기획"
+        ],
+        "evidence_quote": "린 스타트업 방법론을 교재로 가설 검증 방법을 공부했습니다.",
+        "startup_signals": []
+      },
+      "project": "G1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-03.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 2,
+      "activity_date": "2026-03-10",
+      "activity_end_date": "2026-03-10",
+      "activity_month": "2026-03-01",
+      "location": "창업지원단 공유 오피스, 디스코드(비대면) 병행",
+      "participant_raw": "4명",
+      "participant_count": 4,
+      "body": "학기마다 버려지는 전공서적을 학생끼리 거래하는 플랫폼 '책다리'를 창업 아이템으로 확정했습니다.\n기획 2명, 마케팅 2명으로 팀을 꾸렸으나 개발을 맡을 팀원은 아직 구하지 못했습니다.",
+      "llm": {
+        "title_reference": "전공서적 중고거래 플랫폼 '책다리'",
+        "activity_type": "project",
+        "topics": [
+          "startup",
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "마케팅"
+        ],
+        "evidence_quote": "학기마다 버려지는 전공서적을 학생끼리 거래하는 플랫폼 '책다리'를 창업 아이템으로 확정했습니다.",
+        "startup_signals": []
+      },
+      "project": "G2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-03.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 3,
+      "activity_date": "2026-03-12",
+      "activity_end_date": "2026-03-12",
+      "activity_month": "2026-03-01",
+      "location": "창업지원단 공유 오피스",
+      "participant_raw": "9명",
+      "participant_count": 9,
+      "body": "린 스타트업 스터디 2회차",
+      "llm": {
+        "title_reference": "린 스타트업 스터디 2회차",
+        "activity_type": "study",
+        "topics": [
+          "startup"
+        ],
+        "roles": [
+          "기획"
+        ],
+        "evidence_quote": "린 스타트업 스터디 2회차",
+        "startup_signals": []
+      },
+      "project": "G1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-03.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 4,
+      "activity_date": "2026-03-18",
+      "activity_end_date": "2026-03-18",
+      "activity_month": "2026-03-01",
+      "location": "창업지원단 공유 오피스",
+      "participant_raw": "4명",
+      "participant_count": 4,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제1차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-03.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 5,
+      "activity_date": "2026-03-19",
+      "activity_end_date": "2026-03-19",
+      "activity_month": "2026-03-01",
+      "location": "창업지원단 공유 오피스",
+      "participant_raw": "9명",
+      "participant_count": 9,
+      "body": "린 스타트업 스터디 3회차",
+      "llm": {
+        "title_reference": "린 스타트업 스터디 3회차",
+        "activity_type": "study",
+        "topics": [
+          "startup"
+        ],
+        "roles": [
+          "기획"
+        ],
+        "evidence_quote": "린 스타트업 스터디 3회차",
+        "startup_signals": []
+      },
+      "project": "G1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-03.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 6,
+      "activity_date": "2026-03-26",
+      "activity_end_date": "2026-03-26",
+      "activity_month": "2026-03-01",
+      "location": "창업지원단 공유 오피스",
+      "participant_raw": "9명",
+      "participant_count": 9,
+      "body": "린 스타트업 스터디 4회차",
+      "llm": {
+        "title_reference": "린 스타트업 스터디 4회차",
+        "activity_type": "study",
+        "topics": [
+          "startup"
+        ],
+        "roles": [
+          "기획"
+        ],
+        "evidence_quote": "린 스타트업 스터디 4회차",
+        "startup_signals": []
+      },
+      "project": "G1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-04.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 1,
+      "activity_date": "2026-04-01",
+      "activity_end_date": "2026-04-30",
+      "activity_month": "2026-04-01",
+      "location": "창업지원단 공유 오피스, 디스코드(비대면) 병행",
+      "participant_raw": "4명",
+      "participant_count": 4,
+      "body": "재학생 35명을 대상으로 고객 인터뷰를 진행했습니다.\n응답자의 80%가 학기 말에 전공서적 처분이 어렵다고 답했습니다.\n거래 수수료와 광고 중 어떤 수익 모델이 맞을지 논의했습니다.",
+      "llm": {
+        "title_reference": "전공서적 중고거래 플랫폼 '책다리'",
+        "activity_type": "project",
+        "topics": [
+          "startup",
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "마케팅"
+        ],
+        "evidence_quote": "재학생 35명을 대상으로 고객 인터뷰를 진행했습니다.",
+        "startup_signals": [
+          {
+            "type": "revenue_model",
+            "evidence": "거래 수수료와 광고 중 어떤 수익 모델이 맞을지 논의했습니다."
+          }
+        ]
+      },
+      "project": "G2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-04.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 2,
+      "activity_date": "2026-04-02",
+      "activity_end_date": "2026-04-16",
+      "activity_month": "2026-04-01",
+      "location": "창업지원단 공유 오피스",
+      "participant_raw": "8명",
+      "participant_count": 8,
+      "body": "고객 인터뷰 설계 방법과 MVP 개념을 다루고 스터디를 마쳤습니다.",
+      "llm": {
+        "title_reference": "린 스타트업 스터디",
+        "activity_type": "study",
+        "topics": [
+          "startup"
+        ],
+        "roles": [
+          "기획"
+        ],
+        "evidence_quote": "고객 인터뷰 설계 방법과 MVP 개념을 다루고 스터디를 마쳤습니다.",
+        "startup_signals": []
+      },
+      "project": "G1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-04.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 3,
+      "activity_date": "2026-04-22",
+      "activity_end_date": "2026-04-22",
+      "activity_month": "2026-04-01",
+      "location": "창업지원단 공유 오피스",
+      "participant_raw": "4명",
+      "participant_count": 4,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제2차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-05.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 1,
+      "activity_date": "2026-05-01",
+      "activity_end_date": "2026-05-31",
+      "activity_month": "2026-05-01",
+      "location": "창업지원단 공유 오피스, 디스코드(비대면) 병행",
+      "participant_raw": "5명",
+      "participant_count": 5,
+      "body": "노코드 도구로 거래 게시판 시제품을 만들었습니다.\n컴퓨터학부 이서준 학생이 개발 지원을 시작했지만 정식 팀원 합류는 미정입니다.",
+      "llm": {
+        "title_reference": "전공서적 중고거래 플랫폼 '책다리'",
+        "activity_type": "project",
+        "topics": [
+          "startup",
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "마케팅"
+        ],
+        "evidence_quote": "노코드 도구로 거래 게시판 시제품을 만들었습니다.",
+        "startup_signals": []
+      },
+      "project": "G2",
+      "note": "두 번째 문장에 개인 이름 포함 → 마스킹 테스트용"
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-05.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 2,
+      "activity_date": "2026-05-13",
+      "activity_end_date": "2026-05-13",
+      "activity_month": "2026-05-01",
+      "location": "학생회관 대강당",
+      "participant_raw": "47명",
+      "participant_count": 47,
+      "body": "교내 출신 창업 기업 대표 2명을 초청해 학생 창업 경험을 듣는 특강을 열었습니다.\n동아리 외 참석자가 30명 이상이었습니다.",
+      "llm": {
+        "title_reference": "창업 선배 초청 특강",
+        "activity_type": "event",
+        "topics": [
+          "startup"
+        ],
+        "roles": [
+          "운영"
+        ],
+        "evidence_quote": "교내 출신 창업 기업 대표 2명을 초청해 학생 창업 경험을 듣는 특강을 열었습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-06.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 1,
+      "activity_date": "2026-06-01",
+      "activity_end_date": "2026-06-30",
+      "activity_month": "2026-06-01",
+      "location": "창업지원단 공유 오피스, 디스코드(비대면) 병행",
+      "participant_raw": "5명",
+      "participant_count": 5,
+      "body": "경진대회 심사위원으로부터 개발 역량을 갖춘 팀 구성이 필요하다는 피드백을 받았습니다.\n방학 중 MVP 개발을 목표로 개발자 모집 공고를 냈습니다.",
+      "llm": {
+        "title_reference": "전공서적 중고거래 플랫폼 '책다리'",
+        "activity_type": "project",
+        "topics": [
+          "startup",
+          "web_app"
+        ],
+        "roles": [
+          "기획"
+        ],
+        "evidence_quote": "경진대회 심사위원으로부터 개발 역량을 갖춘 팀 구성이 필요하다는 피드백을 받았습니다.",
+        "startup_signals": []
+      },
+      "project": "G2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-06.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 2,
+      "activity_date": "2026-06-12",
+      "activity_end_date": "2026-06-12",
+      "activity_month": "2026-06-01",
+      "location": "외부 대회장",
+      "participant_raw": "4명",
+      "participant_count": 4,
+      "body": "지역 청년 창업 아이디어 경진대회에 '책다리'로 참가해 장려상을 받았습니다.",
+      "llm": {
+        "title_reference": "청년 창업 아이디어 경진대회 참가",
+        "activity_type": "competition",
+        "topics": [
+          "startup"
+        ],
+        "roles": [
+          "기획",
+          "마케팅"
+        ],
+        "evidence_quote": "지역 청년 창업 아이디어 경진대회에 '책다리'로 참가해 장려상을 받았습니다.",
+        "startup_signals": [
+          {
+            "type": "startup_competition",
+            "evidence": "지역 청년 창업 아이디어 경진대회에 '책다리'로 참가해 장려상을 받았습니다."
+          }
+        ]
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-07.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 1,
+      "activity_date": "2026-07-06",
+      "activity_end_date": "2026-07-17",
+      "activity_month": "2026-07-01",
+      "location": "창업지원단 공유 오피스, 디스코드(비대면) 병행",
+      "participant_raw": "5명",
+      "participant_count": 5,
+      "body": "여름방학 고객 인터뷰 집중 주간을 운영해 추가로 20명을 인터뷰했습니다.\n판매자보다 구매자 확보가 더 어렵다는 점을 확인했습니다.\n개발자 모집 공고에 지원자가 1명뿐이었습니다.",
+      "llm": {
+        "title_reference": "전공서적 중고거래 플랫폼 '책다리'",
+        "activity_type": "project",
+        "topics": [
+          "startup",
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "마케팅"
+        ],
+        "evidence_quote": "여름방학 고객 인터뷰 집중 주간을 운영해 추가로 20명을 인터뷰했습니다.",
+        "startup_signals": []
+      },
+      "project": "G2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-08.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 1,
+      "activity_date": "2026-08-01",
+      "activity_end_date": "2026-08-31",
+      "activity_month": "2026-08-01",
+      "location": "창업지원단 공유 오피스, 디스코드(비대면) 병행",
+      "participant_raw": "6명",
+      "participant_count": 6,
+      "body": "외부 프리랜서 개발자와 계약해 MVP 개발을 진행했습니다.\n개발비는 동아리 지원금과 팀원 자비로 충당했습니다.",
+      "llm": {
+        "title_reference": "전공서적 중고거래 플랫폼 '책다리'",
+        "activity_type": "project",
+        "topics": [
+          "startup",
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "개발"
+        ],
+        "evidence_quote": "외부 프리랜서 개발자와 계약해 MVP 개발을 진행했습니다.",
+        "startup_signals": []
+      },
+      "project": "G2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-08.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 2,
+      "activity_date": "2026-08-18",
+      "activity_end_date": "2026-08-20",
+      "activity_month": "2026-08-01",
+      "location": "학생회관 대강당",
+      "participant_raw": "6명",
+      "participant_count": 6,
+      "body": "창업지원단 여름 창업캠프에 팀원 전원이 참가했습니다.\n비즈니스 모델 캔버스를 다시 정리하고 투자 유치 절차를 배웠습니다.",
+      "llm": {
+        "title_reference": "창업지원단 여름 창업캠프 참가",
+        "activity_type": "event",
+        "topics": [
+          "startup"
+        ],
+        "roles": [],
+        "evidence_quote": "창업지원단 여름 창업캠프에 팀원 전원이 참가했습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-09.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 1,
+      "activity_date": "2026-09-01",
+      "activity_end_date": "2026-09-30",
+      "activity_month": "2026-09-01",
+      "location": "창업지원단 공유 오피스, 디스코드(비대면) 병행",
+      "participant_raw": "6명",
+      "participant_count": 6,
+      "body": "9월 1일 '책다리' 웹 서비스를 교내 학생 대상으로 정식 출시했습니다.\n출시 4주 만에 가입자 312명, 거래 등록 540건을 기록했습니다.",
+      "llm": {
+        "title_reference": "전공서적 중고거래 플랫폼 '책다리'",
+        "activity_type": "project",
+        "topics": [
+          "startup",
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "마케팅"
+        ],
+        "evidence_quote": "9월 1일 '책다리' 웹 서비스를 교내 학생 대상으로 정식 출시했습니다.",
+        "startup_signals": [
+          {
+            "type": "launch",
+            "evidence": "9월 1일 '책다리' 웹 서비스를 교내 학생 대상으로 정식 출시했습니다."
+          },
+          {
+            "type": "real_users",
+            "evidence": "출시 4주 만에 가입자 312명, 거래 등록 540건을 기록했습니다."
+          }
+        ]
+      },
+      "project": "G2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-09.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 2,
+      "activity_date": "2026-09-01",
+      "activity_end_date": "2026-09-12",
+      "activity_month": "2026-09-01",
+      "location": "동아리방",
+      "participant_raw": "운영진 3명",
+      "participant_count": 3,
+      "body": "2학기 신입 부원 7명을 선발했습니다.\n이번 학기에는 개발 직군 지원자를 따로 모집했지만 지원자가 없었습니다.",
+      "llm": {
+        "title_reference": "2학기 신입 부원 모집",
+        "activity_type": "other",
+        "topics": [],
+        "roles": [
+          "운영"
+        ],
+        "evidence_quote": "2학기 신입 부원 7명을 선발했습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-09.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 3,
+      "activity_date": "2026-09-16",
+      "activity_end_date": "2026-09-16",
+      "activity_month": "2026-09-01",
+      "location": "창업지원단 공유 오피스",
+      "participant_raw": "6명",
+      "participant_count": 6,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제5차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-10.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 1,
+      "activity_date": "2026-10-01",
+      "activity_end_date": "2026-10-31",
+      "activity_month": "2026-10-01",
+      "location": "창업지원단 공유 오피스, 디스코드(비대면) 병행",
+      "participant_raw": "7명",
+      "participant_count": 7,
+      "body": "거래 데이터를 바탕으로 적정 중고 가격을 추천하는 AI 기능을 실험했습니다.\n가격 추천 모델은 외부 개발자의 도움을 받아 만들었고, 내부에서 유지보수할 인력이 없는 것이 고민입니다.\n누적 가입자는 640명입니다.",
+      "llm": {
+        "title_reference": "전공서적 중고거래 플랫폼 '책다리'",
+        "activity_type": "project",
+        "topics": [
+          "startup",
+          "web_app",
+          "ai"
+        ],
+        "roles": [
+          "기획",
+          "데이터"
+        ],
+        "evidence_quote": "거래 데이터를 바탕으로 적정 중고 가격을 추천하는 AI 기능을 실험했습니다.",
+        "startup_signals": [
+          {
+            "type": "real_users",
+            "evidence": "누적 가입자는 640명입니다."
+          }
+        ]
+      },
+      "project": "G2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-10.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 2,
+      "activity_date": "2026-10-21",
+      "activity_end_date": "2026-10-21",
+      "activity_month": "2026-10-01",
+      "location": "학생회관 대강당",
+      "participant_raw": "4명",
+      "participant_count": 4,
+      "body": "창업지원단 멘토링을 통해 플랫폼 거래 수수료 정책에 대한 조언을 받았습니다.",
+      "llm": {
+        "title_reference": "창업지원단 멘토링 참여",
+        "activity_type": "event",
+        "topics": [
+          "startup"
+        ],
+        "roles": [
+          "기획"
+        ],
+        "evidence_quote": "창업지원단 멘토링을 통해 플랫폼 거래 수수료 정책에 대한 조언을 받았습니다.",
+        "startup_signals": [
+          {
+            "type": "revenue_model",
+            "evidence": "창업지원단 멘토링을 통해 플랫폼 거래 수수료 정책에 대한 조언을 받았습니다."
+          }
+        ]
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-11.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 1,
+      "activity_date": "2026-11-01",
+      "activity_end_date": "2026-11-30",
+      "activity_month": "2026-11-01",
+      "location": "창업지원단 공유 오피스, 디스코드(비대면) 병행",
+      "participant_raw": "7명",
+      "participant_count": 7,
+      "body": "사업자등록을 위해 공동대표 2명을 정하고 필요 서류를 준비하고 있습니다.\n겨울방학 중 다른 대학으로 서비스를 확장하는 방안을 검토하고 있습니다.",
+      "llm": {
+        "title_reference": "전공서적 중고거래 플랫폼 '책다리'",
+        "activity_type": "project",
+        "topics": [
+          "startup",
+          "web_app",
+          "ai"
+        ],
+        "roles": [
+          "기획",
+          "마케팅"
+        ],
+        "evidence_quote": "사업자등록을 위해 공동대표 2명을 정하고 필요 서류를 준비하고 있습니다.",
+        "startup_signals": [
+          {
+            "type": "business_entity",
+            "evidence": "사업자등록을 위해 공동대표 2명을 정하고 필요 서류를 준비하고 있습니다."
+          }
+        ]
+      },
+      "project": "G2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-11.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 2,
+      "activity_date": "2026-11-18",
+      "activity_end_date": "2026-11-18",
+      "activity_month": "2026-11-01",
+      "location": "창업지원단 공유 오피스",
+      "participant_raw": "7명",
+      "participant_count": 7,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제7차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/growup_2026-11.pdf",
+      "version": 1,
+      "org": "growup",
+      "page_no": 3,
+      "activity_date": "2026-11-26",
+      "activity_end_date": "2026-11-26",
+      "activity_month": "2026-11-01",
+      "location": "학생회관 대강당",
+      "participant_raw": "3명",
+      "participant_count": 3,
+      "body": "창업지원단이 연 창업동아리 데모데이에서 '책다리'의 출시 성과를 발표했습니다.",
+      "llm": {
+        "title_reference": "창업동아리 데모데이 발표",
+        "activity_type": "event",
+        "topics": [
+          "startup"
+        ],
+        "roles": [
+          "기획"
+        ],
+        "evidence_quote": "창업지원단이 연 창업동아리 데모데이에서 '책다리'의 출시 성과를 발표했습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-03.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 1,
+      "activity_date": "2026-03-03",
+      "activity_end_date": "2026-03-03",
+      "activity_month": "2026-03-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "11명",
+      "participant_count": 11,
+      "body": "OWASP Top 10을 기준으로 웹 취약점 스터디 진행함.\n실습은 동아리 자체 워게임 서버에서 진행함.",
+      "llm": {
+        "title_reference": "웹 해킹 스터디 1회차",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "OWASP Top 10을 기준으로 웹 취약점 스터디 진행함.",
+        "startup_signals": []
+      },
+      "project": "L1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-03.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 2,
+      "activity_date": "2026-03-10",
+      "activity_end_date": "2026-03-10",
+      "activity_month": "2026-03-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "11명",
+      "participant_count": 11,
+      "body": "웹 해킹 스터디 2회차",
+      "llm": {
+        "title_reference": "웹 해킹 스터디 2회차",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "웹 해킹 스터디 2회차",
+        "startup_signals": []
+      },
+      "project": "L1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-03.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 3,
+      "activity_date": "2026-03-17",
+      "activity_end_date": "2026-03-17",
+      "activity_month": "2026-03-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "11명",
+      "participant_count": 11,
+      "body": "웹 해킹 스터디 3회차",
+      "llm": {
+        "title_reference": "웹 해킹 스터디 3회차",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "웹 해킹 스터디 3회차",
+        "startup_signals": []
+      },
+      "project": "L1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-03.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 4,
+      "activity_date": "2026-03-24",
+      "activity_end_date": "2026-03-24",
+      "activity_month": "2026-03-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "11명",
+      "participant_count": 11,
+      "body": "웹 해킹 스터디 4회차",
+      "llm": {
+        "title_reference": "웹 해킹 스터디 4회차",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "웹 해킹 스터디 4회차",
+        "startup_signals": []
+      },
+      "project": "L1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-03.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 5,
+      "activity_date": "2026-03-31",
+      "activity_end_date": "2026-03-31",
+      "activity_month": "2026-03-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "11명",
+      "participant_count": 11,
+      "body": "웹 해킹 스터디 5회차",
+      "llm": {
+        "title_reference": "웹 해킹 스터디 5회차",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "웹 해킹 스터디 5회차",
+        "startup_signals": []
+      },
+      "project": "L1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-04.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 1,
+      "activity_date": "2026-04-07",
+      "activity_end_date": "2026-04-28",
+      "activity_month": "2026-04-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "10명",
+      "participant_count": 10,
+      "body": "SQL 인젝션과 XSS 실습 진행함.",
+      "llm": {
+        "title_reference": "웹 해킹 스터디",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "SQL 인젝션과 XSS 실습 진행함.",
+        "startup_signals": []
+      },
+      "project": "L1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-04.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 2,
+      "activity_date": "2026-04-25",
+      "activity_end_date": "2026-04-25",
+      "activity_month": "2026-04-01",
+      "location": "온라인",
+      "participant_raw": "4명",
+      "participant_count": 4,
+      "body": "온라인 CTF 대회에 1팀 참가해 국내 대학부 9위 기록함.",
+      "llm": {
+        "title_reference": "CTF 대회 참가",
+        "activity_type": "competition",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "온라인 CTF 대회에 1팀 참가해 국내 대학부 9위 기록함.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-05.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 1,
+      "activity_date": "2026-05-05",
+      "activity_end_date": "2026-05-26",
+      "activity_month": "2026-05-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "10명",
+      "participant_count": 10,
+      "body": "인증·세션 취약점 실습함.",
+      "llm": {
+        "title_reference": "웹 해킹 스터디",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "인증·세션 취약점 실습함.",
+        "startup_signals": []
+      },
+      "project": "L1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-05.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 2,
+      "activity_date": "2026-05-11",
+      "activity_end_date": "2026-05-11",
+      "activity_month": "2026-05-01",
+      "location": "정보과학관 실습실, 디스코드(비대면) 병행",
+      "participant_raw": "3명",
+      "participant_count": 3,
+      "body": "워게임 실습용 서버를 새로 구축 시작함.\n기존 서버는 사양이 낮아 동시 접속 10명 이상이면 멈춤.",
+      "llm": {
+        "title_reference": "모의해킹 실습 서버 구축",
+        "activity_type": "project",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발",
+          "운영"
+        ],
+        "evidence_quote": "워게임 실습용 서버를 새로 구축 시작함.",
+        "startup_signals": []
+      },
+      "project": "L6",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-05.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 3,
+      "activity_date": "2026-05-27",
+      "activity_end_date": "2026-05-27",
+      "activity_month": "2026-05-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "12명",
+      "participant_count": 12,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제3차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-06.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 1,
+      "activity_date": "2026-06-01",
+      "activity_end_date": "2026-06-30",
+      "activity_month": "2026-06-01",
+      "location": "정보과학관 실습실, 디스코드(비대면) 병행",
+      "participant_raw": "3명",
+      "participant_count": 3,
+      "body": "클라우드 서버로 이전 완료함.\n서버 비용은 월 약 8만 원으로 부원 회비로 충당 중임.",
+      "llm": {
+        "title_reference": "모의해킹 실습 서버 구축",
+        "activity_type": "project",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발",
+          "운영"
+        ],
+        "evidence_quote": "클라우드 서버로 이전 완료함.",
+        "startup_signals": []
+      },
+      "project": "L6",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-06.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 2,
+      "activity_date": "2026-06-02",
+      "activity_end_date": "2026-06-09",
+      "activity_month": "2026-06-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "9명",
+      "participant_count": 9,
+      "body": "1학기 웹 해킹 스터디 종료함. 총 12회.",
+      "llm": {
+        "title_reference": "웹 해킹 스터디",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "1학기 웹 해킹 스터디 종료함. 총 12회.",
+        "startup_signals": []
+      },
+      "project": "L1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-08.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 1,
+      "activity_date": "2026-08-22",
+      "activity_end_date": "2026-08-23",
+      "activity_month": "2026-08-01",
+      "location": "온라인",
+      "participant_raw": "5명",
+      "participant_count": 5,
+      "body": "여름방학 중 국제 CTF 대회에 참가함.\n대학 연합팀으로 참가해 상위 15% 기록함.",
+      "llm": {
+        "title_reference": "국제 CTF 대회 참가",
+        "activity_type": "competition",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "여름방학 중 국제 CTF 대회에 참가함.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-09.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 1,
+      "activity_date": "2026-09-01",
+      "activity_end_date": "2026-09-01",
+      "activity_month": "2026-09-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "13명",
+      "participant_count": 13,
+      "body": "어셈블리 기초와 정적 분석 도구 실습 진행함.",
+      "llm": {
+        "title_reference": "리버싱 스터디 1회차",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "어셈블리 기초와 정적 분석 도구 실습 진행함.",
+        "startup_signals": []
+      },
+      "project": "L3",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-09.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 2,
+      "activity_date": "2026-09-08",
+      "activity_end_date": "2026-09-08",
+      "activity_month": "2026-09-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "13명",
+      "participant_count": 13,
+      "body": "리버싱 스터디 2회차",
+      "llm": {
+        "title_reference": "리버싱 스터디 2회차",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "리버싱 스터디 2회차",
+        "startup_signals": []
+      },
+      "project": "L3",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-09.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 3,
+      "activity_date": "2026-09-15",
+      "activity_end_date": "2026-09-15",
+      "activity_month": "2026-09-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "13명",
+      "participant_count": 13,
+      "body": "리버싱 스터디 3회차",
+      "llm": {
+        "title_reference": "리버싱 스터디 3회차",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "리버싱 스터디 3회차",
+        "startup_signals": []
+      },
+      "project": "L3",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-09.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 4,
+      "activity_date": "2026-09-16",
+      "activity_end_date": "2026-09-16",
+      "activity_month": "2026-09-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "13명",
+      "participant_count": 13,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제5차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-09.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 5,
+      "activity_date": "2026-09-22",
+      "activity_end_date": "2026-09-22",
+      "activity_month": "2026-09-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "13명",
+      "participant_count": 13,
+      "body": "리버싱 스터디 4회차",
+      "llm": {
+        "title_reference": "리버싱 스터디 4회차",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "리버싱 스터디 4회차",
+        "startup_signals": []
+      },
+      "project": "L3",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-09.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 6,
+      "activity_date": "2026-09-29",
+      "activity_end_date": "2026-09-29",
+      "activity_month": "2026-09-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "13명",
+      "participant_count": 13,
+      "body": "리버싱 스터디 5회차",
+      "llm": {
+        "title_reference": "리버싱 스터디 5회차",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "리버싱 스터디 5회차",
+        "startup_signals": []
+      },
+      "project": "L3",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-10.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 1,
+      "activity_date": "2026-10-06",
+      "activity_end_date": "2026-10-27",
+      "activity_month": "2026-10-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "12명",
+      "participant_count": 12,
+      "body": "동적 분석과 악성코드 분석 기초 실습함.",
+      "llm": {
+        "title_reference": "리버싱 스터디",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "동적 분석과 악성코드 분석 기초 실습함.",
+        "startup_signals": []
+      },
+      "project": "L3",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-10.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 2,
+      "activity_date": "2026-10-14",
+      "activity_end_date": "2026-10-14",
+      "activity_month": "2026-10-01",
+      "location": "학생회관 대강당",
+      "participant_raw": "61명",
+      "participant_count": 61,
+      "body": "'일상 속 개인정보 보호'를 주제로 교내 보안 세미나 개최함.\n재학생 61명 참석함.",
+      "llm": {
+        "title_reference": "교내 보안 세미나",
+        "activity_type": "event",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "운영"
+        ],
+        "evidence_quote": "'일상 속 개인정보 보호'를 주제로 교내 보안 세미나 개최함.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-11.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 1,
+      "activity_date": "2026-11-03",
+      "activity_end_date": "2026-11-24",
+      "activity_month": "2026-11-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "11명",
+      "participant_count": 11,
+      "body": "리버싱 스터디 종료함.\n실습 문제 20개 풀이 자료 공개함.",
+      "llm": {
+        "title_reference": "리버싱 스터디",
+        "activity_type": "study",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "리버싱 스터디 종료함.",
+        "startup_signals": []
+      },
+      "project": "L3",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-11.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 2,
+      "activity_date": "2026-11-10",
+      "activity_end_date": "2026-11-10",
+      "activity_month": "2026-11-01",
+      "location": "정보과학관 실습실",
+      "participant_raw": "8명",
+      "participant_count": 8,
+      "body": "프롬프트 인젝션 등 LLM 서비스 보안 위협을 다루는 스터디 신설함.\n부원 수요 조사에서 가장 많이 요청된 주제였음.",
+      "llm": {
+        "title_reference": "LLM 보안 스터디",
+        "activity_type": "study",
+        "topics": [
+          "security",
+          "ai"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "프롬프트 인젝션 등 LLM 서비스 보안 위협을 다루는 스터디 신설함.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/lockpick_2026-11.pdf",
+      "version": 1,
+      "org": "lockpick",
+      "page_no": 3,
+      "activity_date": "2026-11-14",
+      "activity_end_date": "2026-11-14",
+      "activity_month": "2026-11-01",
+      "location": "온라인",
+      "participant_raw": "4명",
+      "participant_count": 4,
+      "body": "교내외 연합 CTF 참가해 3위 수상함. 상금 30만 원.",
+      "llm": {
+        "title_reference": "교내외 연합 CTF 참가",
+        "activity_type": "competition",
+        "topics": [
+          "security"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "교내외 연합 CTF 참가해 3위 수상함. 상금 30만 원.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "보안 대회 수상·상금은 창업 대회 신호 아님 (hard negative)"
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-03.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 1,
+      "activity_date": "2026-03-02",
+      "activity_end_date": "2026-03-13",
+      "activity_month": "2026-03-01",
+      "location": "동아리방",
+      "participant_raw": "운영진 5명",
+      "participant_count": 5,
+      "body": "1학기 신입 부원 모집을 진행했습니다.\n총 34명이 지원해 서류와 면접을 거쳐 15명을 선발했습니다.",
+      "llm": {
+        "title_reference": "1학기 신입 부원 모집 및 면접",
+        "activity_type": "other",
+        "topics": [],
+        "roles": [
+          "운영"
+        ],
+        "evidence_quote": "1학기 신입 부원 모집을 진행했습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "동아리 분야가 AI여도 모집 활동 자체는 분야 태그 없음"
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-03.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 2,
+      "activity_date": "2026-03-06",
+      "activity_end_date": "2026-03-06",
+      "activity_month": "2026-03-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "18명",
+      "participant_count": 18,
+      "body": "신입 부원을 포함해 매주 금요일 딥러닝 기초 스터디를 진행했습니다.\n퍼셉트론과 경사하강법부터 시작해 PyTorch로 MNIST 분류 모델을 직접 구현했습니다.\n회차마다 발표자 2명이 정리한 내용을 공유하고 질의응답을 했습니다.",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 1회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "신입 부원을 포함해 매주 금요일 딥러닝 기초 스터디를 진행했습니다.",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-03.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 3,
+      "activity_date": "2026-03-13",
+      "activity_end_date": "2026-03-13",
+      "activity_month": "2026-03-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "18명",
+      "participant_count": 18,
+      "body": "딥러닝 기초 스터디 2회차",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 2회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "딥러닝 기초 스터디 2회차",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-03.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 4,
+      "activity_date": "2026-03-13",
+      "activity_end_date": "2026-03-13",
+      "activity_month": "2026-03-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "9명",
+      "participant_count": 9,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제1차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-03.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 5,
+      "activity_date": "2026-03-20",
+      "activity_end_date": "2026-03-20",
+      "activity_month": "2026-03-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "18명",
+      "participant_count": 18,
+      "body": "딥러닝 기초 스터디 3회차",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 3회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "딥러닝 기초 스터디 3회차",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-03.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 6,
+      "activity_date": "2026-03-27",
+      "activity_end_date": "2026-03-27",
+      "activity_month": "2026-03-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "18명",
+      "participant_count": 18,
+      "body": "딥러닝 기초 스터디 4회차",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 4회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "딥러닝 기초 스터디 4회차",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-04.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 1,
+      "activity_date": "2026-04-03",
+      "activity_end_date": "2026-04-03",
+      "activity_month": "2026-04-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "16명",
+      "participant_count": 16,
+      "body": "합성곱 신경망(CNN)과 순환 신경망(RNN)을 다뤘습니다.\n4월 마지막 주에는 부원끼리 이미지 분류 미니 대회를 열어 결과를 비교했습니다.",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 1회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "합성곱 신경망(CNN)과 순환 신경망(RNN)을 다뤘습니다.",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-04.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 2,
+      "activity_date": "2026-04-10",
+      "activity_end_date": "2026-04-10",
+      "activity_month": "2026-04-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "16명",
+      "participant_count": 16,
+      "body": "딥러닝 기초 스터디 2회차",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 2회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "딥러닝 기초 스터디 2회차",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-04.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 3,
+      "activity_date": "2026-04-17",
+      "activity_end_date": "2026-04-17",
+      "activity_month": "2026-04-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "16명",
+      "participant_count": 16,
+      "body": "딥러닝 기초 스터디 3회차",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 3회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "딥러닝 기초 스터디 3회차",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-04.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 4,
+      "activity_date": "2026-04-24",
+      "activity_end_date": "2026-04-24",
+      "activity_month": "2026-04-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "16명",
+      "participant_count": 16,
+      "body": "딥러닝 기초 스터디 4회차",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 4회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "딥러닝 기초 스터디 4회차",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-05.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 1,
+      "activity_date": "2026-05-01",
+      "activity_end_date": "2026-05-01",
+      "activity_month": "2026-05-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "15명",
+      "participant_count": 15,
+      "body": "트랜스포머와 어텐션 구조를 공부했습니다.\n허깅페이스 라이브러리로 사전학습 모델을 불러와 문장 분류를 실습했습니다.",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 1회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "트랜스포머와 어텐션 구조를 공부했습니다.",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-05.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 2,
+      "activity_date": "2026-05-04",
+      "activity_end_date": "2026-05-04",
+      "activity_month": "2026-05-01",
+      "location": "기획 공학관 세미나실\n개발 미래관 205호\n데이터 디스코드(비대면)",
+      "participant_raw": "5명",
+      "participant_count": 5,
+      "body": "학과 강의계획서와 공지사항을 근거로 수강 관련 질문에 답하는 챗봇 '수강도우미' 프로젝트를 시작했습니다.\n기획 1명, 개발 2명, 데이터 2명으로 팀을 꾸렸고, 이번 달에는 강의계획서 120건을 수집해 검색용 데이터로 정리했습니다.\nRAG 구조로 답변의 근거를 함께 보여주는 것을 목표로 합니다.",
+      "llm": {
+        "title_reference": "수강도우미 챗봇 프로젝트",
+        "activity_type": "project",
+        "topics": [
+          "ai",
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "개발",
+          "데이터"
+        ],
+        "evidence_quote": "학과 강의계획서와 공지사항을 근거로 수강 관련 질문에 답하는 챗봇 '수강도우미' 프로젝트를 시작했습니다.",
+        "startup_signals": []
+      },
+      "project": "N2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-05.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 3,
+      "activity_date": "2026-05-08",
+      "activity_end_date": "2026-05-08",
+      "activity_month": "2026-05-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "15명",
+      "participant_count": 15,
+      "body": "딥러닝 기초 스터디 2회차",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 2회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "딥러닝 기초 스터디 2회차",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-05.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 4,
+      "activity_date": "2026-05-15",
+      "activity_end_date": "2026-05-15",
+      "activity_month": "2026-05-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "15명",
+      "participant_count": 15,
+      "body": "딥러닝 기초 스터디 3회차",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 3회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "딥러닝 기초 스터디 3회차",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-05.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 5,
+      "activity_date": "2026-05-22",
+      "activity_end_date": "2026-05-22",
+      "activity_month": "2026-05-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "15명",
+      "participant_count": 15,
+      "body": "딥러닝 기초 스터디 4회차",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 4회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "딥러닝 기초 스터디 4회차",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-05.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 6,
+      "activity_date": "2026-05-29",
+      "activity_end_date": "2026-05-29",
+      "activity_month": "2026-05-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "15명",
+      "participant_count": 15,
+      "body": "딥러닝 기초 스터디 5회차",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디 5회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "딥러닝 기초 스터디 5회차",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-06.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 1,
+      "activity_date": "2026-06-01",
+      "activity_end_date": "2026-06-30",
+      "activity_month": "2026-06-01",
+      "location": "공학관 세미나실, 디스코드(비대면) 병행",
+      "participant_raw": "5명",
+      "participant_count": 5,
+      "body": "검색 결과를 바탕으로 답을 생성하는 수강도우미 1차 버전을 완성했습니다.\n내부 테스트에서 질문 50개 중 41개에 근거와 함께 정확히 답했습니다.\n화면은 개발 팀원이 임시로 만들었는데, 디자인을 맡을 사람이 없어 사용성이 떨어진다는 의견이 많았습니다.",
+      "llm": {
+        "title_reference": "수강도우미 챗봇 프로젝트",
+        "activity_type": "project",
+        "topics": [
+          "ai",
+          "web_app"
+        ],
+        "roles": [
+          "개발",
+          "데이터"
+        ],
+        "evidence_quote": "검색 결과를 바탕으로 답을 생성하는 수강도우미 1차 버전을 완성했습니다.",
+        "startup_signals": []
+      },
+      "project": "N2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-06.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 2,
+      "activity_date": "2026-06-05",
+      "activity_end_date": "2026-06-12",
+      "activity_month": "2026-06-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "약 15명",
+      "participant_count": null,
+      "body": "기말고사 전까지 총 14회의 딥러닝 기초 스터디를 마쳤습니다.\n마지막 회차는 각자 만든 모델을 발표하는 형식으로 진행했습니다.",
+      "llm": {
+        "title_reference": "딥러닝 기초 스터디",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "기말고사 전까지 총 14회의 딥러닝 기초 스터디를 마쳤습니다.",
+        "startup_signals": []
+      },
+      "project": "N1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-06.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 3,
+      "activity_date": "2026-06-19",
+      "activity_end_date": "2026-06-19",
+      "activity_month": "2026-06-01",
+      "location": "디스코드(비대면)",
+      "participant_raw": "7명",
+      "participant_count": 7,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제4차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-07.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 1,
+      "activity_date": "2026-07-01",
+      "activity_end_date": "2026-07-31",
+      "activity_month": "2026-07-01",
+      "location": "온라인",
+      "participant_raw": "8명 (2팀)",
+      "participant_count": 8,
+      "body": "여름방학 동안 2개 팀이 Kaggle 이미지 분류 대회에 참가했습니다.\n한 팀이 전체 1,800여 팀 중 상위 12%에 들었습니다.",
+      "llm": {
+        "title_reference": "Kaggle 대회 참가",
+        "activity_type": "competition",
+        "topics": [
+          "ai"
+        ],
+        "roles": [
+          "데이터"
+        ],
+        "evidence_quote": "여름방학 동안 2개 팀이 Kaggle 이미지 분류 대회에 참가했습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-07.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 2,
+      "activity_date": "2026-07-01",
+      "activity_end_date": "2026-07-31",
+      "activity_month": "2026-07-01",
+      "location": "공학관 세미나실, 디스코드(비대면) 병행",
+      "participant_raw": "4명",
+      "participant_count": 4,
+      "body": "방학 중에도 주 1회 온라인 회의로 수강도우미를 개선했습니다.\n학과 공지사항 게시판을 자동으로 수집하도록 바꾸고, 답변 속도를 절반으로 줄였습니다.",
+      "llm": {
+        "title_reference": "수강도우미 챗봇 프로젝트",
+        "activity_type": "project",
+        "topics": [
+          "ai",
+          "web_app"
+        ],
+        "roles": [
+          "개발",
+          "데이터"
+        ],
+        "evidence_quote": "방학 중에도 주 1회 온라인 회의로 수강도우미를 개선했습니다.",
+        "startup_signals": []
+      },
+      "project": "N2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-09.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 1,
+      "activity_date": "2026-09-01",
+      "activity_end_date": "2026-09-30",
+      "activity_month": "2026-09-01",
+      "location": "공학관 세미나실, 디스코드(비대면) 병행",
+      "participant_raw": "5명",
+      "participant_count": 5,
+      "body": "수강도우미를 학과 학생회와 함께 2학기 수강신청 기간에 시범 운영하기로 했습니다.\n이를 위해 서버를 교외 클라우드로 옮겼고, 디자인을 도와줄 인원을 동아리 밖에서 구하고 있습니다.",
+      "llm": {
+        "title_reference": "수강도우미 챗봇 프로젝트",
+        "activity_type": "project",
+        "topics": [
+          "ai",
+          "web_app"
+        ],
+        "roles": [
+          "개발",
+          "데이터"
+        ],
+        "evidence_quote": "수강도우미를 학과 학생회와 함께 2학기 수강신청 기간에 시범 운영하기로 했습니다.",
+        "startup_signals": []
+      },
+      "project": "N2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-09.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 2,
+      "activity_date": "2026-09-04",
+      "activity_end_date": "2026-09-04",
+      "activity_month": "2026-09-01",
+      "location": "학생회관 대강당",
+      "participant_raw": "52명",
+      "participant_count": 52,
+      "body": "2학기 신입 부원 OT와 함께 비전공자를 위한 AI 입문 특강을 열었습니다.\n1학기보다 지원자가 크게 늘어 신입 부원 21명을 새로 받았습니다.",
+      "llm": {
+        "title_reference": "AI 입문 특강 및 신입 OT",
+        "activity_type": "event",
+        "topics": [
+          "ai"
+        ],
+        "roles": [
+          "운영"
+        ],
+        "evidence_quote": "2학기 신입 부원 OT와 함께 비전공자를 위한 AI 입문 특강을 열었습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-09.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 3,
+      "activity_date": "2026-09-08",
+      "activity_end_date": "2026-09-08",
+      "activity_month": "2026-09-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "20명",
+      "participant_count": 20,
+      "body": "대규모 언어 모델 관련 논문을 매주 한 편씩 읽는 세미나를 시작했습니다.\n첫 달에는 RAG와 에이전트 관련 논문 4편을 다뤘습니다.",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 1회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "대규모 언어 모델 관련 논문을 매주 한 편씩 읽는 세미나를 시작했습니다.",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-09.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 4,
+      "activity_date": "2026-09-11",
+      "activity_end_date": "2026-09-11",
+      "activity_month": "2026-09-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "11명",
+      "participant_count": 11,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제5차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-09.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 5,
+      "activity_date": "2026-09-15",
+      "activity_end_date": "2026-09-15",
+      "activity_month": "2026-09-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "20명",
+      "participant_count": 20,
+      "body": "LLM 논문 리딩 세미나 2회차",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 2회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "LLM 논문 리딩 세미나 2회차",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-09.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 6,
+      "activity_date": "2026-09-22",
+      "activity_end_date": "2026-09-22",
+      "activity_month": "2026-09-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "20명",
+      "participant_count": 20,
+      "body": "LLM 논문 리딩 세미나 3회차",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 3회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "LLM 논문 리딩 세미나 3회차",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-09.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 7,
+      "activity_date": "2026-09-29",
+      "activity_end_date": "2026-09-29",
+      "activity_month": "2026-09-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "20명",
+      "participant_count": 20,
+      "body": "LLM 논문 리딩 세미나 4회차",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 4회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "LLM 논문 리딩 세미나 4회차",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-10.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 1,
+      "activity_date": "2026-10-02",
+      "activity_end_date": "2026-10-23",
+      "activity_month": "2026-10-01",
+      "location": "기획 공학관 세미나실\n개발 미래관 205호\n데이터 디스코드(비대면)",
+      "participant_raw": "6명",
+      "participant_count": 6,
+      "body": "10월 2일부터 3주간 경영학과와 컴퓨터학부 학생을 대상으로 수강도우미를 시범 배포했습니다.\n기간 동안 실사용자 120명이 질문 1,430건을 남겼고, 만족도 조사에서 5점 만점에 4.4점을 받았습니다.\n사용자 반응이 좋아 팀은 교내 창업경진대회 출전을 준비하기로 했습니다.",
+      "llm": {
+        "title_reference": "수강도우미 챗봇 프로젝트",
+        "activity_type": "project",
+        "topics": [
+          "ai",
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "개발",
+          "데이터"
+        ],
+        "evidence_quote": "10월 2일부터 3주간 경영학과와 컴퓨터학부 학생을 대상으로 수강도우미를 시범 배포했습니다.",
+        "startup_signals": [
+          {
+            "type": "launch",
+            "evidence": "10월 2일부터 3주간 경영학과와 컴퓨터학부 학생을 대상으로 수강도우미를 시범 배포했습니다."
+          },
+          {
+            "type": "real_users",
+            "evidence": "기간 동안 실사용자 120명이 질문 1,430건을 남겼고, 만족도 조사에서 5점 만점에 4.4점을 받았습니다."
+          }
+        ]
+      },
+      "project": "N2",
+      "note": "출전 '준비'는 아직 참가가 아니므로 창업 대회 신호로 보지 않음 (정밀도 우선)"
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-10.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 2,
+      "activity_date": "2026-10-06",
+      "activity_end_date": "2026-10-06",
+      "activity_month": "2026-10-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "18명",
+      "participant_count": 18,
+      "body": "멀티모달 모델과 모델 경량화 논문을 다뤘습니다.\n발표 자료는 동아리 블로그에 공개하고 있습니다.",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 1회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "멀티모달 모델과 모델 경량화 논문을 다뤘습니다.",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-10.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 3,
+      "activity_date": "2026-10-13",
+      "activity_end_date": "2026-10-13",
+      "activity_month": "2026-10-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "18명",
+      "participant_count": 18,
+      "body": "LLM 논문 리딩 세미나 2회차",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 2회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "LLM 논문 리딩 세미나 2회차",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-10.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 4,
+      "activity_date": "2026-10-20",
+      "activity_end_date": "2026-10-20",
+      "activity_month": "2026-10-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "18명",
+      "participant_count": 18,
+      "body": "LLM 논문 리딩 세미나 3회차",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 3회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "LLM 논문 리딩 세미나 3회차",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-10.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 5,
+      "activity_date": "2026-10-24",
+      "activity_end_date": "2026-10-24",
+      "activity_month": "2026-10-01",
+      "location": "디스코드(비대면)",
+      "participant_raw": "8명",
+      "participant_count": 8,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제6차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-10.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 6,
+      "activity_date": "2026-10-27",
+      "activity_end_date": "2026-10-27",
+      "activity_month": "2026-10-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "18명",
+      "participant_count": 18,
+      "body": "LLM 논문 리딩 세미나 4회차",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 4회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "LLM 논문 리딩 세미나 4회차",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-11.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 1,
+      "activity_date": "2026-11-01",
+      "activity_end_date": "2026-11-30",
+      "activity_month": "2026-11-01",
+      "location": "기획 공학관 세미나실\n개발 미래관 205호\n데이터 디스코드(비대면)",
+      "participant_raw": "6명",
+      "participant_count": 6,
+      "body": "수강도우미 팀이 2026 교내 창업경진대회에 출전해 본선에 진출했습니다.\n본선 준비 과정에서 학과 단위 유료 구독 모델을 검토했습니다.",
+      "llm": {
+        "title_reference": "수강도우미 챗봇 프로젝트",
+        "activity_type": "project",
+        "topics": [
+          "ai",
+          "web_app"
+        ],
+        "roles": [
+          "기획",
+          "개발",
+          "데이터"
+        ],
+        "evidence_quote": "수강도우미 팀이 2026 교내 창업경진대회에 출전해 본선에 진출했습니다.",
+        "startup_signals": [
+          {
+            "type": "startup_competition",
+            "evidence": "수강도우미 팀이 2026 교내 창업경진대회에 출전해 본선에 진출했습니다."
+          },
+          {
+            "type": "revenue_model",
+            "evidence": "본선 준비 과정에서 학과 단위 유료 구독 모델을 검토했습니다."
+          }
+        ]
+      },
+      "project": "N2",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-11.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 2,
+      "activity_date": "2026-11-03",
+      "activity_end_date": "2026-11-03",
+      "activity_month": "2026-11-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "17명",
+      "participant_count": 17,
+      "body": "학기 마지막 세미나로 AI 안전성과 평가 방법론 논문을 읽었습니다.\n1년간 다룬 논문 목록을 정리해 신입 부원용 자료로 남겼습니다.",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 1회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "학기 마지막 세미나로 AI 안전성과 평가 방법론 논문을 읽었습니다.",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-11.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 3,
+      "activity_date": "2026-11-10",
+      "activity_end_date": "2026-11-10",
+      "activity_month": "2026-11-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "17명",
+      "participant_count": 17,
+      "body": "LLM 논문 리딩 세미나 2회차",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 2회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "LLM 논문 리딩 세미나 2회차",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-11.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 4,
+      "activity_date": "2026-11-17",
+      "activity_end_date": "2026-11-17",
+      "activity_month": "2026-11-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "17명",
+      "participant_count": 17,
+      "body": "LLM 논문 리딩 세미나 3회차",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 3회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "LLM 논문 리딩 세미나 3회차",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/neuron_2026-11.pdf",
+      "version": 1,
+      "org": "neuron",
+      "page_no": 5,
+      "activity_date": "2026-11-24",
+      "activity_end_date": "2026-11-24",
+      "activity_month": "2026-11-01",
+      "location": "공학관 세미나실",
+      "participant_raw": "17명",
+      "participant_count": 17,
+      "body": "LLM 논문 리딩 세미나 4회차",
+      "llm": {
+        "title_reference": "LLM 논문 리딩 세미나 4회차",
+        "activity_type": "study",
+        "topics": [
+          "ai"
+        ],
+        "roles": [],
+        "evidence_quote": "LLM 논문 리딩 세미나 4회차",
+        "startup_signals": []
+      },
+      "project": "N4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-03.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 1,
+      "activity_date": "2026-03-05",
+      "activity_end_date": "2026-03-05",
+      "activity_month": "2026-03-01",
+      "location": "예술관 실습실",
+      "participant_raw": "14명",
+      "participant_count": 14,
+      "body": "Figma 기초부터 컴포넌트, 오토 레이아웃까지 다루는 UI/UX 스터디를 시작했습니다.\n매주 앱 화면 하나를 따라 그리는 과제를 냈습니다.",
+      "llm": {
+        "title_reference": "Figma UI/UX 스터디 1회차",
+        "activity_type": "study",
+        "topics": [
+          "design"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "Figma 기초부터 컴포넌트, 오토 레이아웃까지 다루는 UI/UX 스터디를 시작했습니다.",
+        "startup_signals": []
+      },
+      "project": "P1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-03.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 2,
+      "activity_date": "2026-03-12",
+      "activity_end_date": "2026-03-12",
+      "activity_month": "2026-03-01",
+      "location": "예술관 실습실",
+      "participant_raw": "14명",
+      "participant_count": 14,
+      "body": "Figma UI/UX 스터디 2회차",
+      "llm": {
+        "title_reference": "Figma UI/UX 스터디 2회차",
+        "activity_type": "study",
+        "topics": [
+          "design"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "Figma UI/UX 스터디 2회차",
+        "startup_signals": []
+      },
+      "project": "P1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-03.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 3,
+      "activity_date": "2026-03-19",
+      "activity_end_date": "2026-03-19",
+      "activity_month": "2026-03-01",
+      "location": "예술관 실습실",
+      "participant_raw": "14명",
+      "participant_count": 14,
+      "body": "Figma UI/UX 스터디 3회차",
+      "llm": {
+        "title_reference": "Figma UI/UX 스터디 3회차",
+        "activity_type": "study",
+        "topics": [
+          "design"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "Figma UI/UX 스터디 3회차",
+        "startup_signals": []
+      },
+      "project": "P1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-03.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 4,
+      "activity_date": "2026-03-19",
+      "activity_end_date": "2026-03-19",
+      "activity_month": "2026-03-01",
+      "location": "예술관 실습실",
+      "participant_raw": "16명",
+      "participant_count": 16,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제1차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-03.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 5,
+      "activity_date": "2026-03-26",
+      "activity_end_date": "2026-03-26",
+      "activity_month": "2026-03-01",
+      "location": "예술관 실습실",
+      "participant_raw": "14명",
+      "participant_count": 14,
+      "body": "Figma UI/UX 스터디 4회차",
+      "llm": {
+        "title_reference": "Figma UI/UX 스터디 4회차",
+        "activity_type": "study",
+        "topics": [
+          "design"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "Figma UI/UX 스터디 4회차",
+        "startup_signals": []
+      },
+      "project": "P1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-04.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 1,
+      "activity_date": "2026-04-02",
+      "activity_end_date": "2026-04-30",
+      "activity_month": "2026-04-01",
+      "location": "예술관 실습실",
+      "participant_raw": "13명",
+      "participant_count": 13,
+      "body": "사용자 흐름도와 와이어프레임 작성법을 다뤘습니다.",
+      "llm": {
+        "title_reference": "Figma UI/UX 스터디",
+        "activity_type": "study",
+        "topics": [
+          "design"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "사용자 흐름도와 와이어프레임 작성법을 다뤘습니다.",
+        "startup_signals": []
+      },
+      "project": "P1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-04.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 2,
+      "activity_date": "2026-04-18",
+      "activity_end_date": "2026-04-18",
+      "activity_month": "2026-04-01",
+      "location": "예술관 실습실",
+      "participant_raw": "9명",
+      "participant_count": 9,
+      "body": "현직 디자이너인 졸업생 2명을 초청해 부원 포트폴리오 크리틱을 진행했습니다.",
+      "llm": {
+        "title_reference": "포트폴리오 크리틱",
+        "activity_type": "study",
+        "topics": [
+          "design"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "현직 디자이너인 졸업생 2명을 초청해 부원 포트폴리오 크리틱을 진행했습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-05.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 1,
+      "activity_date": "2026-05-07",
+      "activity_end_date": "2026-05-28",
+      "activity_month": "2026-05-01",
+      "location": "예술관 실습실",
+      "participant_raw": "약 12명",
+      "participant_count": null,
+      "body": "프로토타이핑과 사용성 테스트로 스터디를 마무리했습니다.\n개발 동아리와 함께 실제 서비스를 만들어 보고 싶다는 의견이 많았습니다.",
+      "llm": {
+        "title_reference": "Figma UI/UX 스터디",
+        "activity_type": "study",
+        "topics": [
+          "design"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "프로토타이핑과 사용성 테스트로 스터디를 마무리했습니다.",
+        "startup_signals": []
+      },
+      "project": "P1",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-05.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 2,
+      "activity_date": "2026-05-20",
+      "activity_end_date": "2026-05-20",
+      "activity_month": "2026-05-01",
+      "location": "예술관 실습실",
+      "participant_raw": "18명",
+      "participant_count": 18,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제3차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-06.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 1,
+      "activity_date": "2026-06-01",
+      "activity_end_date": "2026-06-19",
+      "activity_month": "2026-06-01",
+      "location": "온라인",
+      "participant_raw": "6명 (2팀)",
+      "participant_count": 6,
+      "body": "학교 모바일 앱 리디자인 공모전에 2팀이 참가해 1팀이 우수상과 상금 50만 원을 받았습니다.",
+      "llm": {
+        "title_reference": "교내 앱 리디자인 공모전 참가",
+        "activity_type": "competition",
+        "topics": [
+          "design"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "학교 모바일 앱 리디자인 공모전에 2팀이 참가해 1팀이 우수상과 상금 50만 원을 받았습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "디자인 공모전 수상·상금은 창업 대회 신호 아님 (hard negative)"
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-09.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 1,
+      "activity_date": "2026-09-17",
+      "activity_end_date": "2026-09-17",
+      "activity_month": "2026-09-01",
+      "location": "학생회관 대강당",
+      "participant_raw": "28명",
+      "participant_count": 28,
+      "body": "이미지 생성 AI와 AI 기반 디자인 도구를 실습하는 워크숍을 열었습니다.\n부원 외 참가 신청이 많아 정원을 두 배로 늘렸습니다.",
+      "llm": {
+        "title_reference": "생성형 AI 디자인 툴 워크숍",
+        "activity_type": "event",
+        "topics": [
+          "design",
+          "ai"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "이미지 생성 AI와 AI 기반 디자인 도구를 실습하는 워크숍을 열었습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-09.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 2,
+      "activity_date": "2026-09-19",
+      "activity_end_date": "2026-09-19",
+      "activity_month": "2026-09-01",
+      "location": "-",
+      "participant_raw": "-",
+      "participant_count": null,
+      "body": "인스타그램 활동 홍보 게시글 :\n생성형 AI 디자인 툴 워크숍 후기\nhttps://instagram.example.com/p/PxH0useAiW0rkshop/?utm_source=ig_web_copy_link&igsh=ZmFrZURhdGFGb3JTc3U=",
+      "llm": {
+        "title_reference": "인스타그램 활동 홍보",
+        "activity_type": "other",
+        "topics": [],
+        "roles": [
+          "마케팅"
+        ],
+        "evidence_quote": "인스타그램 활동 홍보 게시글 :",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "URL이 줄바꿈으로 잘려도 clean_text가 이어 붙여야 함"
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-10.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 1,
+      "activity_date": "2026-10-01",
+      "activity_end_date": "2026-10-01",
+      "activity_month": "2026-10-01",
+      "location": "예술관 실습실",
+      "participant_raw": "16명",
+      "participant_count": 16,
+      "body": "AI로 만든 시안을 사람이 다듬는 작업 방식을 주제로 스터디를 시작했습니다.\n유료 AI 도구 구독료를 부원들이 나눠 내고 있습니다.",
+      "llm": {
+        "title_reference": "생성형 AI 디자인 스터디 1회차",
+        "activity_type": "study",
+        "topics": [
+          "design",
+          "ai"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "AI로 만든 시안을 사람이 다듬는 작업 방식을 주제로 스터디를 시작했습니다.",
+        "startup_signals": []
+      },
+      "project": "P4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-10.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 2,
+      "activity_date": "2026-10-08",
+      "activity_end_date": "2026-10-08",
+      "activity_month": "2026-10-01",
+      "location": "예술관 실습실",
+      "participant_raw": "16명",
+      "participant_count": 16,
+      "body": "생성형 AI 디자인 스터디 2회차",
+      "llm": {
+        "title_reference": "생성형 AI 디자인 스터디 2회차",
+        "activity_type": "study",
+        "topics": [
+          "design",
+          "ai"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "생성형 AI 디자인 스터디 2회차",
+        "startup_signals": []
+      },
+      "project": "P4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-10.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 3,
+      "activity_date": "2026-10-15",
+      "activity_end_date": "2026-10-15",
+      "activity_month": "2026-10-01",
+      "location": "예술관 실습실",
+      "participant_raw": "16명",
+      "participant_count": 16,
+      "body": "생성형 AI 디자인 스터디 3회차",
+      "llm": {
+        "title_reference": "생성형 AI 디자인 스터디 3회차",
+        "activity_type": "study",
+        "topics": [
+          "design",
+          "ai"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "생성형 AI 디자인 스터디 3회차",
+        "startup_signals": []
+      },
+      "project": "P4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-10.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 4,
+      "activity_date": "2026-10-15",
+      "activity_end_date": "2026-10-15",
+      "activity_month": "2026-10-01",
+      "location": "예술관 실습실",
+      "participant_raw": "19명",
+      "participant_count": 19,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제6차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-10.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 5,
+      "activity_date": "2026-10-17",
+      "activity_end_date": "2026-10-18",
+      "activity_month": "2026-10-01",
+      "location": "학생회관 대강당",
+      "participant_raw": "4명",
+      "participant_count": 4,
+      "body": "코드잇다가 운영한 해커톤에 부원 4명이 디자인 멘토로 참여했습니다.",
+      "llm": {
+        "title_reference": "코드잇다 해커톤 디자인 멘토 참여",
+        "activity_type": "event",
+        "topics": [
+          "design"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "코드잇다가 운영한 해커톤에 부원 4명이 디자인 멘토로 참여했습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-10.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 6,
+      "activity_date": "2026-10-22",
+      "activity_end_date": "2026-10-22",
+      "activity_month": "2026-10-01",
+      "location": "예술관 실습실",
+      "participant_raw": "16명",
+      "participant_count": 16,
+      "body": "생성형 AI 디자인 스터디 4회차",
+      "llm": {
+        "title_reference": "생성형 AI 디자인 스터디 4회차",
+        "activity_type": "study",
+        "topics": [
+          "design",
+          "ai"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "생성형 AI 디자인 스터디 4회차",
+        "startup_signals": []
+      },
+      "project": "P4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-10.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 7,
+      "activity_date": "2026-10-29",
+      "activity_end_date": "2026-10-29",
+      "activity_month": "2026-10-01",
+      "location": "예술관 실습실",
+      "participant_raw": "16명",
+      "participant_count": 16,
+      "body": "생성형 AI 디자인 스터디 5회차",
+      "llm": {
+        "title_reference": "생성형 AI 디자인 스터디 5회차",
+        "activity_type": "study",
+        "topics": [
+          "design",
+          "ai"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "생성형 AI 디자인 스터디 5회차",
+        "startup_signals": []
+      },
+      "project": "P4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-11.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 1,
+      "activity_date": "2026-11-05",
+      "activity_end_date": "2026-11-26",
+      "activity_month": "2026-11-01",
+      "location": "예술관 실습실",
+      "participant_raw": "15명",
+      "participant_count": 15,
+      "body": "스터디 결과물로 AI 활용 디자인 가이드를 만들었습니다.",
+      "llm": {
+        "title_reference": "생성형 AI 디자인 스터디",
+        "activity_type": "study",
+        "topics": [
+          "design",
+          "ai"
+        ],
+        "roles": [
+          "디자인"
+        ],
+        "evidence_quote": "스터디 결과물로 AI 활용 디자인 가이드를 만들었습니다.",
+        "startup_signals": []
+      },
+      "project": "P4",
+      "note": null
+    },
+    {
+      "doc": "club_union/activity_reports/pixel_2026-11.pdf",
+      "version": 1,
+      "org": "pixel",
+      "page_no": 2,
+      "activity_date": "2026-11-16",
+      "activity_end_date": "2026-11-20",
+      "activity_month": "2026-11-01",
+      "location": "학생회관 대강당",
+      "participant_raw": "22명",
+      "participant_count": 22,
+      "body": "학생회관 전시실에서 1주일간 정기 전시회를 열었습니다.\n관람객은 약 300명이었고, 작품 3점은 외부 기업의 외주 문의를 받았습니다.",
+      "llm": {
+        "title_reference": "정기 전시회 '픽셀展'",
+        "activity_type": "event",
+        "topics": [
+          "design"
+        ],
+        "roles": [
+          "디자인",
+          "운영"
+        ],
+        "evidence_quote": "학생회관 전시실에서 1주일간 정기 전시회를 열었습니다.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "외주 문의는 창업 신호 아님 (hard negative)"
+    },
+    {
+      "doc": "edge_cases/codeitda_2026-05_v2.pdf",
+      "version": 2,
+      "org": "codeitda",
+      "page_no": 1,
+      "activity_date": "2026-05-01",
+      "activity_end_date": "2026-05-31",
+      "activity_month": "2026-05-01",
+      "location": "미래관 204호, 디스코드(비대면) 병행",
+      "participant_raw": "6명",
+      "participant_count": 6,
+      "body": "회의실 예약 기능과 알림 기능 구현함.\n부원 대상 내부 테스트 진행함.",
+      "llm": {
+        "title_reference": "동아리 일정관리 웹 '모아'",
+        "activity_type": "project",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "회의실 예약 기능과 알림 기능 구현함.",
+        "startup_signals": []
+      },
+      "project": "C2",
+      "note": null
+    },
+    {
+      "doc": "edge_cases/codeitda_2026-05_v2.pdf",
+      "version": 2,
+      "org": "codeitda",
+      "page_no": 2,
+      "activity_date": "2026-05-06",
+      "activity_end_date": "2026-05-27",
+      "activity_month": "2026-05-01",
+      "location": "미래관 204호",
+      "participant_raw": "10명",
+      "participant_count": 10,
+      "body": "React 스터디 최종 발표회 진행함.\n개인 미니 프로젝트 9건 발표함.",
+      "llm": {
+        "title_reference": "React 스터디",
+        "activity_type": "study",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "개발"
+        ],
+        "evidence_quote": "React 스터디 최종 발표회 진행함.",
+        "startup_signals": []
+      },
+      "project": "C1",
+      "note": null
+    },
+    {
+      "doc": "edge_cases/codeitda_2026-05_v2.pdf",
+      "version": 2,
+      "org": "codeitda",
+      "page_no": 3,
+      "activity_date": "2026-05-13",
+      "activity_end_date": "2026-05-13",
+      "activity_month": "2026-05-01",
+      "location": "미래관 204호",
+      "participant_raw": "12명",
+      "participant_count": 12,
+      "body": "운영진 정기회의\n*회의록 첨부",
+      "llm": {
+        "title_reference": "제3차 정기회의",
+        "activity_type": "meeting",
+        "topics": [],
+        "roles": [],
+        "evidence_quote": "운영진 정기회의",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": "회의 내용은 첨부 회의록에서 읽는다"
+    },
+    {
+      "doc": "edge_cases/codeitda_2026-05_v2.pdf",
+      "version": 2,
+      "org": "codeitda",
+      "page_no": 4,
+      "activity_date": "2026-05-20",
+      "activity_end_date": "2026-05-21",
+      "activity_month": "2026-05-01",
+      "location": "학생회관 대강당",
+      "participant_raw": "8명",
+      "participant_count": 8,
+      "body": "대동제 기간 이틀간 간단한 웹 게임을 만들어 보는 코딩 체험 부스를 운영함.\n방문객 약 200명.",
+      "llm": {
+        "title_reference": "대동제 코딩 체험 부스",
+        "activity_type": "event",
+        "topics": [
+          "web_app"
+        ],
+        "roles": [
+          "운영"
+        ],
+        "evidence_quote": "대동제 기간 이틀간 간단한 웹 게임을 만들어 보는 코딩 체험 부스를 운영함.",
+        "startup_signals": []
+      },
+      "project": null,
+      "note": null
+    }
+  ],
+  "meetings": [
+    {
+      "doc": "club_union/meeting_minutes/neuron_2026-03-13.pdf",
+      "org": "neuron",
+      "org_resolved_by": "document",
+      "meeting_date": "2026-03-13",
+      "session_no": 1,
+      "location": "공학관 세미나실",
+      "attendee_count": 9,
+      "sections": {
+        "보고안건": "1학기 신입 부원 15명 선발 완료",
+        "단위보고": "딥러닝 기초 스터디 2회 진행",
+        "논의안건": "30명 이상 들어가는 세미나실을 구하기 어려워 스터디를 두 반으로 나눠 진행",
+        "기타안건": "4월 미니 대회 상품 논의"
+      },
+      "schedule": "이미지 분류 미니 대회: 4/24",
+      "pain_points": [
+        {
+          "org": "neuron",
+          "section": "논의안건",
+          "category": "space",
+          "quote": "30명 이상 들어가는 세미나실을 구하기 어려워 스터디를 두 반으로 나눠 진행"
+        }
+      ],
+      "startup_signals": []
+    },
+    {
+      "doc": "club_union/meeting_minutes/neuron_2026-06-19.pdf",
+      "org": "neuron",
+      "org_resolved_by": "upload_context",
+      "meeting_date": "2026-06-19",
+      "session_no": 4,
+      "location": "디스코드(비대면)",
+      "attendee_count": 7,
+      "sections": {
+        "보고안건": "수강도우미 1차 버전 완성, 내부 테스트 질문 50개 중 41개 정답",
+        "단위보고": "딥러닝 기초 스터디 종강 (총 14회)",
+        "논의안건": "팀에 디자이너가 없어 수강도우미 화면 개선이 계속 미뤄짐\nGPU 서버 대여료가 월 15만 원 수준이라 팀원 자비로 감당하기 어려움",
+        "기타안건": "여름방학 Kaggle 대회 참가 팀 모집"
+      },
+      "schedule": "Kaggle 팀 구성: 7/1",
+      "pain_points": [
+        {
+          "org": "neuron",
+          "section": "논의안건",
+          "category": "people",
+          "quote": "팀에 디자이너가 없어 수강도우미 화면 개선이 계속 미뤄짐"
+        },
+        {
+          "org": "neuron",
+          "section": "논의안건",
+          "category": "funding",
+          "quote": "GPU 서버 대여료가 월 15만 원 수준이라 팀원 자비로 감당하기 어려움"
+        }
+      ],
+      "startup_signals": []
+    },
+    {
+      "doc": "club_union/meeting_minutes/neuron_2026-09-11.pdf",
+      "org": "neuron",
+      "org_resolved_by": "document",
+      "meeting_date": "2026-09-11",
+      "session_no": 5,
+      "location": "공학관 세미나실",
+      "attendee_count": 11,
+      "sections": {
+        "보고안건": "2학기 신입 부원 21명 선발, AI 입문 특강 52명 참석",
+        "단위보고": "LLM 논문 리딩 세미나 시작",
+        "논의안건": "GPU 서버 사용료 부담이 계속되어 연합회에 지원을 건의하기로 함",
+        "기타안건": "수강도우미 시범 배포 일정 확정"
+      },
+      "schedule": "수강도우미 시범 배포: 10/2 ~ 10/23",
+      "pain_points": [
+        {
+          "org": "neuron",
+          "section": "논의안건",
+          "category": "funding",
+          "quote": "GPU 서버 사용료 부담이 계속되어 연합회에 지원을 건의하기로 함"
+        }
+      ],
+      "startup_signals": []
+    },
+    {
+      "doc": "club_union/meeting_minutes/neuron_2026-10-24.pdf",
+      "org": "neuron",
+      "org_resolved_by": "document",
+      "meeting_date": "2026-10-24",
+      "session_no": 6,
+      "location": "디스코드(비대면)",
+      "attendee_count": 8,
+      "sections": {
+        "보고안건": "수강도우미 시범 배포 종료, 3주간 실사용자 120명이 질문 1,430건 남김",
+        "단위보고": "LLM 논문 리딩 세미나 4회 진행",
+        "논의안건": "교내 창업경진대회 출전 결정\n수익 모델로 학과 단위 유료 구독과 무료 기본형을 함께 두는 방안 검토\n사업자등록, 지식재산권 같은 사업화 실무를 물어볼 멘토가 필요함",
+        "기타안건": "예선 서류 담당자 정하기"
+      },
+      "schedule": "창업경진대회 예선 서류 마감: 11/7",
+      "pain_points": [
+        {
+          "org": "neuron",
+          "section": "논의안건",
+          "category": "mentoring",
+          "quote": "사업자등록, 지식재산권 같은 사업화 실무를 물어볼 멘토가 필요함"
+        }
+      ],
+      "startup_signals": [
+        {
+          "org": "neuron",
+          "section": "보고안건",
+          "type": "real_users",
+          "evidence": "수강도우미 시범 배포 종료, 3주간 실사용자 120명이 질문 1,430건 남김"
+        },
+        {
+          "org": "neuron",
+          "section": "논의안건",
+          "type": "revenue_model",
+          "evidence": "수익 모델로 학과 단위 유료 구독과 무료 기본형을 함께 두는 방안 검토"
+        }
+      ]
+    },
+    {
+      "doc": "club_union/meeting_minutes/codeitda_2026-04-08.pdf",
+      "org": "codeitda",
+      "org_resolved_by": "document",
+      "meeting_date": "2026-04-08",
+      "session_no": 2,
+      "location": "미래관 204호",
+      "attendee_count": 14,
+      "sections": {
+        "보고안건": "React 스터디 4회 진행",
+        "단위보고": "'모아' 로그인·캘린더 화면 구현 완료",
+        "논의안건": "프로젝트 회의를 할 공간이 없어 매주 카페를 빌리는 중",
+        "기타안건": "대동제 부스 참가 여부"
+      },
+      "schedule": "'모아' 내부 테스트: 5월 중",
+      "pain_points": [
+        {
+          "org": "codeitda",
+          "section": "논의안건",
+          "category": "space",
+          "quote": "프로젝트 회의를 할 공간이 없어 매주 카페를 빌리는 중"
+        }
+      ],
+      "startup_signals": []
+    },
+    {
+      "doc": "club_union/meeting_minutes/codeitda_2026-05-13.pdf",
+      "org": "codeitda",
+      "org_resolved_by": "upload_context",
+      "meeting_date": "2026-05-13",
+      "session_no": 3,
+      "location": "미래관 204호",
+      "attendee_count": 12,
+      "sections": {
+        "보고안건": "React 스터디 최종 발표회 완료",
+        "단위보고": "'모아' 회의실 예약·알림 기능 구현",
+        "논의안건": "'모아' 배포용 클라우드 서버 비용 지원이 필요해 연합회에 요청하기로 함",
+        "기타안건": "대동제 코딩 체험 부스 운영"
+      },
+      "schedule": "대동제 부스: 5/20 ~ 5/21",
+      "pain_points": [
+        {
+          "org": "codeitda",
+          "section": "논의안건",
+          "category": "funding",
+          "quote": "'모아' 배포용 클라우드 서버 비용 지원이 필요해 연합회에 요청하기로 함"
+        }
+      ],
+      "startup_signals": []
+    },
+    {
+      "doc": "club_union/meeting_minutes/codeitda_2026-10-07.pdf",
+      "org": "codeitda",
+      "org_resolved_by": "document",
+      "meeting_date": "2026-10-07",
+      "session_no": 6,
+      "location": "미래관 204호",
+      "attendee_count": 17,
+      "sections": {
+        "보고안건": "AI 코드리뷰 봇을 스터디 저장소 3곳에 적용",
+        "단위보고": "Docker·배포 스터디 진행",
+        "논의안건": "잇다톤 후원사를 구하지 못해 상품·식비 예산이 부족함\nLLM API 비용이 월 10만 원을 넘어 리뷰 봇을 계속 쓰기 어려움",
+        "기타안건": "픽셀하우스에 해커톤 디자인 멘토 요청"
+      },
+      "schedule": "잇다톤: 10/17 ~ 10/18",
+      "pain_points": [
+        {
+          "org": "codeitda",
+          "section": "논의안건",
+          "category": "funding",
+          "quote": "잇다톤 후원사를 구하지 못해 상품·식비 예산이 부족함"
+        },
+        {
+          "org": "codeitda",
+          "section": "논의안건",
+          "category": "funding",
+          "quote": "LLM API 비용이 월 10만 원을 넘어 리뷰 봇을 계속 쓰기 어려움"
+        }
+      ],
+      "startup_signals": []
+    },
+    {
+      "doc": "club_union/meeting_minutes/growup_2026-03-18.pdf",
+      "org": "growup",
+      "org_resolved_by": "document",
+      "meeting_date": "2026-03-18",
+      "session_no": 1,
+      "location": "창업지원단 공유 오피스",
+      "attendee_count": 4,
+      "sections": {
+        "보고안건": "창업 아이템 '책다리' 확정",
+        "단위보고": "린 스타트업 스터디 2회 진행",
+        "논의안건": "개발을 맡을 팀원을 동아리 안에서 구하지 못해 개발 동아리와 연결할 방법이 필요함",
+        "기타안건": "고객 인터뷰 질문지 작성"
+      },
+      "schedule": "고객 인터뷰: 4월 중",
+      "pain_points": [
+        {
+          "org": "growup",
+          "section": "논의안건",
+          "category": "people",
+          "quote": "개발을 맡을 팀원을 동아리 안에서 구하지 못해 개발 동아리와 연결할 방법이 필요함"
+        }
+      ],
+      "startup_signals": []
+    },
+    {
+      "doc": "club_union/meeting_minutes/growup_2026-04-22.pdf",
+      "org": "growup",
+      "org_resolved_by": "upload_context",
+      "meeting_date": "2026-04-22",
+      "session_no": 2,
+      "location": "창업지원단 공유 오피스",
+      "attendee_count": 4,
+      "sections": {
+        "보고안건": "재학생 35명 고객 인터뷰 완료",
+        "단위보고": "린 스타트업 스터디 종료",
+        "논의안건": "수익 모델로 거래 수수료 5%안과 무료 거래 후 광고 수익안을 비교함\n컴퓨터학부 게시판에 낸 개발자 모집 공고에 연락이 없음",
+        "기타안건": "창업 선배 특강 섭외"
+      },
+      "schedule": "창업 선배 특강: 5/13",
+      "pain_points": [
+        {
+          "org": "growup",
+          "section": "논의안건",
+          "category": "people",
+          "quote": "컴퓨터학부 게시판에 낸 개발자 모집 공고에 연락이 없음"
+        }
+      ],
+      "startup_signals": [
+        {
+          "org": "growup",
+          "section": "논의안건",
+          "type": "revenue_model",
+          "evidence": "수익 모델로 거래 수수료 5%안과 무료 거래 후 광고 수익안을 비교함"
+        }
+      ]
+    },
+    {
+      "doc": "club_union/meeting_minutes/growup_2026-09-16.pdf",
+      "org": "growup",
+      "org_resolved_by": "document",
+      "meeting_date": "2026-09-16",
+      "session_no": 5,
+      "location": "창업지원단 공유 오피스",
+      "attendee_count": 6,
+      "sections": {
+        "보고안건": "9/1 '책다리' 교내 정식 출시",
+        "단위보고": "2학기 신입 부원 7명 선발, 개발 직군 지원자는 없음",
+        "논의안건": "출시한 서비스를 유지보수할 개발 인력이 여전히 부족함",
+        "기타안건": "창업지원단 멘토링 신청"
+      },
+      "schedule": "창업지원단 멘토링: 10/21",
+      "pain_points": [
+        {
+          "org": "growup",
+          "section": "논의안건",
+          "category": "people",
+          "quote": "출시한 서비스를 유지보수할 개발 인력이 여전히 부족함"
+        }
+      ],
+      "startup_signals": [
+        {
+          "org": "growup",
+          "section": "보고안건",
+          "type": "launch",
+          "evidence": "9/1 '책다리' 교내 정식 출시"
+        }
+      ]
+    },
+    {
+      "doc": "club_union/meeting_minutes/growup_2026-11-18.pdf",
+      "org": "growup",
+      "org_resolved_by": "document",
+      "meeting_date": "2026-11-18",
+      "session_no": 7,
+      "location": "창업지원단 공유 오피스",
+      "attendee_count": 7,
+      "sections": {
+        "보고안건": "'책다리' 누적 가입자 710명",
+        "단위보고": "AI 가격 추천 기능 실험 결과 공유",
+        "논의안건": "12월 중 사업자등록을 마치는 것을 목표로 공동대표 2명을 정함\n세무와 개인정보 처리방침을 상담할 전문가가 필요함\n외부 개발자 계약이 12월에 끝나 이후 유지보수 인력이 없음",
+        "기타안건": "데모데이 발표자 선정"
+      },
+      "schedule": "창업동아리 데모데이: 11/26",
+      "pain_points": [
+        {
+          "org": "growup",
+          "section": "논의안건",
+          "category": "mentoring",
+          "quote": "세무와 개인정보 처리방침을 상담할 전문가가 필요함"
+        },
+        {
+          "org": "growup",
+          "section": "논의안건",
+          "category": "people",
+          "quote": "외부 개발자 계약이 12월에 끝나 이후 유지보수 인력이 없음"
+        }
+      ],
+      "startup_signals": [
+        {
+          "org": "growup",
+          "section": "보고안건",
+          "type": "real_users",
+          "evidence": "'책다리' 누적 가입자 710명"
+        },
+        {
+          "org": "growup",
+          "section": "논의안건",
+          "type": "business_entity",
+          "evidence": "12월 중 사업자등록을 마치는 것을 목표로 공동대표 2명을 정함"
+        }
+      ]
+    },
+    {
+      "doc": "club_union/meeting_minutes/pixel_2026-03-19.pdf",
+      "org": "pixel",
+      "org_resolved_by": "document",
+      "meeting_date": "2026-03-19",
+      "session_no": 1,
+      "location": "예술관 실습실",
+      "attendee_count": 16,
+      "sections": {
+        "보고안건": "Figma UI/UX 스터디 시작, 14명 참여",
+        "단위보고": "신입 부원 환영회 진행",
+        "논의안건": "정기 스터디용 세미나실 예약이 시험 기간이 아닐 때도 어려움",
+        "기타안건": "포트폴리오 크리틱 연사 섭외"
+      },
+      "schedule": "포트폴리오 크리틱: 4/18",
+      "pain_points": [
+        {
+          "org": "pixel",
+          "section": "논의안건",
+          "category": "space",
+          "quote": "정기 스터디용 세미나실 예약이 시험 기간이 아닐 때도 어려움"
+        }
+      ],
+      "startup_signals": []
+    },
+    {
+      "doc": "club_union/meeting_minutes/pixel_2026-05-20.pdf",
+      "org": "pixel",
+      "org_resolved_by": "upload_context",
+      "meeting_date": "2026-05-20",
+      "session_no": 3,
+      "location": "예술관 실습실",
+      "attendee_count": 18,
+      "sections": {
+        "보고안건": "Figma UI/UX 스터디 종료",
+        "단위보고": "앱 리디자인 공모전 참가 2팀 구성",
+        "논의안건": "정기 전시회 장소를 구하기 어려워 학생회관 전시실 대관을 미리 잡아야 함\n개발 동아리와 실제 서비스를 함께 만들 창구가 없음",
+        "기타안건": "11월 전시 주제 논의"
+      },
+      "schedule": "공모전 마감: 6/19",
+      "pain_points": [
+        {
+          "org": "pixel",
+          "section": "논의안건",
+          "category": "space",
+          "quote": "정기 전시회 장소를 구하기 어려워 학생회관 전시실 대관을 미리 잡아야 함"
+        },
+        {
+          "org": "pixel",
+          "section": "논의안건",
+          "category": "people",
+          "quote": "개발 동아리와 실제 서비스를 함께 만들 창구가 없음"
+        }
+      ],
+      "startup_signals": []
+    },
+    {
+      "doc": "club_union/meeting_minutes/pixel_2026-10-15.pdf",
+      "org": "pixel",
+      "org_resolved_by": "document",
+      "meeting_date": "2026-10-15",
+      "session_no": 6,
+      "location": "예술관 실습실",
+      "attendee_count": 19,
+      "sections": {
+        "보고안건": "생성형 AI 디자인 툴 워크숍 28명 참석",
+        "단위보고": "생성형 AI 디자인 스터디 진행",
+        "논의안건": "유료 AI 디자인 도구 구독료를 부원이 나눠 내고 있어 부담이 큼\n해커톤 멘토 활동 후 개발자와 정기적으로 협업하고 싶다는 부원이 많음",
+        "기타안건": "전시회 출품작 선정"
+      },
+      "schedule": "정기 전시회 '픽셀展': 11/16 ~ 11/20",
+      "pain_points": [
+        {
+          "org": "pixel",
+          "section": "논의안건",
+          "category": "funding",
+          "quote": "유료 AI 디자인 도구 구독료를 부원이 나눠 내고 있어 부담이 큼"
+        },
+        {
+          "org": "pixel",
+          "section": "논의안건",
+          "category": "people",
+          "quote": "해커톤 멘토 활동 후 개발자와 정기적으로 협업하고 싶다는 부원이 많음"
+        }
+      ],
+      "startup_signals": []
+    },
+    {
+      "doc": "club_union/meeting_minutes/lockpick_2026-05-27.pdf",
+      "org": "lockpick",
+      "org_resolved_by": "document",
+      "meeting_date": "2026-05-27",
+      "session_no": 3,
+      "location": "정보과학관 실습실",
+      "attendee_count": 12,
+      "sections": {
+        "보고안건": "웹 해킹 스터디 진행 중",
+        "단위보고": "실습 서버 구축 시작",
+        "논의안건": "실습 서버 비용을 회비로 감당하기 어려움\n새 실습 서버 구축에 기술 조언을 받을 곳이 없음",
+        "기타안건": "국제 CTF 대학 연합팀 참가"
+      },
+      "schedule": "국제 CTF: 8/22 ~ 8/23",
+      "pain_points": [
+        {
+          "org": "lockpick",
+          "section": "논의안건",
+          "category": "funding",
+          "quote": "실습 서버 비용을 회비로 감당하기 어려움"
+        },
+        {
+          "org": "lockpick",
+          "section": "논의안건",
+          "category": "tech",
+          "quote": "새 실습 서버 구축에 기술 조언을 받을 곳이 없음"
+        }
+      ],
+      "startup_signals": []
+    },
+    {
+      "doc": "club_union/meeting_minutes/lockpick_2026-09-16.pdf",
+      "org": "lockpick",
+      "org_resolved_by": "upload_context",
+      "meeting_date": "2026-09-16",
+      "session_no": 5,
+      "location": "정보과학관 실습실",
+      "attendee_count": 13,
+      "sections": {
+        "보고안건": "리버싱 스터디 시작",
+        "단위보고": "교내 보안 세미나 준비",
+        "논의안건": "오프라인 CTF 참가비와 교통비 지원이 필요함\n보안 분야 현직자 멘토를 만날 기회가 있으면 좋겠다는 의견",
+        "기타안건": "세미나 홍보물 제작"
+      },
+      "schedule": "교내 보안 세미나: 10/14",
+      "pain_points": [
+        {
+          "org": "lockpick",
+          "section": "논의안건",
+          "category": "funding",
+          "quote": "오프라인 CTF 참가비와 교통비 지원이 필요함"
+        },
+        {
+          "org": "lockpick",
+          "section": "논의안건",
+          "category": "mentoring",
+          "quote": "보안 분야 현직자 멘토를 만날 기회가 있으면 좋겠다는 의견"
+        }
+      ],
+      "startup_signals": []
+    }
+  ],
+  "programs": [
+    {
+      "key": "IDEA2025",
+      "name": "SSU 창업아이디어 경진대회",
+      "program_year": 2025,
+      "cohort": 1,
+      "cohort_label": null,
+      "started_on": "2025-09-01",
+      "ended_on": "2025-11-28",
+      "budget_krw": 15000000,
+      "spent_krw": 14320000,
+      "actual_participants": 86,
+      "team_count": 31,
+      "satisfaction_score": 4.2,
+      "satisfaction_scale": 5,
+      "participant_stats": {
+        "grade": {
+          "1학년": 9,
+          "2학년": 21,
+          "3학년": 30,
+          "4학년": 26
+        },
+        "college": {
+          "IT대학": 28,
+          "공과대학": 22,
+          "경영대학": 18,
+          "경제통상대학": 8,
+          "사회과학대학": 6,
+          "인문대학": 4
+        }
+      },
+      "improvements": [
+        "팀빌딩 시간을 늘리고 개발 역량을 갖춘 참가자와 연결하는 장치가 필요함",
+        "심사 기준을 공고 단계에서 공개할 것",
+        "AI 분야 아이템이 31팀 중 11팀으로 늘어 기술 분야 멘토 확충이 필요함"
+      ],
+      "documents": [
+        "startup_center/programs/IDEA2025_result_report.pdf"
+      ]
+    },
+    {
+      "key": "CLUB2025",
+      "name": "창업동아리 육성 지원사업",
+      "program_year": 2025,
+      "cohort": 1,
+      "cohort_label": null,
+      "started_on": "2025-04-01",
+      "ended_on": "2025-12-12",
+      "budget_krw": 24000000,
+      "spent_krw": 23150000,
+      "actual_participants": 52,
+      "team_count": 8,
+      "satisfaction_score": 3.9,
+      "satisfaction_scale": 5,
+      "participant_stats": {
+        "grade": {
+          "1학년": 6,
+          "2학년": 15,
+          "3학년": 18,
+          "4학년": 13
+        },
+        "college": {
+          "경영대학": 16,
+          "IT대학": 14,
+          "공과대학": 9,
+          "경제통상대학": 7,
+          "사회과학대학": 3,
+          "인문대학": 3
+        }
+      },
+      "improvements": [
+        "지원금 정산 서류와 절차를 간소화할 것",
+        "멘토링을 학기 2회에서 월 1회로 늘릴 것",
+        "개발 인력이 없는 창업동아리를 개발 동아리와 연계하는 방안 마련",
+        "지원금 사용 항목에 서버·클라우드 비용 추가 검토"
+      ],
+      "documents": [
+        "startup_center/programs/CLUB2025_operation_plan.pdf",
+        "startup_center/programs/CLUB2025_result_report.pdf"
+      ]
+    },
+    {
+      "key": "MENTOR2026H1",
+      "name": "창업 멘토링 데이",
+      "program_year": 2026,
+      "cohort": 1,
+      "cohort_label": "상반기",
+      "started_on": "2026-05-21",
+      "ended_on": "2026-05-21",
+      "budget_krw": 6000000,
+      "spent_krw": 5640000,
+      "actual_participants": 42,
+      "team_count": 17,
+      "satisfaction_score": 4.5,
+      "satisfaction_scale": 5,
+      "participant_stats": {
+        "grade": {
+          "1학년": 4,
+          "2학년": 10,
+          "3학년": 15,
+          "4학년": 13
+        },
+        "college": {
+          "IT대학": 15,
+          "경영대학": 12,
+          "공과대학": 7,
+          "경제통상대학": 4,
+          "사회과학대학": 2,
+          "인문대학": 2
+        }
+      },
+      "improvements": [
+        "AI·테크 분야 멘토를 늘릴 것 (멘토 8명 중 AI 분야 1명, 해당 분야 대기 최장 40분)",
+        "1:1 상담 시간을 15분에서 25분으로 늘릴 것",
+        "상담 이후 팀원 모집·개발 인력 연계까지 이어지는 후속 프로그램 검토"
+      ],
+      "documents": [
+        "startup_center/programs/MENTOR2026H1_result_report.pdf"
+      ]
+    }
+  ],
+  "survey_responses": [
+    {
+      "response_id": "A01",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "A02",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "아이디어는 있었는데 개발할 팀원을 구하지 못해 시제품을 보여주지 못한 게 아쉽습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "A03",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "other",
+          "quote": "심사 기준을 미리 알려 주면 준비하기 더 좋을 것 같습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "A04",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "A05",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "팀빌딩 시간이 너무 짧아서 처음 보는 사람과 팀을 꾸리기 어려웠습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "A06",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "mentoring",
+          "quote": "AI 아이템이 많았는데 기술적으로 조언해 줄 멘토가 없었습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "A07",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "A08",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "디자이너와 개발자를 연결해 주는 프로그램이 있으면 좋겠습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "A09",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "admin",
+          "quote": "예선 서류 양식이 복잡했습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "A10",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "A11",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "other",
+          "quote": "발표 시간이 팀당 5분이라 짧았습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "A12",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "promotion",
+          "quote": "홍보가 늦게 되어 대회 소식을 마감 직전에 알았습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "A13",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "기획 전공만으로 팀이 구성돼 기술 검증을 못 했습니다. 개발 인력 매칭이 필요합니다."
+        }
+      ]
+    },
+    {
+      "response_id": "A14",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "A15",
+      "program": "IDEA2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "space",
+          "quote": "행사 장소가 좁아서 발표 대기 공간이 부족했습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "B01",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "B02",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "admin",
+          "quote": "지원금 정산 서류가 너무 많고 절차가 복잡했습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "B03",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "mentoring",
+          "quote": "멘토링이 한 학기에 두 번뿐이라 부족했습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "B04",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "B05",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "서비스를 만들 개발자를 구하지 못해 기획 단계에서 멈췄습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "B06",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "funding",
+          "quote": "지원금 사용 가능 항목에 서버비가 없어 아쉬웠습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "B07",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "space",
+          "quote": "동아리방이 없어 회의 장소를 매번 구해야 했습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "B08",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "mentoring",
+          "quote": "법률·세무 상담을 받을 수 있는 창구가 있었으면 합니다."
+        }
+      ]
+    },
+    {
+      "response_id": "B09",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "개발 동아리와 연결해 주는 프로그램을 요청합니다."
+        }
+      ]
+    },
+    {
+      "response_id": "B10",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "B11",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "admin",
+          "quote": "지원금 지급 시점이 늦어 초기 활동에 쓰기 어려웠습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "B12",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "mentoring",
+          "quote": "AI 기술을 다루는 팀이 늘었는데 관련 멘토가 부족합니다."
+        }
+      ]
+    },
+    {
+      "response_id": "B13",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "팀원 중 개발자가 졸업하면서 서비스 유지가 어려워졌습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "B14",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "B15",
+      "program": "CLUB2025",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "promotion",
+          "quote": "학교 SNS로 저희 서비스를 홍보해 주면 좋겠습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "C01",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "C02",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "other",
+          "quote": "1:1 상담 시간이 15분이라 짧았습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "C03",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "mentoring",
+          "quote": "AI 분야 멘토가 한 명뿐이라 대기가 길었습니다. 늘려 주세요."
+        }
+      ]
+    },
+    {
+      "response_id": "C04",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "C05",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "개발자를 어디서 구해야 하는지 물었는데 마땅한 답이 없었습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "C06",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "C07",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "mentoring",
+          "quote": "테크 분야 멘토를 더 늘려 주세요."
+        }
+      ]
+    },
+    {
+      "response_id": "C08",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "C09",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "promotion",
+          "quote": "신청 방법 안내가 늦게 올라왔습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "C10",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "C11",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "팀원 모집 게시판 같은 걸 같이 운영해 주면 좋겠습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "C12",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "C13",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "space",
+          "quote": "장소가 협소해서 다른 팀 상담 내용이 다 들렸습니다."
+        }
+      ]
+    },
+    {
+      "response_id": "C14",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": []
+    },
+    {
+      "response_id": "C15",
+      "program": "MENTOR2026H1",
+      "mentioned_month": null,
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "멘토링 후 실제 개발 인력 연계까지 이어지면 좋겠습니다."
+        }
+      ]
+    }
+  ],
+  "staff_notes": [
+    {
+      "note_id": "M01",
+      "noted_on": "2026-06-18",
+      "source_type": "타 부서",
+      "content": "학생지원팀에 따르면 1학기 동아리 공간 관련 민원이 전년 같은 기간보다 늘었다고 함.",
+      "pain_points": [
+        {
+          "category": "space",
+          "quote": "학생지원팀에 따르면 1학기 동아리 공간 관련 민원이 전년 같은 기간보다 늘었다고 함."
+        }
+      ]
+    },
+    {
+      "note_id": "M02",
+      "noted_on": "2026-09-25",
+      "source_type": "교수",
+      "content": "창업 교과목 담당 교수 의견: 이번 학기 수강생 팀 24개 중 13개가 AI를 활용한 아이템을 냄.",
+      "pain_points": []
+    },
+    {
+      "note_id": "M03",
+      "noted_on": "2026-10-30",
+      "source_type": "창업기업",
+      "content": "교내 출신 창업기업 대표 상담: 학생 창업팀이 가장 어려워하는 것은 초기 개발자 확보라고 함.",
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "교내 출신 창업기업 대표 상담: 학생 창업팀이 가장 어려워하는 것은 초기 개발자 확보라고 함."
+        }
+      ]
+    },
+    {
+      "note_id": "M04",
+      "noted_on": "2026-11-20",
+      "source_type": "학생 상담",
+      "content": "수강도우미 팀(딥러닝연구회 뉴런)이 창업경진대회 본선 진출 후 창업동아리 등록 절차를 문의함.",
+      "pain_points": []
+    },
+    {
+      "note_id": "M05",
+      "noted_on": "2026-05-14",
+      "source_type": "동아리연합회 회의",
+      "content": "연합회 대표자회의: 여러 동아리가 지원금 영수증 증빙과 정산 절차가 복잡하다고 지적함.",
+      "pain_points": [
+        {
+          "category": "admin",
+          "quote": "연합회 대표자회의: 여러 동아리가 지원금 영수증 증빙과 정산 절차가 복잡하다고 지적함."
+        }
+      ]
+    },
+    {
+      "note_id": "M06",
+      "noted_on": "2026-07-09",
+      "source_type": "동아리연합회 회의",
+      "content": "연합회 대표자회의: 학교 공식 SNS나 포털에 모집 공고를 올릴 기회가 없다는 의견이 많았음.",
+      "pain_points": [
+        {
+          "category": "promotion",
+          "quote": "연합회 대표자회의: 학교 공식 SNS나 포털에 모집 공고를 올릴 기회가 없다는 의견이 많았음."
+        }
+      ]
+    },
+    {
+      "note_id": "M07",
+      "noted_on": "2026-07-09",
+      "source_type": "동아리연합회 회의",
+      "content": "연합회 협업 수요 조사: 응답한 18개 동아리 중 7곳이 다른 분야 인력과의 협업을 원한다고 답함.",
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "연합회 협업 수요 조사: 응답한 18개 동아리 중 7곳이 다른 분야 인력과의 협업을 원한다고 답함."
+        }
+      ]
+    },
+    {
+      "note_id": "M08",
+      "noted_on": "2026-09-10",
+      "source_type": "동아리연합회 회의",
+      "content": "연합회 대표자회의: 동아리 활동과 결과물에 생성형 AI를 써도 되는지 학교 기준을 묻는 문의가 있었음.",
+      "pain_points": [
+        {
+          "category": "other",
+          "quote": "연합회 대표자회의: 동아리 활동과 결과물에 생성형 AI를 써도 되는지 학교 기준을 묻는 문의가 있었음."
+        }
+      ]
+    },
+    {
+      "note_id": "M09",
+      "noted_on": "2026-11-12",
+      "source_type": "동아리연합회 회의",
+      "content": "연합회 협업 교류회(10월, 12개 동아리 참가) 결과: 개발·디자인·기획 인력을 연결해 달라는 요청이 가장 많았고 정기 매칭 프로그램을 원함.",
+      "pain_points": [
+        {
+          "category": "people",
+          "quote": "연합회 협업 교류회(10월, 12개 동아리 참가) 결과: 개발·디자인·기획 인력을 연결해 달라는 요청이 가장 많았고 정기 매칭 프로그램을 원함."
+        }
+      ]
+    }
+  ],
+  "edge_cases": [
+    {
+      "file": "edge_cases/codeitda_2026-05_v2.pdf",
+      "expected": "새 버전으로 저장. 스터디 인원 '10여 명'→'10명', 대동제 부스 페이지 추가"
+    },
+    {
+      "file": "edge_cases/growup_2026-03_duplicate.pdf",
+      "expected": "건너뜀 (content_hash 중복)"
+    },
+    {
+      "file": "edge_cases/lockpick_2026-08_scanned.pdf",
+      "expected": "실패 1건: 일시 항목을 찾지 못함 (텍스트 없음 → OCR 대상)"
+    },
+    {
+      "file": "edge_cases/pixel_2026-04_blank_fields.pdf",
+      "expected": "실패 2건: 1페이지 일시 빈 칸, 2페이지 활동 내용 빈 칸 → 레코드 0건, 문서는 failed"
+    },
+    {
+      "file": "edge_cases/growup_2026-09_long_body.pdf",
+      "expected": "넘어간 페이지는 실패가 아니라 1페이지 레코드 본문에 이어 붙임 (레코드 수는 원본과 같음)"
+    },
+    {
+      "file": "edge_cases/lockpick_2025-12_cross_year.pdf",
+      "expected": "activity_date 2025-12-29, activity_end_date 2026-01-03 (해 넘김)"
+    }
+  ]
+}

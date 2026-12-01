@@ -22,3 +22,4 @@ node_modules/
 .vscode/
 # 챗봇 캐시 (질문, 도구 결과 해시별 답)
 agent/.cache/
+agent/runs/

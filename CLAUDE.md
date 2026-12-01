@@ -17,8 +17,8 @@ Backend/
   structuring/     LLM 구조화 (사실 -> 해석), 평가, 프로젝트 묶기 (python -m structuring run | eval | restore | group-projects ...)
   tools/            담당자용 분석: trend_overview, pain_point_stats, startup_watchlist (SQL 로만 계산), report (HTML 한 장)
                     club_profiles + export_clubs: 동아리 탐색 탭용 프로필을 Frontend/src/data/clubs.generated.json 으로 내보냄 (정적, 1단계)
-  agent/            챗봇 에이전트 코어 (프레임워크 없이): tools(도구 레지스트리, 출처 id), llm(Gemini function calling, CHAT_MODEL),
-                    loop(질문 다시 쓰기, 검색 강제, 도구 3회 제한, abstain), answer, check(출처, 숫자 검사), cache
+  agent/            챗봇 에이전트 코어 (프레임워크 없이): tools(도구 레지스트리, 인자 검증, 출처 id), llm(Gemini JSON 출력, CHAT_MODEL, 생각 수준),
+                    loop(계획 1회 + 답변 1회, 검색 강제, 도구 3회 제한, abstain), answer, check(출처, 숫자 검사), cache, runs(질문 여러 개)
   reports/          python -m tools.report 가 만든 리포트 (Backend 에서 실행하면 Backend/reports/)
   migrations/       Alembic (versions/0001~, sql/ 는 0001_baseline 이 실행하는 01~04 사본)
   alembic.ini       접속 정보는 .env 의 DATABASE_URL (이 파일은 ASCII 만: Windows 가 cp949 로 읽음)
@@ -87,6 +87,7 @@ python -m tools.report --out reports/explore_<날짜>.html [--no-labels]
 
 # 챗봇 에이전트 (Backend 에서). 모델은 .env 의 CHAT_MODEL 만 쓴다 (없으면 GEMINI_MODEL 로 대체하지 않고 멈춤). 속도 제한(LLM_RPM)도 모델별로 따로 센다
 python -m agent ask "질문" [--json] [--no-cache]   # 답변 + 출처 + 도구 호출 기록 + 토큰. 실제 API 테스트: RUN_LLM_TESTS=1 pytest -m slow tests/test_agent.py
+python -m agent run-questions [--out 경로.json]   # 기본 질문 5개를 순서대로 실제 API 로. 429 가 나면 남은 질문은 건너뛰고 거기까지 저장 (agent/runs/)
 
 # 동아리 탐색 탭 데이터 (Backend 에서). DB -> 정적 JSON, Frontend 의 CLUBS 가 이 파일을 읽는다. 바꾸면 Frontend 에서 npm run build 로 확인
 python -m tools.export_clubs --out ../Frontend/src/data/clubs.generated.json

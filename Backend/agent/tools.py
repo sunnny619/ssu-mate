@@ -4,9 +4,15 @@ trend_overview, pain_point_stats, startup_watchlist 는 Backend/tools 의 함수
 바꾸기만 한다 (로직 복사 없음). 증감, 순위 같은 숫자는 여기서 코드로 계산해 문장에 넣는다 (LLM 이 계산하지 않게).
 search_evidence 는 새로 작성: 활동(제목, 본문), 회의록 안건, 담당자 메모에서 키워드 검색 (임베딩 없음).
 
+- trend_overview 는 인자가 없다. 비교 기간은 코드가 정한다: 데이터의 마지막 달 기준 "최근 학기"와 "직전 학기의 앞 같은 개월 수".
+  이전 기간에 데이터가 없으면 증감을 만들지 않고 "이전 기간 데이터 없음" 항목을 준다. 증감은 인접한 두 기간끼리만.
+- 인자는 실행 전에 스키마(형식 포함)로 검증한다. 틀리면 코드가 한 번만 고쳐 보고(날짜를 YYYY-MM 으로 자르기 등), 그래도 틀리면
+  친절한 오류를 돌려준다. 검증 실패는 도구 호출 한도에 세지 않는다 (loop.py).
+- 출처가 없는(refs 가 비어 있는) 항목은 인용할 수 없다 (check.py).
+
 출처 id 형식
   act:<활동 id>            활동보고서 1페이지         meet:<회의 id>:<안건 이름>   회의록 안건
-  note:<메모 id>           담당자 메모                trend:<분야 코드>:<기간 라벨>, trend:<분야 코드>:change, trend:note
+  note:<메모 id>           담당자 메모                trend:<분야 코드>:prev|recent|change, trend:note, trend:no-prev
   pain:total, pain:<분류>, pain:<분류>:q<n>           sig:<동아리>, sig:<동아리>:<n>
 LLM 에 보내는 텍스트는 마스킹된 DB 값만이다 (pii_masked=false 인 문서와 메모는 검색하지 않는다).
 """
@@ -15,6 +21,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import date
 
+from tools.club_profiles import add_months, data_end_month
 from tools.pain import SOURCE_NAMES, pain_point_stats
 from tools.trend import month_start, trend_overview
 from tools.watchlist import SIGNAL_NAMES, startup_watchlist
@@ -24,8 +31,12 @@ PAIN_NAMES = {"people": "인력", "space": "공간", "funding": "지원금", "me
 MEETING_SECTIONS = (("보고안건", "agenda_report"), ("단위보고", "agenda_unit"), ("논의안건", "agenda_discussion"),
                     ("기타안건", "agenda_other"), ("일정공유", "schedule_body"))
 MAX_KEYWORDS = 6
+MAX_KEYWORD_LEN = 30
 SNIPPET_SENTENCES = 2
 SNIPPET_CHARS = 240
+REFS_PER_SOURCE = 3
+YM_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
+_YM = re.compile(YM_PATTERN)
 
 
 @dataclass
@@ -36,12 +47,19 @@ class Item:
     when: str = ""                  # YYYY-MM 또는 날짜
     refs: list = field(default_factory=list)      # [{"doc": 파일, "page": 페이지 또는 None, "where": 설명}]
 
+    @property
+    def citable(self) -> bool:
+        """출처(refs)가 있어야 인용할 수 있다."""
+        return bool(self.refs)
+
     def for_llm(self) -> dict:
         d = {"id": self.id, "text": self.text}
         if self.org:
             d["org"] = self.org
         if self.when:
             d["when"] = self.when
+        if not self.citable:
+            d["citable"] = False                 # 설명용 항목: source_ids 에 넣을 수 없다
         return d
 
 
@@ -52,6 +70,8 @@ class ToolResult:
     items: list
     seconds: float = 0.0
     error: str | None = None
+    invalid: bool = False           # 인자 검증 실패 (실행하지 않음, 도구 호출 한도에 세지 않음)
+    repaired: bool = False          # 코드가 인자를 고쳐서 실행함
 
     def for_llm(self) -> dict:
         if self.error:
@@ -63,38 +83,68 @@ class ToolResult:
 class Tool:
     name: str
     description: str
-    schema: dict                    # 인자 JSON 스키마 (type: object)
+    schema: dict                    # 인자 JSON 스키마 (type: object, properties, required)
     fn: object                      # fn(conn, **args) -> list[Item]
 
 
+# ── 학기 기간: 코드가 정한다 ──
+def semester_start(d: date) -> date:
+    """한국 대학 학사력: 1학기 3~8월, 2학기 9~다음해 2월. d 가 속한 학기의 시작 달."""
+    if 3 <= d.month <= 8:
+        return date(d.year, 3, 1)
+    return date(d.year if d.month >= 9 else d.year - 1, 9, 1)
+
+
+def semester_name(start: date) -> str:
+    return f"{start.year}년 {1 if start.month == 3 else 2}학기"
+
+
+def compare_periods(last: date):
+    """마지막 달 기준 [(직전 학기 앞부분), (최근 학기)]: 같은 개월 수. → [(라벨, 'YYYY-MM', 'YYYY-MM'), ...]"""
+    cur = semester_start(last)
+    prev = semester_start(add_months(cur, -1))
+    k = (last.year - cur.year) * 12 + last.month - cur.month + 1             # 최근 학기에서 지난 개월 수 (1~6)
+    prev_end = add_months(prev, k - 1)
+    return [(f"{semester_name(prev)} 앞 {k}개월", f"{prev:%Y-%m}", f"{prev_end:%Y-%m}"),
+            (f"{semester_name(cur)} {k}개월", f"{cur:%Y-%m}", f"{last:%Y-%m}")]
+
+
 # ── 도구 1~3: 기존 함수를 감싸기만 ──
-def _t_trend(conn, periods):
-    plist = []
-    for p in periods:
-        label, start, end = str(p["label"]), str(p["start"]), str(p["end"])
-        month_start(start), month_start(end)                        # 형식 검사 (잘못되면 ValueError)
-        plist.append((label, start, end))
-    if not plist:
-        raise ValueError("periods 가 비어 있음")
-    res = trend_overview(conn, plist)
+def _t_trend(conn):
+    last = data_end_month(conn)
+    if last is None:
+        return []
+    periods = compare_periods(last)
+    res = trend_overview(conn, periods)
+    (plabel, ps, pe), (rlabel, rs, re_) = periods
+    prev_total = sum(row["by_period"][plabel]["pages"] for row in res["topics"])
     items = [Item("trend:note", "활동 수는 같은 프로젝트의 페이지를 하나로 묶은 추정치이고, 주 지표는 분야별 활동 동아리 수이다.")]
-    span = {label: (s, e) for label, s, e in plist}
+    if not prev_total:
+        if not sum(row["by_period"][rlabel]["pages"] for row in res["topics"]):
+            return []
+        items.append(Item("trend:no-prev", f"이전 기간({plabel}, {ps}~{pe}) 데이터 없음: 증감을 계산하지 않음"))
     for row in res["topics"]:
-        bp = row["by_period"]
-        if all(bp[label]["orgs"] == 0 for label in res["periods"]):
+        prev, rec = row["by_period"][plabel], row["by_period"][rlabel]
+        if not (prev["orgs"] or rec["orgs"]):
             continue
-        for label in res["periods"]:
-            b, (s, e) = bp[label], span[label]
-            names = ", ".join(b["org_names"])
+        for key, label, s, e, b in (("prev", plabel, ps, pe, prev), ("recent", rlabel, rs, re_, rec)):
+            if key == "prev" and not prev_total:
+                continue
             refs = [{"doc": x["doc"], "page": x["page"], "where": f"{x['org']} {x['month']}"} for x in b["evidence"]]
-            items.append(Item(f"trend:{row['code']}:{label}",
-                              f"{row['name']} {label}({s}~{e}): 활동 동아리 {b['orgs']}곳({names}), "
+            items.append(Item(f"trend:{row['code']}:{key}",
+                              f"{row['name']} {label}({s}~{e}): 활동 동아리 {b['orgs']}곳({', '.join(b['org_names'])}), "
                               f"활동 기록 {b['pages']}건, 활동 수(추정) {b['activities']}", refs=refs))
-        first, last = res["periods"][0], res["periods"][-1]
-        a, z = bp[first]["orgs"], bp[last]["orgs"]
-        items.append(Item(f"trend:{row['code']}:change",
-                          f"{row['name']}: 활동 동아리 {first} {a}곳, {last} {z}곳 (변화 {z - a:+d}곳)"))
-    return items if len(items) > 1 else []                  # 해당 기간에 활동이 없으면 설명 항목(trend:note)만 남으므로 빈 결과로
+        if prev_total:                                          # 증감은 인접한 두 기간끼리만 (이전 데이터가 있을 때)
+            refs = [{"doc": x["doc"], "page": x["page"], "where": f"{x['org']} {x['month']}"}
+                    for b in (prev, rec) for x in b["evidence"][:2]]
+            items.append(Item(f"trend:{row['code']}:change",
+                              f"{row['name']}: 활동 동아리 {plabel} {prev['orgs']}곳, {rlabel} {rec['orgs']}곳 "
+                              f"(변화 {rec['orgs'] - prev['orgs']:+d}곳)", refs=refs))
+    return items
+
+
+def _quote_refs(quotes):
+    return [{"doc": q["doc"], "page": None, "where": q["where"]} for q in quotes[:REFS_PER_SOURCE]]
 
 
 def _t_pain(conn, start=None, end=None):
@@ -107,7 +157,7 @@ def _t_pain(conn, start=None, end=None):
         src = ", ".join(f"{SOURCE_NAMES[s]} {n}건" for s, n in c["by_source"].items() if n)
         name = PAIN_NAMES.get(c["category"], c["category"])
         items.append(Item(f"pain:{c['category']}", f"{rank}위 {name} {c['count']}건 (출처별: {src}; 동아리가 특정된 건의 "
-                                                   f"동아리 수 {c['orgs']}곳)"))
+                                                   f"동아리 수 {c['orgs']}곳)", refs=_quote_refs(c["all"])))
         for n, q in enumerate(c["quotes"], 1):
             items.append(Item(f"pain:{c['category']}:q{n}", q["quote"], org=q["org"], when=q["month"],
                               refs=[{"doc": q["doc"], "page": None, "where": q["where"]}]))
@@ -118,8 +168,9 @@ def _t_watch(conn):
     items = []
     for x in startup_watchlist(conn):
         types = ", ".join(SIGNAL_NAMES[t] for t in x["signal_types"])
+        refs = [{"doc": s["doc"], "page": s["page"], "where": s["month"]} for s in x["signals"][:REFS_PER_SOURCE]]
         items.append(Item(f"sig:{x['org']}", f"{x['org']}: 창업 신호 {len(x['signal_types'])}종({types}), "
-                                             f"신호 {len(x['signals'])}건 (LLM 해석, 검수 전)", org=x["org"]))
+                                             f"신호 {len(x['signals'])}건 (LLM 해석, 검수 전)", org=x["org"], refs=refs))
         for n, s in enumerate(x["signals"], 1):
             items.append(Item(f"sig:{x['org']}:{n}", f"{SIGNAL_NAMES[s['type']]}: {s['quote']}", org=x["org"],
                               when=s["month"], refs=[{"doc": s["doc"], "page": s["page"], "where": s["month"]}]))
@@ -198,57 +249,122 @@ def _next_month(d: date) -> date:
     return date(d.year + (d.month == 12), d.month % 12 + 1, 1) if d.year < 9999 else d
 
 
+_YM_PROP = {"type": "string", "pattern": YM_PATTERN, "description": "YYYY-MM 형식 (예: 2026-06). 날짜(일)는 쓰지 않는다"}
 SCHEMAS = {
-    "trend_overview": {
-        "type": "object", "required": ["periods"],
-        "properties": {"periods": {"type": "array", "minItems": 1, "maxItems": 4, "items": {
-            "type": "object", "required": ["label", "start", "end"],
-            "properties": {"label": {"type": "string", "description": "기간 이름 (예: 1학기, 최근 3개월)"},
-                           "start": {"type": "string", "description": "시작 달 YYYY-MM"},
-                           "end": {"type": "string", "description": "끝 달 YYYY-MM (포함)"}}}}}},
-    "pain_point_stats": {
-        "type": "object", "properties": {"start": {"type": "string", "description": "시작 달 YYYY-MM (없으면 전체)"},
-                                         "end": {"type": "string", "description": "끝 달 YYYY-MM (없으면 전체)"}}},
+    "trend_overview": {"type": "object", "properties": {}},       # 인자 없음: 비교 기간은 코드가 정한다
+    "pain_point_stats": {"type": "object", "properties": {"start": _YM_PROP, "end": _YM_PROP}},
     "startup_watchlist": {"type": "object", "properties": {}},
     "search_evidence": {
         "type": "object", "required": ["keywords"],
-        "properties": {"keywords": {"type": "array", "minItems": 1, "maxItems": MAX_KEYWORDS, "items": {"type": "string"},
+        "properties": {"keywords": {"type": "array", "minItems": 1, "maxItems": MAX_KEYWORDS,
+                                    "items": {"type": "string", "minLength": 1, "maxLength": MAX_KEYWORD_LEN},
                                     "description": "찾을 단어 (본문에 그대로 나오는 짧은 말)"},
-                       "start_month": {"type": "string", "description": "YYYY-MM"},
-                       "end_month": {"type": "string", "description": "YYYY-MM"},
-                       "limit": {"type": "integer", "description": "최대 결과 수 (기본 8)"}}},
+                       "start_month": _YM_PROP, "end_month": _YM_PROP,
+                       "limit": {"type": "integer", "minimum": 1, "maximum": 20, "description": "최대 결과 수 (기본 8)"}}},
 }
 
 REGISTRY = {
     "trend_overview": Tool("trend_overview",
-                           "기간별로 분야마다 활동한 동아리 수(주 지표), 활동 기록 수, 기간 사이 변화를 돌려준다. "
-                           "관심이 늘거나 줄어든 분야, 분야별 추세 질문에 쓴다. 기간은 같은 길이로 나눠 비교한다.",
+                           "분야별 활동 동아리 수(주 지표), 활동 기록 수를 최근 학기와 직전 학기(같은 개월 수)로 비교하고 증감을 돌려준다. "
+                           "인자 없음 (기간은 시스템이 정한다). 관심이 늘거나 줄어든 분야, 분야별 추세 질문에 쓴다.",
                            SCHEMAS["trend_overview"], _t_trend),
     "pain_point_stats": Tool("pain_point_stats",
                              "애로사항 분류별 건수와 순위, 출처별(회의록, 만족도, 메모) 건수, 분류마다 대표 원문 인용을 돌려준다. "
-                             "반복되는 애로사항, 어려움 TOP 질문에 쓴다.", SCHEMAS["pain_point_stats"], _t_pain),
+                             "반복되는 애로사항, 어려움 TOP 질문에 쓴다. start, end 는 YYYY-MM (생략하면 전체 기간).",
+                             SCHEMAS["pain_point_stats"], _t_pain),
     "startup_watchlist": Tool("startup_watchlist",
                               "창업 신호(서비스 출시, 실사용자, 수익 모델, 창업 대회, 사업자 등록)가 있는 동아리와 신호별 근거 문장을 "
-                              "돌려준다. 창업 가능성이 있는 동아리 질문에 쓴다.", SCHEMAS["startup_watchlist"], _t_watch),
+                              "돌려준다. 인자 없음. 창업 가능성이 있는 동아리 질문에 쓴다.", SCHEMAS["startup_watchlist"], _t_watch),
     "search_evidence": Tool("search_evidence",
-                            "활동보고서(제목, 본문), 회의록 안건, 담당자 메모에서 키워드로 원문 문장을 찾는다. 동아리 활동 내용, "
-                            "특정 주제의 근거를 찾을 때 쓴다.", SCHEMAS["search_evidence"], _t_search),
+                            "활동보고서(제목, 본문), 회의록 안건, 담당자 메모에서 키워드로 원문 문장을 찾는다 (내부, 통계, 외부 질문에서는 "
+                            "시스템이 먼저 자동 실행한다).", SCHEMAS["search_evidence"], _t_search),
 }
+PLANNABLE = ("trend_overview", "pain_point_stats", "startup_watchlist")        # 계획에 넣을 수 있는 도구 (검색은 코드가 강제 실행)
+
+
+# ── 인자 검증 ──
+def validate_args(name: str, args: dict) -> list[str]:
+    """스키마(형식 포함)로 검증. 친절한 오류 문장 목록 (비어 있으면 통과)."""
+    schema = REGISTRY[name].schema
+    props, req = schema.get("properties", {}), schema.get("required", [])
+    errs = []
+    for k in args:
+        if k not in props:
+            errs.append(f"허용되지 않는 인자 '{k}' (허용: {', '.join(props) or '없음'})")
+    for k in req:
+        if k not in args:
+            errs.append(f"필수 인자 '{k}' 가 없음")
+    for k, v in args.items():
+        p = props.get(k)
+        if not p:
+            continue
+        if p["type"] == "string":
+            if not isinstance(v, str):
+                errs.append(f"'{k}' 는 문자열이어야 함 (받은 값: {v!r})")
+            elif "pattern" in p and not _YM.match(v):
+                errs.append(f"'{k}' 는 YYYY-MM 형식이어야 함, 예: 2026-06 (받은 값: {v!r})")
+        elif p["type"] == "integer":
+            if isinstance(v, bool) or not isinstance(v, int) or not p["minimum"] <= v <= p["maximum"]:
+                errs.append(f"'{k}' 는 {p['minimum']}~{p['maximum']} 사이의 정수여야 함 (받은 값: {v!r})")
+        elif p["type"] == "array":
+            if not isinstance(v, list) or not p["minItems"] <= len(v) <= p["maxItems"]:
+                errs.append(f"'{k}' 는 문자열 {p['minItems']}~{p['maxItems']}개의 목록이어야 함 (받은 값: {v!r})")
+            elif not all(isinstance(x, str) and 1 <= len(x.strip()) <= MAX_KEYWORD_LEN for x in v):
+                errs.append(f"'{k}' 의 각 항목은 1~{MAX_KEYWORD_LEN}자 문자열이어야 함 (받은 값: {v!r})")
+    s, e = args.get("start", args.get("start_month")), args.get("end", args.get("end_month"))
+    if isinstance(s, str) and isinstance(e, str) and _YM.match(s) and _YM.match(e) and s > e:
+        errs.append(f"시작 달({s})이 끝 달({e})보다 늦음")
+    return errs
+
+
+_LOOSE_YM = re.compile(r"^\s*(\d{4})[-./년 ]\s*(\d{1,2})(?:[-./월 ]\s*\d{0,2}\s*일?)?\s*$")
+
+
+def repair_args(name: str, args: dict) -> dict:
+    """코드가 한 번만 해 보는 보정: 날짜를 YYYY-MM 으로 자르기, 시작과 끝 바꾸기, 문자열 하나를 목록으로, 숫자 문자열을 정수로, None 제거."""
+    out = {k: v for k, v in args.items() if v is not None}
+    props = REGISTRY[name].schema.get("properties", {})
+    for k, v in list(out.items()):
+        p = props.get(k, {})
+        if p.get("type") == "string" and "pattern" in p and isinstance(v, str):
+            m = _LOOSE_YM.match(v)
+            if m and 1 <= int(m.group(2)) <= 12:
+                out[k] = f"{m.group(1)}-{int(m.group(2)):02d}"
+        elif p.get("type") == "array" and isinstance(v, str):
+            out[k] = [v.strip()]
+        elif p.get("type") == "array" and isinstance(v, list):
+            out[k] = [x.strip() for x in v if isinstance(x, str) and x.strip()][:MAX_KEYWORDS]
+        elif p.get("type") == "integer" and isinstance(v, str) and v.strip().isdigit():
+            out[k] = int(v)
+        if p.get("type") == "integer" and isinstance(out.get(k), int) and "maximum" in p:
+            out[k] = max(p["minimum"], min(out[k], p["maximum"]))
+    for a, b in (("start", "end"), ("start_month", "end_month")):
+        if isinstance(out.get(a), str) and isinstance(out.get(b), str) and out[a] > out[b]:
+            out[a], out[b] = out[b], out[a]
+    return out
 
 
 def run_tool(conn, name: str, args: dict) -> ToolResult:
-    """도구 1회 실행 (걸린 시간 기록). 알 수 없는 도구, 잘못된 인자는 error 로 돌려주고 예외를 던지지 않는다."""
+    """도구 1회 실행 (걸린 시간 기록). 알 수 없는 도구, 잘못된 인자는 error 로 돌려주고 예외를 던지지 않는다.
+    인자가 틀리면 코드가 한 번 고쳐 보고(repair_args), 그래도 틀리면 invalid=True 로 돌려준다 (실행하지 않음)."""
     t0 = time.perf_counter()
     args = dict(args or {})
-    tool = REGISTRY.get(name)
-    if tool is None:
-        return ToolResult(name, args, [], 0.0, error=f"알 수 없는 도구: {name}")
+    if name not in REGISTRY:
+        return ToolResult(name, args, [], 0.0, error=f"알 수 없는 도구: {name} (쓸 수 있는 도구: {', '.join(REGISTRY)})", invalid=True)
+    repaired = False
+    errs = validate_args(name, args)
+    if errs:
+        fixed = repair_args(name, args)
+        errs2 = validate_args(name, fixed)
+        if errs2:
+            return ToolResult(name, args, [], 0.0, error=f"{name} 인자 오류: " + "; ".join(errs2), invalid=True)
+        args, repaired = fixed, True
     try:
-        items = tool.fn(conn, **args)
-        return ToolResult(name, args, items, time.perf_counter() - t0)
+        items = REGISTRY[name].fn(conn, **args)
+        return ToolResult(name, args, items, time.perf_counter() - t0, repaired=repaired)
     except (ValueError, TypeError, KeyError) as e:
         try:
             conn.rollback()
         except Exception:                                                          # noqa: BLE001
             pass
-        return ToolResult(name, args, [], time.perf_counter() - t0, error=f"인자 오류: {e}")
+        return ToolResult(name, args, [], time.perf_counter() - t0, error=f"{name} 실행 오류: {e}", repaired=repaired)

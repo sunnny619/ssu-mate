@@ -1,16 +1,20 @@
 """챗봇 에이전트 코어 테스트: 가짜 LLM 클라이언트 (네트워크, API 키 없음). 실제 API 테스트는 맨 아래 slow + llm 마커.
 
+구조: 질문마다 LLM 호출 "계획 1회 + 답변 1회" (재요청, 재생성은 합쳐서 추가 1회까지). 호출 횟수는 테스트로 고정한다.
 임시 DB 에 labels.json 정답을 LLM 결과로 넣어 둔 상태 (tests/test_tools.py 의 seed) 를 쓴다.
 """
 import json
 import os
+from datetime import date
+from types import SimpleNamespace
 
 import pytest
+from google.genai import errors as genai_errors
 
-from agent import check, llm as chat_llm, tools as agent_tools
+from agent import check, llm as chat_llm, runs, tools as agent_tools
 from agent.answer import Sentence, parse
 from agent.cache import Cache
-from agent.llm import ChatResult, ToolCallReq
+from agent.llm import ChatResult, QuotaExceeded
 from agent.loop import ABSTAIN_HEAD, EXTERNAL_NOTICE, Agent
 from ingest import config
 from test_tools import conn, db_url, load  # noqa: F401  (fixture 재사용)
@@ -23,13 +27,18 @@ except Exception:                                       # noqa: BLE001
     pass
 
 
-def res(text="", calls=()):
-    return ChatResult(text=text, calls=list(calls), input_tokens=100, output_tokens=20, model="fake-chat")
+def res(text=""):
+    return ChatResult(text=text, input_tokens=100, output_tokens=20, model="fake-chat", thinking="LOW")
 
 
-def rw(rewritten, qtype, keywords=(), start=None, end=None):
-    return res(json.dumps({"rewritten": rewritten, "type": qtype, "keywords": list(keywords),
-                           "start_month": start, "end_month": end}, ensure_ascii=False))
+def plan(rewritten, qtype, keywords=(), tools=(), start=None, end=None):
+    return res(json.dumps({"rewritten": rewritten, "type": qtype, "keywords": list(keywords), "start_month": start,
+                           "end_month": end, "tools": [{"name": n, "start": s, "end": e} for n, s, e in tools]},
+                          ensure_ascii=False))
+
+
+def tool(name, start=None, end=None):
+    return (name, start, end)
 
 
 def ans_json(*sents, abstained=False):
@@ -38,28 +47,25 @@ def ans_json(*sents, abstained=False):
 
 
 class Fake:
-    """purpose 별로 미리 정한 응답을 차례로 돌려준다 (없으면 도구는 '충분함', 그 밖은 실패)."""
+    """purpose(plan, answer) 별로 미리 정한 응답을 차례로 돌려준다 (없으면 실패)."""
     model = "fake-chat"
 
-    def __init__(self, rewrite=(), tools=(), answer=()):
-        self.q = {"rewrite": list(rewrite), "tools": list(tools), "answer": list(answer)}
+    def __init__(self, plan=(), answer=()):
+        self.q = {"plan": list(plan), "answer": list(answer)}
         self.calls = []
 
-    def generate(self, purpose, system, messages, tools=None, schema=None):
-        self.calls.append({"purpose": purpose, "messages": messages, "tools": tools, "schema": schema})
+    def generate(self, purpose, system, messages, schema=None):
+        self.calls.append({"purpose": purpose, "messages": messages, "schema": schema, "system": system})
         if self.q[purpose]:
             return self.q[purpose].pop(0)
-        if purpose == "tools":
-            return res("충분함")
         raise AssertionError(f"예상하지 못한 LLM 호출: {purpose}")
 
-    def count(self, purpose):
-        return sum(1 for c in self.calls if c["purpose"] == purpose)
+    def count(self, purpose=None):
+        return sum(1 for c in self.calls if purpose in (None, c["purpose"]))
 
 
 def agent(conn, fake, tmp_path=None, **kw):  # noqa: F811
-    cache = Cache(tmp_path, enabled=True) if tmp_path else None
-    return Agent(conn, fake, cache=cache, **kw)
+    return Agent(conn, fake, cache=Cache(tmp_path, enabled=True) if tmp_path else None, **kw)
 
 
 def ids_for(conn, kw, n=2):  # noqa: F811
@@ -69,20 +75,17 @@ def ids_for(conn, kw, n=2):  # noqa: F811
     return [i.id for i in items[:n]], items[:n]
 
 
-# ── 도구 ──
+# ── 도구: search_evidence ──
 def test_search_evidence_finds_activities_meetings_and_notes(conn):  # noqa: F811
     r = agent_tools.run_tool(conn, "search_evidence", {"keywords": ["서버"], "limit": 20})
-    kinds = {i.id.split(":")[0] for i in r.items}
-    assert {"act", "meet"} <= kinds and r.error is None
+    assert {"act", "meet"} <= {i.id.split(":")[0] for i in r.items} and r.error is None
     assert all("서버" in i.text for i in r.items)                            # 원문 문장
     assert all(i.refs and i.org for i in r.items if not i.id.startswith("note:"))
-    notes = agent_tools.run_tool(conn, "search_evidence", {"keywords": ["민원"]})
-    assert any(i.id.startswith("note:") for i in notes.items)
+    assert any(i.id.startswith("note:") for i in agent_tools.run_tool(conn, "search_evidence", {"keywords": ["민원"]}).items)
 
 
 def test_search_evidence_filters_and_limits(conn):  # noqa: F811
-    allr = agent_tools.run_tool(conn, "search_evidence", {"keywords": ["스터디"], "limit": 20}).items
-    assert len(allr) > 8
+    assert len(agent_tools.run_tool(conn, "search_evidence", {"keywords": ["스터디"], "limit": 20}).items) > 8
     assert len(agent_tools.run_tool(conn, "search_evidence", {"keywords": ["스터디"]}).items) == 8        # 기본 8
     march = agent_tools.run_tool(conn, "search_evidence", {"keywords": ["스터디"], "start_month": "2026-03",
                                                            "end_month": "2026-03", "limit": 20}).items
@@ -101,24 +104,82 @@ def test_search_evidence_skips_unmasked_documents(conn):  # noqa: F811
         conn.execute("UPDATE documents SET pii_masked = true")
 
 
-def test_tool_errors_do_not_raise(conn):  # noqa: F811
-    assert agent_tools.run_tool(conn, "없는도구", {}).error
-    assert "keywords" in agent_tools.run_tool(conn, "search_evidence", {"keywords": []}).error
-    assert agent_tools.run_tool(conn, "trend_overview", {"periods": [{"label": "a", "start": "2026-13", "end": "x"}]}).error
-    assert agent_tools.run_tool(conn, "search_evidence", {"nope": 1}).error
+# ── 도구: 인자 검증 ──
+def test_validation_messages_are_friendly_and_do_not_execute(conn):  # noqa: F811
+    r = agent_tools.run_tool(conn, "pain_point_stats", {"start": "지난달"})
+    assert r.invalid and "YYYY-MM" in r.error and "지난달" in r.error and r.items == []
+    assert agent_tools.run_tool(conn, "pain_point_stats", {"nope": 1}).invalid
+    assert "keywords" in agent_tools.run_tool(conn, "search_evidence", {}).error
+    assert agent_tools.run_tool(conn, "search_evidence", {"keywords": []}).invalid
+    assert agent_tools.run_tool(conn, "search_evidence", {"keywords": ["가"], "limit": 99}).repaired      # 범위를 벗어나면 코드가 고침
+    bad = agent_tools.run_tool(conn, "pain_point_stats", {"start": "2026-09", "end": "2026-03x"})
+    assert bad.invalid and "2026-03x" in bad.error
+    unknown = agent_tools.run_tool(conn, "없는도구", {})
+    assert unknown.invalid and "쓸 수 있는 도구" in unknown.error
 
 
-def test_wrappers_give_ids_and_code_computed_numbers(conn):  # noqa: F811
-    t = agent_tools.run_tool(conn, "trend_overview", {"periods": [{"label": "1학기", "start": "2026-03", "end": "2026-06"},
-                                                                  {"label": "2학기", "start": "2026-09", "end": "2026-11"}]})
+def test_code_repairs_arguments_once(conn):  # noqa: F811
+    r = agent_tools.run_tool(conn, "pain_point_stats", {"start": "2026-06-08", "end": "2026.11"})
+    assert not r.invalid and r.repaired and r.args == {"start": "2026-06", "end": "2026-11"} and r.items
+    swapped = agent_tools.run_tool(conn, "pain_point_stats", {"start": "2026-11", "end": "2026-06"})
+    assert swapped.repaired and swapped.args == {"start": "2026-06", "end": "2026-11"}
+    s = agent_tools.run_tool(conn, "search_evidence", {"keywords": "딥러닝", "limit": "3"})
+    assert s.repaired and s.args["keywords"] == ["딥러닝"] and s.args["limit"] == 3 and len(s.items) == 3
+    ok = agent_tools.run_tool(conn, "pain_point_stats", {"start": "2026-06"})
+    assert not ok.repaired and not ok.invalid
+
+
+def test_tool_schemas_declare_formats():
+    for name in ("pain_point_stats", "search_evidence"):
+        props = agent_tools.SCHEMAS[name]["properties"]
+        ym = [p for k, p in props.items() if k in ("start", "end", "start_month", "end_month")]
+        assert ym and all(p["pattern"] == agent_tools.YM_PATTERN and "YYYY-MM" in p["description"] for p in ym)
+    assert agent_tools.SCHEMAS["trend_overview"]["properties"] == {}         # 기간은 모델이 고르지 못한다
+
+
+# ── 도구: trend_overview (기간은 코드가 정한다) ──
+def test_compare_periods_same_length_and_adjacent():
+    assert agent_tools.compare_periods(date(2026, 11, 1)) == [("2026년 1학기 앞 3개월", "2026-03", "2026-05"),
+                                                              ("2026년 2학기 3개월", "2026-09", "2026-11")]
+    assert agent_tools.compare_periods(date(2026, 8, 1)) == [("2025년 2학기 앞 6개월", "2025-09", "2026-02"),
+                                                             ("2026년 1학기 6개월", "2026-03", "2026-08")]
+    assert agent_tools.compare_periods(date(2026, 1, 1)) == [("2025년 1학기 앞 5개월", "2025-03", "2025-07"),
+                                                             ("2025년 2학기 5개월", "2025-09", "2026-01")]
+
+
+def test_trend_wrapper_compares_recent_semester_with_the_previous_one(conn):  # noqa: F811
+    t = agent_tools.run_tool(conn, "trend_overview", {})
     by = {i.id: i for i in t.items}
-    assert "trend:ai:change" in by and "1곳" in by["trend:ai:change"].text and "5곳" in by["trend:ai:change"].text
-    assert "+4곳" in by["trend:ai:change"].text and by["trend:ai:2학기"].refs                       # 증감은 코드가 계산
-    p = agent_tools.run_tool(conn, "pain_point_stats", {})
-    pb = {i.id: i for i in p.items}
-    assert pb["pain:people"].text.startswith("1위 인력 21건") and "pain:people:q1" in pb and pb["pain:people:q1"].refs
-    w = agent_tools.run_tool(conn, "startup_watchlist", {})
-    assert any(i.id.startswith("sig:") and "5종" in i.text for i in w.items)
+    assert "trend:ai:change" in by and "+4곳" in by["trend:ai:change"].text                          # 1곳 -> 5곳, 증감은 코드가 계산
+    assert "2026년 1학기 앞 3개월 1곳" in by["trend:ai:change"].text and "2026년 2학기 3개월 5곳" in by["trend:ai:change"].text
+    assert by["trend:ai:prev"].refs and by["trend:ai:recent"].refs
+    docs = {r["doc"] for r in by["trend:ai:change"].refs}                                           # 두 기간의 근거 문서가 모두 붙는다
+    assert any(d.endswith(("03.pdf", "04.pdf", "05.pdf")) for d in docs)
+    assert any(d.endswith(("09.pdf", "10.pdf", "11.pdf")) for d in docs)
+    assert not by["trend:note"].citable and by["trend:ai:change"].citable                           # 설명 항목은 인용 불가
+    assert agent_tools.run_tool(conn, "trend_overview", {"periods": []}).invalid                    # 모델이 기간을 줄 수 없다
+
+
+def test_trend_without_previous_data_says_so_and_makes_no_change(conn, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(agent_tools, "data_end_month", lambda c: date(2026, 4, 1))              # 최근 2026-03~04, 이전 2025-09~10 (자료 없음)
+    t = agent_tools.run_tool(conn, "trend_overview", {})
+    ids = {i.id for i in t.items}
+    assert "trend:no-prev" in ids and not any(i.endswith(":change") or i.endswith(":prev") for i in ids)
+    assert any(i.endswith(":recent") for i in ids)
+    assert "데이터 없음" in next(i for i in t.items if i.id == "trend:no-prev").text
+
+
+def test_trend_with_no_data_at_all_is_empty(conn, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(agent_tools, "data_end_month", lambda c: date(2025, 1, 1))
+    assert agent_tools.run_tool(conn, "trend_overview", {}).items == []
+
+
+def test_pain_and_watch_items_have_sources_except_the_total(conn):  # noqa: F811
+    p = {i.id: i for i in agent_tools.run_tool(conn, "pain_point_stats", {}).items}
+    assert p["pain:people"].text.startswith("1위 인력 21건") and p["pain:people"].refs and p["pain:people:q1"].refs
+    assert not p["pain:total"].citable
+    w = agent_tools.run_tool(conn, "startup_watchlist", {}).items
+    assert any(i.id.startswith("sig:") and "5종" in i.text and i.citable for i in w)
 
 
 # ── check.py ──
@@ -129,7 +190,6 @@ def test_numbers_are_normalized():
 def test_check_rules(conn):  # noqa: F811
     ids, items = ids_for(conn, "스터디")
     by = {i.id: i for i in items}
-    n = next(iter(check.numbers(items[0].text)), None)
     ok = Sentence("근거가 있는 문장.", "동아리", [ids[0]])
     assert check.check_sentences([ok], by) == []
     assert check.check_sentences([Sentence("출처 없음", "동아리", [])], by)[0][0] == 0
@@ -139,13 +199,17 @@ def test_check_rules(conn):  # noqa: F811
     assert check.check_sentences([Sentence("숫자 987654건.", "동아리", [ids[0]])], by)             # 근거에 없는 숫자
     assert check.check_sentences([Sentence("숫자 987654건.", "일반", [])], by)                     # 일반도 숫자 금지
     assert check.check_sentences([Sentence("TOP 3 입니다.", "일반", [])], by, "TOP 3 알려줘") == []    # 질문의 숫자는 허용
-    if n:
-        assert check.check_sentences([Sentence(f"{n} 이 있다.", "동아리", [ids[0]])], by) == []
+
+
+def test_items_without_sources_cannot_be_cited(conn):  # noqa: F811
+    p = {i.id: i for i in agent_tools.run_tool(conn, "pain_point_stats", {}).items}
+    fails = check.check_sentences([Sentence("전체 애로사항이 있다.", "내부", ["pain:total"])], p)
+    assert fails and "출처" in fails[0][1] and "pain:total" in fails[0][1]
+    assert check.check_sentences([Sentence("인력이 가장 많다.", "내부", ["pain:people"])], p) == []
 
 
 def test_parse_answer_format():
-    a = parse({"sentences": [{"text": "가", "tag": "일반", "source_ids": []}], "abstained": False})
-    assert a.sentences[0].tag == "일반"
+    assert parse({"sentences": [{"text": "가", "tag": "일반", "source_ids": []}], "abstained": False}).sentences[0].tag == "일반"
     for bad in ({}, {"sentences": [{"text": "가", "tag": "기타", "source_ids": []}]},
                 {"sentences": [{"text": "", "tag": "일반", "source_ids": []}]},
                 {"sentences": [{"text": "가", "tag": "일반", "source_ids": "x"}]}):
@@ -153,221 +217,333 @@ def test_parse_answer_format():
             parse(bad)
 
 
-# ── 루프 ──
-def test_search_is_forced_first_even_if_the_model_calls_nothing(conn):  # noqa: F811
+# ── 루프: 호출 수 (계획 1 + 답변 1, 추가는 합쳐서 최대 1) ──
+def test_a_normal_question_takes_exactly_two_llm_calls(conn):  # noqa: F811
     ids, _ = ids_for(conn, "딥러닝")
-    f = Fake(rewrite=[rw("딥러닝 스터디는 어떻게 진행되나?", "내부", ["딥러닝"])],
+    f = Fake(plan=[plan("딥러닝 스터디는 어떻게 진행되나?", "내부", ["딥러닝"])],
              answer=[ans_json(("딥러닝 스터디 활동이 기록되어 있다.", "동아리", [ids[0]]))])
     t = agent(conn, f).ask("딥러닝 스터디?")
-    assert [c["name"] for c in t.tool_log] == ["search_evidence"]                     # 모델이 안 불렀어도 코드가 호출
+    assert [u["purpose"] for u in t.usage] == ["plan", "answer"] and f.count() == 2
+    assert t.to_dict()["tokens"] == {"calls": 2, "input": 200, "output": 40}
+    assert [c["name"] for c in t.tool_log] == ["search_evidence"]                     # 모델 계획에 없어도 코드가 먼저 실행
     assert t.tool_log[0]["args"]["keywords"] == ["딥러닝"] and t.tool_log[0]["items"] > 0
-    assert f.count("tools") == 1 and f.count("answer") == 1 and not t.answer.abstained
-    assert t.sources and t.sources[0]["refs"][0]["doc"].startswith("club_union/")
+    assert not t.answer.abstained and t.sources and t.sources[0]["refs"][0]["doc"].startswith("club_union/")
+    assert f.calls[0]["schema"]["required"][-1] == "tools"                             # 계획 호출은 JSON 계획 스키마
 
 
-def test_general_questions_do_not_search(conn):  # noqa: F811
-    f = Fake(rewrite=[rw("안녕하세요", "일반")], answer=[ans_json(("안녕하세요. 무엇을 도와드릴까요?", "일반", []))])
+def test_general_questions_take_the_plan_call_and_answer_call_without_tools(conn):  # noqa: F811
+    f = Fake(plan=[plan("안녕하세요", "일반", tools=[tool("pain_point_stats")])],
+             answer=[ans_json(("안녕하세요. 무엇을 도와드릴까요?", "일반", []))])
     t = agent(conn, f).ask("안녕")
-    assert t.tool_log == [] and f.count("tools") == 0 and t.answer.sentences[0].tag == "일반"
+    assert t.tool_log == [] and f.count() == 2 and t.answer.sentences[0].tag == "일반"           # 일반 질문은 계획의 도구도 실행하지 않음
 
 
-def test_tool_calls_are_limited_to_three_per_question(conn):  # noqa: F811
+def test_regeneration_is_the_only_extra_call(conn):  # noqa: F811
     ids, _ = ids_for(conn, "딥러닝")
-    greedy = res("", [ToolCallReq("pain_point_stats", {}), ToolCallReq("startup_watchlist", {}),
-                      ToolCallReq("trend_overview", {"periods": [{"label": "a", "start": "2026-03", "end": "2026-04"}]})])
-    f = Fake(rewrite=[rw("애로사항과 창업 신호를 알려줘", "통계", ["딥러닝"])], tools=[greedy, greedy, greedy],
+    f = Fake(plan=[plan("q", "내부", ["딥러닝"])],
+             answer=[ans_json(("틀린 숫자 987654건.", "동아리", [ids[0]])), ans_json(("맞는 문장.", "동아리", [ids[0]]))])
+    t = agent(conn, f).ask("q")
+    assert f.count() == 3 and [u["purpose"] for u in t.usage] == ["plan", "answer", "answer"] and t.dropped == []
+    assert "987654" in f.calls[-1]["messages"][0].text and "숫자" in f.calls[-1]["messages"][0].text    # 이유를 붙여 다시 요청
+
+
+def test_total_llm_calls_never_exceed_three(conn):  # noqa: F811
+    ids, _ = ids_for(conn, "딥러닝")
+    bad = ans_json(("근거가 있는 문장.", "동아리", [ids[0]]), ("출처 없는 문장.", "동아리", []))
+    # 계획 형식 오류 재요청이 추가 호출을 썼으면, 답변은 재생성 없이 실패 문장을 바로 뺀다
+    f = Fake(plan=[res("JSON 아님"), plan("q", "내부", ["딥러닝"])], answer=[bad])
+    t = agent(conn, f).ask("q")
+    assert f.count() == 3 and f.count("answer") == 1
+    assert [s.text for s in t.answer.sentences] == ["근거가 있는 문장."] and len(t.dropped) == 1
+    # 반대로 답변을 재생성하면 (추가 호출 사용) 그 뒤로 더 부르지 않는다
+    f3 = Fake(plan=[plan("q", "내부", ["딥러닝"])], answer=[bad, bad, bad])
+    t3 = agent(conn, f3).ask("q")
+    assert f3.count() == 3 and f3.count("answer") == 2                                 # 재생성 1번까지만
+    assert [s.text for s in t3.answer.sentences] == ["근거가 있는 문장."]
+
+
+def test_malformed_plan_falls_back_to_an_internal_search(conn):  # noqa: F811
+    ids, _ = ids_for(conn, "딥러닝")
+    f = Fake(plan=[res("깨진"), res("또 깨진")], answer=[ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]]))])
+    t = agent(conn, f).ask("딥러닝 질문")
+    assert f.count("plan") == 2 and t.qtype == "내부" and t.rewritten == "딥러닝 질문"            # 한 번 다시 요청한 뒤 폴백
+    assert t.tool_log[0]["args"]["keywords"] == ["딥러닝", "질문"]                              # 키워드는 질문의 단어에서
+
+
+# ── 루프: 도구 실행 ──
+def test_tool_calls_are_limited_to_three_including_the_forced_search(conn):  # noqa: F811
+    ids, _ = ids_for(conn, "딥러닝")
+    f = Fake(plan=[plan("q", "통계", ["딥러닝"], tools=[tool("pain_point_stats"), tool("startup_watchlist"), tool("trend_overview")])],
              answer=[ans_json(("딥러닝 활동이 있다.", "동아리", [ids[0]]))])
     t = agent(conn, f).ask("q")
-    ran = [c for c in t.tool_log if not c["error"]]
-    assert [c["name"] for c in ran] == ["search_evidence", "pain_point_stats", "startup_watchlist"]   # 강제 검색 1 + 모델이 부른 2
-    assert len(t.tool_log) == 4 and "한도" in t.tool_log[3]["error"] and t.tool_log[3]["name"] == "trend_overview"   # 3번째는 거부, 기록은 남음
-    assert f.count("tools") == 1                                                      # 한도가 차면 더 묻지 않음
-    sent_back = f.calls[1]["messages"][-1].results                                    # 한도 초과 호출이 있었다면 오류로 되돌려 줌
-    assert sent_back and all("items" in r or "error" in r for _, r in sent_back)
-    over = Fake(rewrite=[rw("q", "내부", ["딥러닝"])], tools=[res("", [ToolCallReq("pain_point_stats", {})] * 4)],
-                answer=[ans_json(("딥러닝 활동이 있다.", "동아리", [ids[0]]))])
-    t2 = agent(conn, over).ask("q")
-    assert sum(1 for c in t2.tool_log if not c["error"]) == 3                          # 실제 실행은 정확히 3회 (강제 1 + 2)
-    assert any("한도" in (c["error"] or "") for c in t2.tool_log)                      # 넘친 호출은 실행하지 않고 오류로 기록
+    ran = [c for c in t.tool_log if c["counted"]]
+    assert [c["name"] for c in ran] == ["search_evidence", "pain_point_stats", "startup_watchlist"]   # 강제 검색 + 계획 2개
+    assert len(t.tool_log) == 4 and "한도" in t.tool_log[3]["error"] and t.tool_log[3]["name"] == "trend_overview"
+    assert f.count() == 2
 
 
+def test_invalid_arguments_do_not_count_toward_the_limit_and_retry_once_at_most(conn):  # noqa: F811
+    ids, _ = ids_for(conn, "딥러닝")
+    f = Fake(plan=[plan("q", "통계", ["딥러닝"], tools=[tool("pain_point_stats", "지난달", None),
+                                                   tool("pain_point_stats", "그저께", None),
+                                                   tool("pain_point_stats", "어제", None)])],
+             answer=[ans_json(("딥러닝 활동이 있다.", "동아리", [ids[0]]))])
+    t = agent(conn, f).ask("q")
+    pain = [c for c in t.tool_log if c["name"] == "pain_point_stats"]
+    assert len(pain) == 3 and not pain[0]["counted"] and not pain[1]["counted"]                  # 검증 실패는 한도에 세지 않음
+    assert "YYYY-MM" in pain[0]["error"] and "두 번까지만" in pain[2]["error"]                      # 같은 도구는 두 번까지만 시도
+    assert sum(1 for c in t.tool_log if c["counted"]) == 1                                         # 실행된 건 강제 검색 하나
+    f2 = Fake(plan=[plan("q", "통계", ["딥러닝"], tools=[tool("pain_point_stats", "지난달", None), tool("startup_watchlist"),
+                                                   tool("trend_overview")])],
+              answer=[ans_json(("딥러닝 활동이 있다.", "동아리", [ids[0]]))])
+    t2 = agent(conn, f2).ask("q")                                                                  # 실패가 한도를 잡아먹지 않아 나머지 둘이 실행됨
+    assert [c["name"] for c in t2.tool_log if c["counted"]] == ["search_evidence", "startup_watchlist", "trend_overview"]
+
+
+def test_arguments_repaired_by_code_run_normally(conn):  # noqa: F811
+    f = Fake(plan=[plan("q", "통계", ["반복되는xyz"], tools=[tool("pain_point_stats", "2026-06-08", "2026-11-30")])],
+             answer=[ans_json(("가장 많이 언급된 것은 인력이다.", "내부", ["pain:people"]))])
+    t = agent(conn, f).ask("q")
+    c = t.tool_log[1]
+    assert c["repaired"] and c["counted"] and c["args"] == {"start": "2026-06", "end": "2026-11"} and not c["error"]
+    assert not t.answer.abstained
+
+
+# ── 루프: abstain, 외부 ──
 def test_abstains_without_calling_the_answer_model_when_there_is_no_evidence(conn):  # noqa: F811
-    f = Fake(rewrite=[rw("블록체인 동아리가 있나?", "내부", ["블록체인xyz"])])
+    f = Fake(plan=[plan("블록체인 동아리가 있나?", "내부", ["블록체인xyz"])])
     t = agent(conn, f).ask("블록체인?")
-    assert t.answer.abstained and f.count("answer") == 0
+    assert t.answer.abstained and f.count("answer") == 0 and f.count() == 1
     assert t.answer.sentences[0].text == ABSTAIN_HEAD and "블록체인xyz" in t.answer.sentences[1].text
     assert all(s.tag == "일반" and not s.source_ids for s in t.answer.sentences)
 
 
 def test_abstain_looks_at_search_and_sql_tool_results_together(conn):  # noqa: F811
-    # 키워드 검색은 0건이지만 SQL 도구(pain_point_stats)에는 데이터가 있는 통계 질문: abstain 하지 않고 답한다
-    ask_tools = res("", [ToolCallReq("pain_point_stats", {})])
-    f = Fake(rewrite=[rw("반복되는 애로사항 TOP 3", "통계", ["반복되는xyz"])], tools=[ask_tools],
+    f = Fake(plan=[plan("반복되는 애로사항 TOP 3", "통계", ["반복되는xyz"], tools=[tool("pain_point_stats")])],
              answer=[ans_json(("가장 많이 언급된 것은 인력 21건이다.", "내부", ["pain:people"]))])
     t = agent(conn, f).ask("반복되는 애로사항 TOP 3")
     assert t.tool_log[0]["name"] == "search_evidence" and t.tool_log[0]["items"] == 0          # 강제 검색은 비었다
     assert not t.answer.abstained and f.count("answer") == 1                                   # 그래도 SQL 도구 결과로 답함
     assert t.answer.sentences[0].source_ids == ["pain:people"] and not t.dropped
-    # 강제 검색도, 모델이 부른 SQL 도구도 모두 비면 abstain (LLM 답변 호출 없음)
-    empty_pain = res("", [ToolCallReq("pain_point_stats", {"start": "2030-01", "end": "2030-02"})])
-    f2 = Fake(rewrite=[rw("2030년 애로사항", "통계", ["반복되는xyz"])], tools=[empty_pain])
-    t2 = agent(conn, f2).ask("q")
-    assert t2.answer.abstained and f2.count("answer") == 0
-    empty_trend = res("", [ToolCallReq("trend_overview", {"periods": [{"label": "x", "start": "2030-01", "end": "2030-02"}]})])
-    f3 = Fake(rewrite=[rw("2030년 분야", "통계", ["반복되는xyz"])], tools=[empty_trend])
-    t3 = agent(conn, f3).ask("q")
-    assert t3.answer.abstained and f3.count("answer") == 0
-    # 강제 검색에 결과가 있으면 SQL 도구가 비어도 답한다
+    empty_pain = [tool("pain_point_stats", "2030-01", "2030-02")]
+    t2 = agent(conn, Fake(plan=[plan("2030년 애로사항", "통계", ["반복되는xyz"], tools=empty_pain)])).ask("q")
+    assert t2.answer.abstained                                                                 # 강제 검색도 SQL 도구도 비면 abstain
     ids, _ = ids_for(conn, "딥러닝")
-    f4 = Fake(rewrite=[rw("q", "통계", ["딥러닝"])], tools=[empty_pain],
-              answer=[ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]]))])
-    assert not agent(conn, f4).ask("q").answer.abstained
+    f4 = Fake(plan=[plan("q", "통계", ["딥러닝"], tools=empty_pain)], answer=[ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]]))])
+    assert not agent(conn, f4).ask("q").answer.abstained                                       # 검색에만 결과가 있어도 답한다
 
 
 def test_external_question_says_it_is_not_supported(conn):  # noqa: F811
-    f = Fake(rewrite=[rw("학교 근처 맛집 알려줘", "외부", ["맛집"])])
+    f = Fake(plan=[plan("학교 근처 맛집 알려줘", "외부", ["맛집"])])
     t = agent(conn, f).ask("맛집?")
     assert t.answer.sentences[0].text == EXTERNAL_NOTICE and t.answer.abstained and f.count("answer") == 0
     ids, _ = ids_for(conn, "딥러닝")                                                    # 내부 근거가 있으면 그것만 쓴다
-    f2 = Fake(rewrite=[rw("딥러닝 관련 학교 밖 정보", "외부", ["딥러닝"])],
+    f2 = Fake(plan=[plan("딥러닝 관련 학교 밖 정보", "외부", ["딥러닝"])],
               answer=[ans_json(("내부 기록에는 딥러닝 스터디가 있다.", "동아리", [ids[0]]))])
     t2 = agent(conn, f2).ask("q")
     assert t2.answer.sentences[0].text == EXTERNAL_NOTICE and t2.answer.sentences[1].source_ids == [ids[0]]
 
 
+# ── 루프: 검사 ──
 def test_sentences_without_valid_sources_are_removed(conn):  # noqa: F811
     ids, _ = ids_for(conn, "딥러닝")
     bad = ans_json(("근거가 있는 문장.", "동아리", [ids[0]]), ("출처가 없는 문장.", "동아리", []),
                    ("없는 id 를 댄 문장.", "내부", ["act:99999"]))
-    f = Fake(rewrite=[rw("q", "내부", ["딥러닝"])], answer=[bad, bad])
+    f = Fake(plan=[plan("q", "내부", ["딥러닝"])], answer=[bad, bad])
     t = agent(conn, f).ask("q")
-    assert f.count("answer") == 2                                                     # 1번 다시 생성
-    assert [s.text for s in t.answer.sentences] == ["근거가 있는 문장."]
+    assert f.count("answer") == 2 and [s.text for s in t.answer.sentences] == ["근거가 있는 문장."]
     assert len(t.dropped) == 2 and "source_ids" in t.dropped[0]["reason"]
-    retry_prompt = f.calls[-1]["messages"][0].text
-    assert "2번 문장" in retry_prompt and "3번 문장" in retry_prompt                    # 이유를 붙여 다시 요청
+    assert "2번 문장" in f.calls[-1]["messages"][0].text and "3번 문장" in f.calls[-1]["messages"][0].text
 
 
-def test_number_mismatch_is_regenerated_once_then_dropped(conn):  # noqa: F811
-    ids, items = ids_for(conn, "딥러닝")
-    wrong = ans_json(("딥러닝 스터디가 987654건 있다.", "동아리", [ids[0]]))
-    right = ans_json(("딥러닝 스터디 기록이 있다.", "동아리", [ids[0]]))
-    f = Fake(rewrite=[rw("q", "내부", ["딥러닝"])], answer=[wrong, right])
-    t = agent(conn, f).ask("q")
-    assert f.count("answer") == 2 and t.dropped == []
-    assert "숫자" in f.calls[-1]["messages"][0].text and "987654" in f.calls[-1]["messages"][0].text
-    assert t.answer.sentences[0].text == "딥러닝 스터디 기록이 있다."
-    f2 = Fake(rewrite=[rw("q", "내부", ["딥러닝"])],
-              answer=[ans_json(("틀린 숫자 987654건.", "동아리", [ids[0]]), ("맞는 문장.", "동아리", [ids[1]])),
-                      ans_json(("여전히 틀린 숫자 987654건.", "동아리", [ids[0]]), ("맞는 문장.", "동아리", [ids[1]]))])
-    t2 = agent(conn, f2).ask("q")
-    assert [s.text for s in t2.answer.sentences] == ["맞는 문장."] and "987654" in t2.dropped[0]["text"]
+def test_change_items_carry_sources_so_the_sentence_survives_the_check(conn):  # noqa: F811
+    good = "AI 분야는 2026년 1학기 앞 3개월 1곳에서 2026년 2학기 3개월 5곳으로 늘었다(변화 +4곳)."
+    ans = ans_json((good, "내부", ["trend:ai:change"]), ("설명만 있는 항목을 인용한 문장.", "내부", ["trend:note"]))
+    f = Fake(plan=[plan("관심이 늘어난 분야", "통계", ["분야"], tools=[tool("trend_overview")])], answer=[ans, ans])
+    t = agent(conn, f).ask("관심이 늘어난 분야는?")
+    kept = [s.text for s in t.answer.sentences]
+    assert kept == [good]
+    assert t.sources and t.sources[0]["id"] == "trend:ai:change" and t.sources[0]["refs"]       # 출처 목록이 비지 않는다
+    assert any("출처" in d["reason"] for d in t.dropped)
 
 
 def test_all_sentences_dropped_means_abstain(conn):  # noqa: F811
     ids, _ = ids_for(conn, "딥러닝")
     bad = ans_json(("출처 없음.", "동아리", []))
-    f = Fake(rewrite=[rw("q", "내부", ["딥러닝"])], answer=[bad, bad])
-    t = agent(conn, f).ask("q")
+    t = agent(conn, Fake(plan=[plan("q", "내부", ["딥러닝"])], answer=[bad, bad])).ask("q")
     assert t.answer.abstained and t.answer.sentences[0].text == ABSTAIN_HEAD
 
 
-def test_malformed_json_is_retried(conn):  # noqa: F811
+def test_malformed_answer_json_is_retried_once(conn):  # noqa: F811
     ids, _ = ids_for(conn, "딥러닝")
-    f = Fake(rewrite=[rw("q", "내부", ["딥러닝"])],
-             answer=[res("이건 JSON 이 아님"), ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]]))])
+    f = Fake(plan=[plan("q", "내부", ["딥러닝"])], answer=[res("이건 JSON 이 아님"), ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]]))])
     t = agent(conn, f).ask("q")
     assert f.count("answer") == 2 and t.answer.sentences[0].text == "딥러닝 기록이 있다."
 
 
-def test_rewrite_uses_history_and_falls_back_to_question_words(conn):  # noqa: F811
-    f = Fake(rewrite=[rw("그 동아리의 서버 문제는?", "내부", [])], answer=[ans_json(("서버 이야기.", "일반", []))])
+def test_history_is_sent_to_the_plan_call(conn):  # noqa: F811
+    f = Fake(plan=[plan("그 동아리의 서버 문제는?", "내부", [])], answer=[ans_json(("서버 이야기.", "일반", []))])
     t = agent(conn, f).ask("그건?", history=[{"role": "user", "text": "락픽 알려줘"}])
     sent = json.loads(f.calls[0]["messages"][0].text)
-    assert sent["history"][0]["text"] == "락픽 알려줘" and sent["question"] == "그건?"
-    assert t.rewritten == "그 동아리의 서버 문제는?"
-    assert t.tool_log[0]["args"]["keywords"][0] == "동아리의"                           # 키워드가 비면 질문의 단어를 쓴다
+    assert sent["history"][0]["text"] == "락픽 알려줘" and sent["question"] == "그건?" and sent["data_range"]["last"] == "2026-11"
+    assert t.rewritten == "그 동아리의 서버 문제는?" and t.tool_log[0]["args"]["keywords"][0] == "동아리의"
 
 
-def test_cache_returns_the_same_turn_without_llm_calls(conn, tmp_path):  # noqa: F811
+# ── 캐시, 사용량 ──
+def test_cache_returns_the_same_turn_without_the_answer_call(conn, tmp_path):  # noqa: F811
     ids, _ = ids_for(conn, "딥러닝")
-    f = Fake(rewrite=[rw("q", "내부", ["딥러닝"])], answer=[ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]]))])
+    f = Fake(plan=[plan("q", "내부", ["딥러닝"])], answer=[ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]]))])
     a = agent(conn, f, tmp_path)
     t1 = a.ask("딥러닝?")
-    n = len(f.calls)
+    n = f.count()
     t2 = a.ask("딥러닝?")
-    assert len(f.calls) == n and t2.cached and t2.usage == []                          # 다시 부르지 않음 (다시 쓰기까지 캐시)
+    assert f.count() == n and t2.cached and t2.usage == []                              # 계획도, 답변도 다시 부르지 않음
     assert t2.answer.to_dict() == t1.answer.to_dict()
-    conn.execute("UPDATE pain_points SET quote = quote || ' ' WHERE id = (SELECT min(id) FROM pain_points)")   # 데이터가 바뀌면
-    try:                                                                                # 지문이 달라져 캐시 무효
+    conn.execute("INSERT INTO staff_notes (noted_on, source_type, content, pii_masked) VALUES ('2030-01-01', 'x', 'y', true)")
+    try:                                                                                # 데이터가 바뀌면 지문이 달라져 캐시 무효
         f.q["answer"].append(ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]])))
-        conn.execute("INSERT INTO staff_notes (noted_on, source_type, content, pii_masked) VALUES ('2030-01-01', 'x', 'y', true)")
-        t3 = a.ask("딥러닝?")
-        assert not t3.cached
+        assert not a.ask("딥러닝?").cached and f.count() == n + 1
     finally:
         conn.execute("DELETE FROM staff_notes WHERE content = 'y'")
-        conn.execute("UPDATE pain_points SET quote = rtrim(quote) WHERE quote LIKE '% '")
 
 
-def test_usage_is_recorded_per_call(conn):  # noqa: F811
+def test_usage_is_printed_per_call(conn):  # noqa: F811
     ids, _ = ids_for(conn, "딥러닝")
     lines = []
-    f = Fake(rewrite=[rw("q", "내부", ["딥러닝"])], answer=[ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]]))])
+    f = Fake(plan=[plan("q", "내부", ["딥러닝"])], answer=[ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]]))])
     t = agent(conn, f, printer=lines.append).ask("q")
-    assert [u["purpose"] for u in t.usage] == ["rewrite", "tools", "answer"]
-    assert t.to_dict()["tokens"] == {"calls": 3, "input": 300, "output": 60}
-    assert sum(1 for x in lines if x.startswith("[LLM]")) == 3 and any("토큰" in x for x in lines)
+    assert sum(1 for x in lines if x.startswith("[LLM]")) == 2
+    assert [u["thinking"] for u in t.usage] == ["LOW", "LOW"]
 
 
-# ── 클라이언트 설정 ──
+# ── 클라이언트: 모델, 속도 제한, 생각 수준, 하루 한도 ──
+def _client(monkeypatch, model="chat-model-a", **env):
+    monkeypatch.setattr(config, "load_env", lambda: None)
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy")
+    monkeypatch.setenv("CHAT_MODEL", model)
+    monkeypatch.setenv("LLM_RPM", "6000")                                  # 시험이 속도 제한 때문에 기다리지 않게 (모델별 제한기는 첫 값을 기억)
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    return chat_llm.ChatClient()
+
+
 def test_chat_model_is_required_and_never_falls_back_to_gemini_model(monkeypatch):
     monkeypatch.delenv("CHAT_MODEL", raising=False)
     monkeypatch.setenv("GEMINI_MODEL", "structuring-model")
     monkeypatch.setenv("GEMINI_API_KEY", "dummy")
-    monkeypatch.setattr(config, "load_env", lambda: None)             # .env 를 다시 읽어 CHAT_MODEL 이 생기지 않게
+    monkeypatch.setattr(config, "load_env", lambda: None)
     with pytest.raises(SystemExit) as e:
         chat_llm.ChatClient()
     assert "CHAT_MODEL" in str(e.value) and "대체하지 않습니다" in str(e.value)
 
 
 def test_rate_limiter_is_separate_per_model(monkeypatch):
-    monkeypatch.setattr(config, "load_env", lambda: None)
-    monkeypatch.setenv("GEMINI_API_KEY", "dummy")
-    monkeypatch.setenv("CHAT_MODEL", "chat-model-a")
-    monkeypatch.setenv("LLM_RPM", "6")
-    a = chat_llm.ChatClient()
-    b = chat_llm.ChatClient()
-    assert a.model == "chat-model-a" and a.limiter is b.limiter and a.limiter.interval == pytest.approx(10.0)
+    a, b = _client(monkeypatch, "chat-model-rpm", LLM_RPM="6"), _client(monkeypatch, "chat-model-rpm", LLM_RPM="6")
+    assert a.model == "chat-model-rpm" and a.limiter is b.limiter and a.limiter.interval == pytest.approx(10.0)
     assert chat_llm.limiter_for("structuring-model", 6) is not a.limiter                 # 모델마다 따로 센다
 
 
+def _stub(client, outcomes, seen):
+    def generate_content(model, contents, config):
+        seen.append(config)
+        o = outcomes.pop(0)
+        if isinstance(o, Exception):
+            raise o
+        return SimpleNamespace(usage_metadata=SimpleNamespace(prompt_token_count=10, candidates_token_count=5, thoughts_token_count=1),
+                               candidates=[SimpleNamespace(content=SimpleNamespace(parts=[SimpleNamespace(text="{}", thought=False)]))],
+                               model_version="m-1")
+    client.client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+
+
+def _level(cfg):
+    lv = cfg.thinking_config.thinking_level
+    return str(getattr(lv, "value", lv))
+
+
+def test_thinking_is_minimal_for_the_plan_and_low_for_the_answer(monkeypatch):
+    c = _client(monkeypatch)
+    seen = []
+    _stub(c, [None, None], seen)
+    r1 = c.generate("plan", "s", [chat_llm.Message("user", "q")], {"type": "object"})
+    r2 = c.generate("answer", "s", [chat_llm.Message("user", "q")], {"type": "object"})
+    assert [_level(s) for s in seen] == ["MINIMAL", "LOW"] and (r1.thinking, r2.thinking) == ("MINIMAL", "LOW")
+    assert r1.input_tokens == 10 and r1.output_tokens == 6                              # 출력 = 답변 + 생각 토큰
+    c2 = _client(monkeypatch, CHAT_THINK_PLAN="medium", CHAT_THINK_ANSWER="high")
+    assert c2.levels == {"plan": "MEDIUM", "answer": "HIGH"}
+    with pytest.raises(SystemExit):
+        _client(monkeypatch, CHAT_THINK_PLAN="없는수준")
+
+
+def test_thinking_level_falls_back_one_step_when_the_model_refuses_it(monkeypatch):
+    c = _client(monkeypatch)
+    seen = []
+    refuse = genai_errors.ClientError(400, {"error": {"message": "Thinking level MINIMAL is not supported for this model"}})
+    _stub(c, [refuse, None, None], seen)
+    r = c.generate("plan", "s", [chat_llm.Message("user", "q")], {"type": "object"})
+    assert r.thinking == "LOW" and c.levels["plan"] == "LOW" and len(seen) == 2          # 한 단계 올려 다시 시도, 이후 기억
+    c.generate("plan", "s", [chat_llm.Message("user", "q")], {"type": "object"})
+    assert [_level(s) for s in seen] == ["MINIMAL", "LOW", "LOW"]
+
+
+def test_daily_quota_is_not_retried(monkeypatch):
+    c = _client(monkeypatch)
+    seen = []
+    quota = genai_errors.ClientError(429, {"error": {"message": "Generate content requests per day limit exceeded on Free Tier"}})
+    _stub(c, [quota, None], seen)
+    with pytest.raises(QuotaExceeded):
+        c.generate("plan", "s", [chat_llm.Message("user", "q")], {"type": "object"})
+    assert len(seen) == 1                                                                # 기다려도 풀리지 않으니 재시도하지 않는다
+
+
+# ── 실제 실행 스크립트: 429 가 나면 남은 질문은 건너뛰고 거기까지 저장 ──
+def test_run_questions_stops_on_quota_and_keeps_partial_results(conn, tmp_path):  # noqa: F811
+    ids, _ = ids_for(conn, "딥러닝")
+
+    class Quota(Fake):
+        def generate(self, purpose, system, messages, schema=None):
+            if purpose == "answer" and self.count("answer") >= 2:
+                raise QuotaExceeded("API 오류 429 (하루 한도 초과)")
+            return super().generate(purpose, system, messages, schema)
+    f = Quota(plan=[plan(f"q{n}", "내부", ["딥러닝"]) for n in (1, 2, 3)],
+              answer=[ans_json(("딥러닝 기록이 있다.", "동아리", [ids[0]])) for _ in range(2)])
+    printed = []
+    out = runs.run_questions(conn, f, ["Q1", "Q2", "Q3", "Q4", "Q5"], printer=printed.append)
+    assert [r["question"] for r in out["results"]] == ["Q1", "Q2"]
+    assert out["skipped"] == ["Q3", "Q4", "Q5"] and out["stopped"]["at"] == "Q3" and "429" in out["stopped"]["reason"]
+    assert out["totals"] == {"questions_answered": 2, "questions_skipped": 3, "llm_calls": 4, "input": 400, "output": 80}
+    path = runs.save(out, tmp_path / "r.json")
+    assert json.loads(path.read_text(encoding="utf-8"))["skipped"] == ["Q3", "Q4", "Q5"]
+    assert any("[중단]" in x for x in printed)
+
+
+def test_run_questions_does_not_swallow_other_errors(conn):  # noqa: F811
+    class Boom(Fake):
+        def generate(self, *a, **k):
+            raise chat_llm.LLMCallError("API 오류 500: 서버")
+    with pytest.raises(chat_llm.LLMCallError):
+        runs.run_questions(conn, Boom(), ["Q1"], printer=lambda x: None)
+
+
 # ── 실제 API (slow + llm): 질문 5개 1회. RUN_LLM_TESTS=1 이고 CHAT_MODEL 이 있어야 돈다 ──
-QUESTIONS = ["요즘 관심이 늘어난 분야는?", "반복되는 애로사항 TOP 3", "창업 가능성 있는 동아리는?",
-             "AI 창업 프로그램 기획 근거가 있어?", "학교 근처 맛집 알려줘"]
-
-
 @pytest.mark.slow
 @pytest.mark.llm
 def test_real_api_five_questions_once():
     import psycopg
     from agent.__main__ import render
+    from agent.loop import Turn
 
     assert LIVE_URL, "개발 DB 주소(.env DATABASE_URL)가 없음"
     client = chat_llm.ChatClient()
-    out, calls, tin, tout = [], 0, 0, 0
     with psycopg.connect(LIVE_URL, autocommit=True) as c:
-        a = Agent(c, client, cache=Cache(enabled=False), printer=print)
-        for q in QUESTIONS:
-            t = a.ask(q)
-            out.append(t)
-            calls += len(t.usage)
-            tin += sum(u["input"] for u in t.usage)
-            tout += sum(u["output"] for u in t.usage)
-            print("\n" + "=" * 70 + "\n" + render(t))
-    print(f"\n[합계] 질문 {len(QUESTIONS)}개, LLM 호출 {calls}회, 입력 {tin:,} / 출력 {tout:,} 토큰, 모델 {client.model}")
-    for t in out:
-        ok = {s.id for s in t.sources}
-        for s in t.answer.sentences:
-            assert s.tag == "일반" or (s.source_ids and set(s.source_ids) <= ok)
-    assert out[-1].answer.sentences[0].text == EXTERNAL_NOTICE                       # 맛집 질문
+        out = runs.run_questions(c, client, printer=print)
+    path = runs.save(out)
+    for r in out["results"]:
+        print("\n" + "=" * 70 + "\n" + render(Turn.from_dict(r)))
+    t = out["totals"]
+    print(f"\n[합계] 질문 {t['questions_answered']}개 답함, {t['questions_skipped']}개 건너뜀, LLM 호출 {t['llm_calls']}회, "
+          f"입력 {t['input']:,} / 출력 {t['output']:,} 토큰, 모델 {client.model}\n[저장] {path}")
+    for r in out["results"]:
+        ok = {s["id"] for s in r["sources"]}
+        for s in r["answer"]["sentences"]:
+            assert s["tag"] == "일반" or (s["source_ids"] and set(s["source_ids"]) <= ok)
     assert os.environ.get("CHAT_MODEL")

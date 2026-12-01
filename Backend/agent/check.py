@@ -1,6 +1,7 @@
 """서버 검사: LLM 이 만든 문장이 이번 턴의 도구 결과로 뒷받침되는지.
 
 1. 일반이 아닌 문장은 source_ids 가 있어야 하고, 모두 이번 턴 도구 결과에 있는 id 여야 한다. 메모 문장은 note: id 만.
+   출처(refs)가 없는 항목(설명용 trend:note, pain:total 등)은 인용할 수 없다.
 2. 문장 속 숫자는 인용한 항목의 문장 또는 질문에 실제로 있어야 한다 (숫자는 도구 출력 그대로, LLM 이 계산하지 않는다).
    일반 문장은 인용이 없으므로 질문에 있던 숫자 말고는 숫자를 쓸 수 없다.
 """
@@ -30,6 +31,9 @@ def check_sentences(sentences, items_by_id: dict, question_text: str = "") -> li
             unknown = [x for x in s.source_ids if x not in items_by_id]
             if unknown:
                 reasons.append(f"이번 턴 도구 결과에 없는 source_ids: {unknown}")
+            no_src = [x for x in s.source_ids if x in items_by_id and not items_by_id[x].refs]
+            if no_src:
+                reasons.append(f"출처(문서, 페이지)가 없는 항목은 인용할 수 없음: {no_src}")
             if s.tag == "메모" and not all(x.startswith("note:") for x in s.source_ids):
                 reasons.append("메모 문장은 note: 로 시작하는 source_ids 만 인용해야 함")
         cited = numbers(" ".join(items_by_id[x].text for x in s.source_ids if x in items_by_id))

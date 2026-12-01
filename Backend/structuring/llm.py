@@ -16,7 +16,14 @@ temperature 는 설정하지 않는다. https://ai.google.dev/gemini-api/docs/ge
   parameters returns an HTTP 400 error." Gemini 3.6 Flash 이후 모든 모델에 적용된다 (3.8 Flash 포함).
   결과를 일정하게 하려면 시스템 지시에 규칙을 구체적으로 쓴다 (같은 문서의 권고).
 
-재시도는 SDK 의 HttpRetryOptions 대신 여기서 직접 한다: 문서에 필드 이름만 있고 동작·기본값 설명이 없어서.
+재시도는 여기(call_with_retry) 한 곳에서만 한다. SDK 재시도는 HttpRetryOptions(attempts=1) 로 명시해서 끈다.
+  - 문서 https://ai.google.dev/gemini-api/docs/troubleshooting "Retry strategy": "the Python SDK automatically
+    retries transient errors up to four times with an initial delay of approximately 1 second and a maximum delay
+    of 60 seconds" (429, 5xx). 그대로라면 우리 재시도와 겹쳐 한 호출이 최대 25번까지 불린다.
+  - 실제 코드 (google-genai 3.6.1, google/genai/_api_client.py retry_args): retry_options 가 None 이면
+    stop_after_attempt(1), 즉 재시도하지 않는다. 기본 Client() 도 retry_options=None 이라 지금 버전은 재시도 안 함.
+    "4번 재시도" 는 retry_options 를 줬을 때의 기본값(_RETRY_ATTEMPTS=5, 첫 호출 포함)이다.
+  - 문서와 코드가 다르고 버전에 따라 바뀔 수 있으므로 attempts=1 로 못 박는다 (tests/test_structuring.py 가 확인).
 요청 제한 시간: types.HttpOptions(timeout=<밀리초>) (SDK 필드 설명 "Timeout for the request in milliseconds").
   제한 시간이 없으면 응답 없는 요청에서 무한히 멈춘다 (2026-12-01 시험 실행에서 9분 넘게 멈춘 일이 있었음).
   제한 시간 초과, 연결 오류도 429, 5xx 처럼 다시 시도한다.
@@ -110,7 +117,9 @@ class GeminiClient:
         timeout_s = timeout_s or int(os.environ.get("LLM_TIMEOUT_S", str(DEFAULT_TIMEOUT_S)).split("#")[0].strip())
         self.timeout_s = timeout_s
         # 키를 명시: GOOGLE_API_KEY 가 따로 있어도 그쪽이 쓰이지 않게
-        self.client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=timeout_s * 1000))
+        self.client = genai.Client(api_key=key, http_options=types.HttpOptions(
+            timeout=timeout_s * 1000,
+            retry_options=types.HttpRetryOptions(attempts=1)))     # SDK 재시도 끔: call_with_retry 한 곳에서만
         self.on_retry = on_retry
 
     def generate(self, system: str, user: str, schema: dict) -> LLMResult:

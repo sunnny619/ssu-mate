@@ -324,6 +324,16 @@ def test_call_with_retry_backoff():
         call_with_retry(bad_request, RateLimiter(0), sleep=sleeps.append)
 
 
+def test_sdk_retry_is_off():
+    """SDK 자체 재시도는 꺼져 있고(attempts=1) 재시도는 call_with_retry 한 곳에서만 한다.
+    (SDK 내부 속성을 본다: 문서는 기본 재시도가 있다고 하고 3.6.1 코드는 없어서, 버전이 바뀌어도 겹치지 않게 고정)"""
+    c = llm_mod.GeminiClient(model="gemini-test", rpm=0, api_key="dummy-key-no-network")
+    api = c.client._api_client
+    assert api._http_options.retry_options.attempts == 1
+    assert api._retry.stop.max_attempt_number == 1
+    assert api._http_options.timeout == llm_mod.DEFAULT_TIMEOUT_S * 1000 or api._http_options.timeout > 0
+
+
 def test_timeout_is_retried():
     class ReadTimeout(Exception):
         pass

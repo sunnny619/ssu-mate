@@ -376,6 +376,37 @@ def test_fewshot_examples_not_from_fake_data():
             assert not overlap, f"{name}.md 예시가 data/fake 와 겹침: {overlap[:3]}"
 
 
+# ── eval 지표 ──
+def test_eval_metrics():
+    from structuring.evaluate import match_pains, prf, quotes_match
+    assert prf(3, 1, 2) == (0.75, 0.6, 2 * 0.75 * 0.6 / 1.35)
+    assert prf(0, 0, 0) == (None, None, None)
+    assert quotes_match("공간이 부족함", "회의실 공간이 부족함.")             # 포함 관계
+    assert quotes_match("멘토 상담 시간이 너무 짧았어요", "멘토 상담 시간이 짧았어요")   # 비슷함
+    assert not quotes_match("공간이 부족함", "예산이 모자람")
+    gold = [("space", "회의실이 부족함"), ("funding", "재료비가 모자람")]
+    pred = [("space", "회의실이 부족함."), ("other", "일정이 겹침")]
+    pairs, missed, extra = match_pains(gold, pred)
+    assert pairs == [(gold[0], pred[0])] and missed == [gold[1]] and extra == [pred[1]]
+
+
+def test_eval_report_runs(conn, tmp_path, monkeypatch):
+    """작은 정답 파일로 eval 이 끝까지 돌고 리포트가 만들어지는지."""
+    from structuring import evaluate
+    run(conn, FakeClient(GOOD_ACT))
+    labels = {"activities": [{"doc": "club_union/a.pdf", "page_no": 1, "llm": {
+        "title_reference": "교재 거래", "activity_type": "project", "topics": ["web_app"], "roles": ["기획", "개발"],
+        "startup_signals": [{"type": "launch"}]}}], "meetings": [], "survey_responses": [], "staff_notes": []}
+    (tmp_path / "labels.json").write_text(json.dumps(labels, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "expected_stats.json").write_text(json.dumps({"startup_hard_negatives": [
+        {"doc": "club_union/a.pdf", "page_no": 1, "title": "t", "why": "시험"}]}), encoding="utf-8")
+    monkeypatch.setattr(evaluate, "REPORT_DIR", tmp_path / "reports")
+    path, summary = evaluate.write_report(conn, tmp_path / "labels.json", "v1")
+    text = path.read_text(encoding="utf-8")
+    assert "| 분야 집합 일치율 | 100.0% |" in text
+    assert "| hard negative 오탐 | 1 / 1 |" in text and "hard negative 오탐 (목표 미달)" in text   # 일부러 오탐 1건
+
+
 # ── 실제 API (RUN_LLM_TESTS=1 일 때만) ──
 @pytest.mark.llm
 def test_real_api_note(conn):

@@ -1,0 +1,268 @@
+"""DB 의 LLM 결과를 labels.json 정답과 비교한 리포트 → structuring/reports/<버전>_<날짜>.md
+
+대조 기준: 현재 버전 문서(is_current)의 활동·회의. 정답의 doc(파일 경로) + page_no 로 맞춘다
+(수정본으로 대체된 이전 버전 문서의 정답은 DB에 현재 대상이 없으므로 빠진다).
+애로사항은 같은 대상(회의, 응답, 메모) 안에서 인용이 서로 포함되거나 비슷한 것(SequenceMatcher 0.6 이상)끼리 짝짓는다.
+"""
+import datetime as dt
+import json
+from collections import defaultdict
+from difflib import SequenceMatcher
+from pathlib import Path
+
+from . import vocab
+from .validate import quote_in, squash
+
+REPORT_DIR = Path(__file__).resolve().parent / "reports"
+TOPIC_TARGET, HARD_NEG_TARGET = 0.90, 0
+
+
+# ── 순수 함수 (테스트 대상) ──
+def prf(tp, fp, fn):
+    p = tp / (tp + fp) if tp + fp else None
+    r = tp / (tp + fn) if tp + fn else None
+    f = 2 * p * r / (p + r) if p and r else (0.0 if p is not None and r is not None else None)
+    return p, r, f
+
+
+def quotes_match(a, b) -> bool:
+    a, b = squash(a), squash(b)
+    if not a or not b:
+        return False
+    return a in b or b in a or SequenceMatcher(None, a, b).ratio() >= 0.6
+
+
+def match_pains(gold, pred):
+    """같은 대상 안의 정답·예측 애로사항 [(category, quote)] 짝짓기 → (짝 [(g, p)], 놓친 정답, 남은 예측)."""
+    used, pairs, missed = set(), [], []
+    for g in gold:
+        best = next((i for i, p in enumerate(pred) if i not in used and quotes_match(g[1], p[1])), None)
+        if best is None:
+            missed.append(g)
+        else:
+            used.add(best)
+            pairs.append((g, pred[best]))
+    return pairs, missed, [p for i, p in enumerate(pred) if i not in used]
+
+
+def pct(x):
+    return "-" if x is None else f"{x * 100:.1f}%"
+
+
+# ── DB 읽기 ──
+def _activities(conn):
+    rows = conn.execute("""
+        SELECT d.file_path, a.source_page, a.id, a.title, a.activity_type, coalesce(a.roles, '{}'),
+               coalesce(array_agg(t.code) FILTER (WHERE t.code IS NOT NULL), '{}'), a.structured_at IS NOT NULL, a.body
+        FROM activities a JOIN documents d ON d.id = a.document_id
+        LEFT JOIN activity_topics at ON at.activity_id = a.id LEFT JOIN topics t ON t.id = at.topic_id
+        WHERE d.is_current GROUP BY d.file_path, a.id""").fetchall()
+    sig = defaultdict(list)
+    for aid, typ, q in conn.execute("SELECT activity_id, signal_type, evidence_quote FROM startup_signals "
+                                    "WHERE activity_id IS NOT NULL"):
+        sig[aid].append((typ, q))
+    return {(r[0], r[1]): {"id": r[2], "title": r[3], "type": r[4], "roles": set(r[5]), "topics": set(r[6]),
+                           "structured": r[7], "body": r[8], "signals": sig[r[2]]} for r in rows}
+
+
+def _meetings(conn):
+    out = {}
+    for mid, path, *secs in conn.execute(f"""
+            SELECT m.id, d.file_path, {', '.join('m.' + c for c in vocab.MEETING_SECTIONS.values())}
+            FROM meetings m JOIN documents d ON d.id = m.document_id WHERE d.is_current"""):
+        out[path] = {"id": mid, "text": "\n".join(s for s in secs if s), "pains": [], "signals": []}
+    by_id = {v["id"]: v for v in out.values()}
+    for mid, cat, q in conn.execute("SELECT meeting_id, category, quote FROM pain_points WHERE meeting_id IS NOT NULL"):
+        by_id[mid]["pains"].append((cat, q))
+    for mid, typ, q in conn.execute("SELECT meeting_id, signal_type, evidence_quote FROM startup_signals "
+                                    "WHERE meeting_id IS NOT NULL"):
+        by_id[mid]["signals"].append((typ, q))
+    return out
+
+
+def _surveys(conn):
+    out = {}
+    for rid, texts in conn.execute("SELECT response_id, free_texts FROM survey_responses"):
+        out[rid] = {"text": "\n".join(str(v) for v in texts.values()), "pains": []}
+    for rid, cat, q in conn.execute("""SELECT r.response_id, p.category, p.quote FROM pain_points p
+                                       JOIN survey_responses r ON r.id = p.survey_response_id"""):
+        out[rid]["pains"].append((cat, q))
+    return out
+
+
+def _notes(conn):
+    out = {}
+    for nid, content in conn.execute("SELECT id, content FROM staff_notes"):
+        out[squash(content)] = {"id": nid, "text": content, "pains": []}
+    by_id = {v["id"]: v for v in out.values()}
+    for nid, cat, q in conn.execute("SELECT staff_note_id, category, quote FROM pain_points WHERE staff_note_id IS NOT NULL"):
+        by_id[nid]["pains"].append((cat, q))
+    return out
+
+
+# ── 리포트 ──
+def evaluate(conn, labels_path, version):
+    labels_path = Path(labels_path)
+    L = json.loads(labels_path.read_text(encoding="utf-8"))
+    E = json.loads((labels_path.parent / "expected_stats.json").read_text(encoding="utf-8"))
+    acts, meets, survs, notes = _activities(conn), _meetings(conn), _surveys(conn), _notes(conn)
+    r = {"cases": defaultdict(list)}
+
+    # 활동: 유형, 분야, 역할
+    matched = [(g, acts[(g["doc"], g["page_no"])]) for g in L["activities"] if (g["doc"], g["page_no"]) in acts]
+    r["act_matched"], r["act_labels"], r["act_db"] = len(matched), len(L["activities"]), len(acts)
+    r["act_structured"] = sum(1 for _, p in matched if p["structured"])
+    r["type_acc"] = sum(1 for g, p in matched if p["type"] == g["llm"]["activity_type"]) / len(matched)
+    r["topic_exact"] = sum(1 for g, p in matched if p["topics"] == set(g["llm"]["topics"])) / len(matched)
+    per_topic = {}
+    for code in [c for c, in conn.execute("SELECT code FROM topics ORDER BY id")]:
+        tp = sum(1 for g, p in matched if code in p["topics"] and code in g["llm"]["topics"])
+        fp = sum(1 for g, p in matched if code in p["topics"] and code not in g["llm"]["topics"])
+        fn = sum(1 for g, p in matched if code not in p["topics"] and code in g["llm"]["topics"])
+        per_topic[code] = (tp, fp, fn, *prf(tp, fp, fn))
+    r["per_topic"] = per_topic
+    rtp = sum(len(p["roles"] & set(g["llm"]["roles"])) for g, p in matched)
+    rfp = sum(len(p["roles"] - set(g["llm"]["roles"])) for g, p in matched)
+    rfn = sum(len(set(g["llm"]["roles"]) - p["roles"]) for g, p in matched)
+    r["roles"] = (rtp, rfp, rfn, *prf(rtp, rfp, rfn))
+    for g, p in matched:
+        if p["topics"] != set(g["llm"]["topics"]):
+            r["cases"]["topic"].append(f"{g['doc']} p{g['page_no']} '{g['llm']['title_reference']}': "
+                                       f"정답 {sorted(g['llm']['topics'])} / 결과 {sorted(p['topics'])}")
+        if p["type"] != g["llm"]["activity_type"]:
+            r["cases"]["type"].append(f"{g['doc']} p{g['page_no']} '{g['llm']['title_reference']}': "
+                                      f"정답 {g['llm']['activity_type']} / 결과 {p['type']}")
+
+    # 창업 신호: (대상, 유형) 쌍
+    gold_sig, pred_sig = set(), set()
+    for g, p in matched:
+        gold_sig |= {(("act", g["doc"], g["page_no"]), s["type"]) for s in g["llm"]["startup_signals"]}
+        pred_sig |= {(("act", g["doc"], g["page_no"]), t) for t, _ in p["signals"]}
+    for m in L["meetings"]:
+        if m["doc"] in meets:
+            gold_sig |= {(("meet", m["doc"]), s["type"]) for s in m["startup_signals"]}
+            pred_sig |= {(("meet", m["doc"]), t) for t, _ in meets[m["doc"]]["signals"]}
+    tp, fp, fn = len(gold_sig & pred_sig), len(pred_sig - gold_sig), len(gold_sig - pred_sig)
+    r["signals"] = (tp, fp, fn, *prf(tp, fp, fn))
+    r["cases"]["signal_fp"] = sorted(f"{k[1]} {k[2] if len(k) > 2 else ''} {t}".strip() for k, t in pred_sig - gold_sig)
+    r["cases"]["signal_fn"] = sorted(f"{k[1]} {k[2] if len(k) > 2 else ''} {t}".strip() for k, t in gold_sig - pred_sig)
+    hn = E["startup_hard_negatives"]
+    hits = [h for h in hn if (h["doc"], h["page_no"]) in acts and acts[(h["doc"], h["page_no"])]["signals"]]
+    r["hard_neg"] = (len(hits), len(hn))
+    r["cases"]["hard_neg"] = [f"{h['doc']} p{h['page_no']} '{h['title']}': 붙인 신호 "
+                              f"{[t for t, _ in acts[(h['doc'], h['page_no'])]['signals']]} ({h['why']})" for h in hits]
+
+    # 애로사항: 출처별
+    sources = {
+        "회의록": [(meets[m["doc"]]["pains"], [(p["category"], p["quote"]) for p in m["pain_points"]], m["doc"])
+                for m in L["meetings"] if m["doc"] in meets],
+        "만족도": [(survs[s["response_id"]]["pains"], [(p["category"], p["quote"]) for p in s["pain_points"]],
+                 s["response_id"]) for s in L["survey_responses"] if s["response_id"] in survs],
+        "메모": [(notes[squash(n["content"])]["pains"], [(p["category"], p["quote"]) for p in n["pain_points"]],
+                n["note_id"]) for n in L["staff_notes"] if squash(n["content"]) in notes],
+    }
+    r["pain"] = {}
+    for src, rows in sources.items():
+        n_gold = n_pred = n_pair = n_cat = 0
+        for pred, gold, where in rows:
+            pairs, missed, extra = match_pains(gold, pred)
+            n_gold, n_pred, n_pair = n_gold + len(gold), n_pred + len(pred), n_pair + len(pairs)
+            n_cat += sum(1 for g, p in pairs if g[0] == p[0])
+            r["cases"]["pain"] += [f"[{src}] {where} 분류 틀림: 정답 {g[0]} / 결과 {p[0]} - {g[1][:50]}"
+                                   for g, p in pairs if g[0] != p[0]]
+            r["cases"]["pain"] += [f"[{src}] {where} 놓침 ({g[0]}): {g[1][:50]}" for g in missed]
+            r["cases"]["pain"] += [f"[{src}] {where} 정답에 없음 ({p[0]}): {p[1][:50]}" for p in extra]
+        r["pain"][src] = {"gold": n_gold, "pred": n_pred, "pairs": n_pair,
+                          "cat_acc": n_cat / n_pair if n_pair else None,
+                          "recall": n_pair / n_gold if n_gold else None,
+                          "precision": n_pair / n_pred if n_pred else None}
+
+    # 인용 유효율: 저장된 모든 인용이 원문에 있는가 (검증을 거쳤으므로 100% 여야 정상)
+    quotes = [(p["body"], q) for p in acts.values() for _, q in p["signals"]]
+    quotes += [(m["text"], q) for m in meets.values() for _, q in m["pains"] + m["signals"]]
+    quotes += [(s["text"], q) for s in survs.values() for _, q in s["pains"]]
+    quotes += [(n["text"], q) for n in notes.values() for _, q in n["pains"]]
+    ev = conn.execute("""SELECT count(*), count(*) FILTER (WHERE strpos(regexp_replace(body, '\\s+', '', 'g'),
+                                regexp_replace(evidence_quote, '\\s+', '', 'g')) > 0)
+                         FROM activities WHERE evidence_quote IS NOT NULL""").fetchone()
+    valid = sum(1 for text, q in quotes if quote_in(q, text)) + ev[1]
+    r["quotes"] = (valid, len(quotes) + ev[0])
+
+    # 호출 기록
+    runs = dict(conn.execute("""SELECT status, count(*) FROM (
+                                    SELECT DISTINCT ON (target_table, target_id) status FROM llm_runs
+                                    WHERE prompt_version = %s ORDER BY target_table, target_id, id DESC) last
+                                 GROUP BY 1""", (version,)).fetchall())
+    r["runs"] = runs
+    r["tokens"] = conn.execute("""SELECT coalesce(sum(input_tokens), 0), coalesce(sum(output_tokens), 0),
+                                         count(DISTINCT call_id) FROM llm_runs WHERE prompt_version = %s""",
+                               (version,)).fetchone()
+    r["models"] = [m for m, in conn.execute("SELECT DISTINCT model FROM llm_runs WHERE prompt_version = %s", (version,))]
+    r["invalid_list"] = [f"{t}#{i} {st}: {(e or '')[:150]}" for t, i, st, e in conn.execute(
+        """SELECT * FROM (SELECT DISTINCT ON (target_table, target_id) target_table, target_id, status, error
+                          FROM llm_runs WHERE prompt_version = %s ORDER BY target_table, target_id, id DESC) last
+           WHERE status <> 'ok' ORDER BY 1, 2""", (version,))]
+    r["survey_month_fallback"] = conn.execute("""
+        SELECT count(*) FROM pain_points p JOIN survey_responses s ON s.id = p.survey_response_id
+        LEFT JOIN programs g ON g.id = s.program_id WHERE g.ended_on IS NULL""").fetchone()[0]
+    return r
+
+
+def render_report(r, version, today) -> str:
+    topic_ok = r["topic_exact"] >= TOPIC_TARGET
+    hn_ok = r["hard_neg"][0] <= HARD_NEG_TARGET
+    sp, sr, sf = r["signals"][3:]
+    rp, rr, rf = r["roles"][3:]
+    lines = [
+        f"# 구조화 평가 리포트 ({version}, {today})", "",
+        f"- 모델: {', '.join(r['models']) or '-'}",
+        f"- 활동: 정답 {r['act_labels']}건 중 DB 현재 문서와 맞춘 {r['act_matched']}건 (구조화됨 {r['act_structured']}건), "
+        f"DB 현재 활동 {r['act_db']}건", "",
+        "## 요약", "",
+        "| 항목 | 값 | 목표 |", "|---|---|---|",
+        f"| 분야 집합 일치율 | {pct(r['topic_exact'])} | 90% 이상 {'(달성)' if topic_ok else '(미달)'} |",
+        f"| 활동 유형 정확도 | {pct(r['type_acc'])} | |",
+        f"| 역할 F1 (P / R) | {pct(rf)} ({pct(rp)} / {pct(rr)}) | |",
+        f"| 창업 신호 정밀도 / 재현율 | {pct(sp)} / {pct(sr)} (TP {r['signals'][0]}, FP {r['signals'][1]}, FN {r['signals'][2]}) | |",
+        f"| hard negative 오탐 | {r['hard_neg'][0]} / {r['hard_neg'][1]} | 0건 {'(달성)' if hn_ok else '(미달)'} |",
+    ]
+    for src, p in r["pain"].items():
+        lines.append(f"| 애로사항 분류 정확도 ({src}) | {pct(p['cat_acc'])} (짝 {p['pairs']}건, 재현율 {pct(p['recall'])}, "
+                     f"정밀도 {pct(p['precision'])}) | |")
+    v, n = r["quotes"]
+    lines += [
+        f"| 인용 유효율 | {pct(v / n if n else None)} ({v}/{n}) | 100% |",
+        "| 대상별 마지막 상태 (llm_runs) | " + ", ".join(f"{k} {c}" for k, c in sorted(r["runs"].items())) + " | |",
+        f"| 토큰 (입력 / 출력, 호출 {r['tokens'][2]}회) | {r['tokens'][0]:,} / {r['tokens'][1]:,} | |",
+        f"| 만족도 애로사항 중 문서 수집 월로 채운 건수 | {r['survey_month_fallback']} | (사업이 연결 안 됨) |", "",
+        "## 분야별 정밀도, 재현율", "", "| 분야 | TP | FP | FN | 정밀도 | 재현율 |", "|---|---|---|---|---|---|",
+    ]
+    lines += [f"| {c} | {tp} | {fp} | {fn} | {pct(p)} | {pct(rc)} |" for c, (tp, fp, fn, p, rc, _) in r["per_topic"].items()]
+
+    def section(title, items, limit=30):
+        if not items:
+            return []
+        return ["", f"## {title} ({len(items)}건)", ""] + [f"- {x}" for x in items[:limit]] + (
+            [f"- ... 외 {len(items) - limit}건"] if len(items) > limit else [])
+
+    if not topic_ok:
+        lines += section("분야 틀린 사례 (목표 미달)", r["cases"]["topic"])
+    if not hn_ok:
+        lines += section("hard negative 오탐 (목표 미달)", r["cases"]["hard_neg"])
+    lines += section("활동 유형 틀린 사례", r["cases"]["type"], 15)
+    lines += section("창업 신호 오탐 (정답에 없음)", r["cases"]["signal_fp"])
+    lines += section("창업 신호 놓침", r["cases"]["signal_fn"])
+    lines += section("애로사항 틀린 사례", r["cases"]["pain"])
+    lines += section("invalid / error 대상", r["invalid_list"])
+    return "\n".join(lines) + "\n"
+
+
+def write_report(conn, labels_path, version):
+    today = dt.date.today().isoformat()
+    r = evaluate(conn, labels_path, version)
+    text = render_report(r, version, today)
+    REPORT_DIR.mkdir(exist_ok=True)
+    path = REPORT_DIR / f"{version}_{today}.md"
+    path.write_text(text, encoding="utf-8")
+    summary = "\n".join(text.split("## 분야별")[0].splitlines()[2:])
+    return path, summary

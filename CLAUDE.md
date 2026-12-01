@@ -50,6 +50,7 @@ docker-compose.yml  PostgreSQL 16 + pgvector (서비스명 db, DB·유저 ssumat
 
 ```bash
 docker compose up -d                      # DB (빈 상태로 뜬다)
+git config core.hooksPath .githooks       # 처음 한 번: 커밋 전에 pytest -m "not slow" 실행 (실패하면 커밋 막힘)
 cd Backend && pip install -r requirements.txt pytest
 python -m alembic upgrade head            # 스키마 만들기·올리기 (alembic 명령이 PATH 에 없을 수 있음)
 python -m alembic downgrade -1            # 한 단계 되돌리기

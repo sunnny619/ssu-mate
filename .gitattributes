@@ -1,0 +1,2 @@
+# 훅 스크립트는 LF 고정 (CRLF 로 체크아웃되면 #!/bin/sh 가 깨진다)
+.githooks/* text eol=lf

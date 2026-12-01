@@ -42,6 +42,7 @@ docker-compose.yml  PostgreSQL 16 + pgvector (서비스명 db, DB·유저 ssumat
 - 파서를 고치면 tests/ 에 재현 테스트를 먼저 추가한다. `pytest -q` 가 항상 통과해야 한다.
 - 경로·접속 정보는 코드에 박지 않고 `.env` 에서 읽는다 (DATABASE_URL, DATA_DIR).
 - 한글 특수문자(‘ ’ “ ” 등)는 소스에서 `\u2018` 같은 이스케이프로 쓴다 (복사 중 곧은 따옴표로 바뀐 사고가 있었음).
+  `tests/test_source_hygiene.py` 가 parsers/, ingest/, structuring/ 의 문자열 리터럴을 검사한다 (주석, docstring 제외).
 - 주석·커밋 메시지는 한국어. 커밋은 작은 단위로, `feat(ingest): ...` 형식.
 - `samples/`, `storage/`, `.env` 는 절대 커밋하지 않는다. 커밋 전에 `git status` 로 확인한다.
 

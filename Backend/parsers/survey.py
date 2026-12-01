@@ -102,7 +102,7 @@ def extract(path: str, doc_type: str = DOC_TYPE) -> dict:
     cols = classify_columns(header, body)
     if not cols["scores"] and not cols["texts"]:
         return {"doc_type": DOC_TYPE, "records": [],
-                "failures": [{"page_no": None, "reason": f"점수·서술형 열을 찾지 못함: {header}"}]}
+                "failures": [{"page_no": None, "reason": f"점수\u00b7서술형 열을 찾지 못함: {header}"}]}
 
     # 척도 '5' 같은 열이 따로 있으면 그것을 쓴다
     scale_col = next((i for i, h in enumerate(header) if re.fullmatch(r"(scale|척도|만점)", h, re.I)), None)

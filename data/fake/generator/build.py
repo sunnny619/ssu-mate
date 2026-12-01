@@ -552,6 +552,9 @@ def main():
                      for key, rows in SURVEY.items() for rid, _, txt, cats in rows]
     note_labels = [{"note_id": a, "noted_on": b, "source_type": c, "content": d,
                     "pain_points": [{"category": x, "quote": d} for x in e]} for a, b, c, d, e in STAFF_NOTES]
+    # 정의(DEFINITIONS.md)에 맞춘 정답 수정: data_label_fixes.py (PDF 와 어긋나지 않게 정답을 쓸 때만 덮어씀)
+    import data_label_fixes
+    fix_rows = data_label_fixes.apply(labels_acts, labels_meet, survey_labels, note_labels)
     labels = {
         "_readme": ("가상 데이터의 정답. 파서 칸(page_no~body)은 파서 출력과 그대로 비교하고, "
                     "llm 아래 칸은 LLM 구조화 결과와 비교한다. 인용문은 마스킹 전 원문 기준."),
@@ -571,6 +574,7 @@ def main():
     ev = ROOT / "eval"
     ev.mkdir(exist_ok=True)
     (ev / "labels.json").write_text(json.dumps(labels, ensure_ascii=False, indent=2), encoding="utf-8")
+    (ev / "LABEL_CHANGES.md").write_text(data_label_fixes.changes_markdown(fix_rows), encoding="utf-8")
     if not LABELS_ONLY:
         (ev / "abstain_questions.json").write_text(json.dumps(
             [{"id": a, "question": b, "why_no_answer": c} for a, b, c in ABSTAIN_QUESTIONS],

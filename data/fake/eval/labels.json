@@ -1302,7 +1302,6 @@
           "web_app"
         ],
         "roles": [
-          "기획",
           "개발"
         ],
         "evidence_quote": "GitHub 풀 리퀘스트에 LLM이 리뷰 의견을 다는 'AI 코드리뷰 봇' 개발 시작함.",
@@ -1517,7 +1516,6 @@
           "web_app"
         ],
         "roles": [
-          "기획",
           "운영"
         ],
         "evidence_quote": "'생성형 AI로 캠퍼스 문제 해결'을 주제로 24시간 해커톤을 운영함.",
@@ -1597,9 +1595,7 @@
         "topics": [
           "startup"
         ],
-        "roles": [
-          "기획"
-        ],
+        "roles": [],
         "evidence_quote": "린 스타트업 방법론을 교재로 가설 검증 방법을 공부했습니다.",
         "startup_signals": []
       },
@@ -1653,9 +1649,7 @@
         "topics": [
           "startup"
         ],
-        "roles": [
-          "기획"
-        ],
+        "roles": [],
         "evidence_quote": "린 스타트업 스터디 2회차",
         "startup_signals": []
       },
@@ -1703,9 +1697,7 @@
         "topics": [
           "startup"
         ],
-        "roles": [
-          "기획"
-        ],
+        "roles": [],
         "evidence_quote": "린 스타트업 스터디 3회차",
         "startup_signals": []
       },
@@ -1730,9 +1722,7 @@
         "topics": [
           "startup"
         ],
-        "roles": [
-          "기획"
-        ],
+        "roles": [],
         "evidence_quote": "린 스타트업 스터디 4회차",
         "startup_signals": []
       },
@@ -1758,10 +1748,7 @@
           "startup",
           "web_app"
         ],
-        "roles": [
-          "기획",
-          "마케팅"
-        ],
+        "roles": [],
         "evidence_quote": "재학생 35명을 대상으로 고객 인터뷰를 진행했습니다.",
         "startup_signals": [
           {
@@ -1791,9 +1778,7 @@
         "topics": [
           "startup"
         ],
-        "roles": [
-          "기획"
-        ],
+        "roles": [],
         "evidence_quote": "고객 인터뷰 설계 방법과 MVP 개념을 다루고 스터디를 마쳤습니다.",
         "startup_signals": []
       },
@@ -1842,10 +1827,7 @@
           "startup",
           "web_app"
         ],
-        "roles": [
-          "기획",
-          "마케팅"
-        ],
+        "roles": [],
         "evidence_quote": "노코드 도구로 거래 게시판 시제품을 만들었습니다.",
         "startup_signals": []
       },
@@ -1899,7 +1881,7 @@
           "web_app"
         ],
         "roles": [
-          "기획"
+          "운영"
         ],
         "evidence_quote": "경진대회 심사위원으로부터 개발 역량을 갖춘 팀 구성이 필요하다는 피드백을 받았습니다.",
         "startup_signals": []
@@ -1925,10 +1907,7 @@
         "topics": [
           "startup"
         ],
-        "roles": [
-          "기획",
-          "마케팅"
-        ],
+        "roles": [],
         "evidence_quote": "지역 청년 창업 아이디어 경진대회에 '책다리'로 참가해 장려상을 받았습니다.",
         "startup_signals": [
           {
@@ -1959,10 +1938,7 @@
           "startup",
           "web_app"
         ],
-        "roles": [
-          "기획",
-          "마케팅"
-        ],
+        "roles": [],
         "evidence_quote": "여름방학 고객 인터뷰 집중 주간을 운영해 추가로 20명을 인터뷰했습니다.",
         "startup_signals": []
       },
@@ -1989,7 +1965,6 @@
           "web_app"
         ],
         "roles": [
-          "기획",
           "개발"
         ],
         "evidence_quote": "외부 프리랜서 개발자와 계약해 MVP 개발을 진행했습니다.",
@@ -2042,10 +2017,7 @@
           "startup",
           "web_app"
         ],
-        "roles": [
-          "기획",
-          "마케팅"
-        ],
+        "roles": [],
         "evidence_quote": "9월 1일 '책다리' 웹 서비스를 교내 학생 대상으로 정식 출시했습니다.",
         "startup_signals": [
           {
@@ -2130,7 +2102,6 @@
           "ai"
         ],
         "roles": [
-          "기획",
           "데이터"
         ],
         "evidence_quote": "거래 데이터를 바탕으로 적정 중고 가격을 추천하는 AI 기능을 실험했습니다.",
@@ -2162,9 +2133,7 @@
         "topics": [
           "startup"
         ],
-        "roles": [
-          "기획"
-        ],
+        "roles": [],
         "evidence_quote": "창업지원단 멘토링을 통해 플랫폼 거래 수수료 정책에 대한 조언을 받았습니다.",
         "startup_signals": [
           {
@@ -2196,17 +2165,9 @@
           "web_app",
           "ai"
         ],
-        "roles": [
-          "기획",
-          "마케팅"
-        ],
+        "roles": [],
         "evidence_quote": "사업자등록을 위해 공동대표 2명을 정하고 필요 서류를 준비하고 있습니다.",
-        "startup_signals": [
-          {
-            "type": "business_entity",
-            "evidence": "사업자등록을 위해 공동대표 2명을 정하고 필요 서류를 준비하고 있습니다."
-          }
-        ]
+        "startup_signals": []
       },
       "project": "G2",
       "note": null
@@ -2252,9 +2213,7 @@
         "topics": [
           "startup"
         ],
-        "roles": [
-          "기획"
-        ],
+        "roles": [],
         "evidence_quote": "창업지원단이 연 창업동아리 데모데이에서 '책다리'의 출시 성과를 발표했습니다.",
         "startup_signals": []
       },
@@ -2496,8 +2455,7 @@
           "security"
         ],
         "roles": [
-          "개발",
-          "운영"
+          "개발"
         ],
         "evidence_quote": "워게임 실습용 서버를 새로 구축 시작함.",
         "startup_signals": []
@@ -2547,8 +2505,7 @@
           "security"
         ],
         "roles": [
-          "개발",
-          "운영"
+          "개발"
         ],
         "evidence_quote": "클라우드 서버로 이전 완료함.",
         "startup_signals": []
@@ -2947,7 +2904,10 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "개발",
+          "데이터"
+        ],
         "evidence_quote": "신입 부원을 포함해 매주 금요일 딥러닝 기초 스터디를 진행했습니다.",
         "startup_signals": []
       },
@@ -2972,7 +2932,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "딥러닝 기초 스터디 2회차",
         "startup_signals": []
       },
@@ -3020,7 +2982,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "딥러닝 기초 스터디 3회차",
         "startup_signals": []
       },
@@ -3045,7 +3009,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "딥러닝 기초 스터디 4회차",
         "startup_signals": []
       },
@@ -3070,7 +3036,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "합성곱 신경망(CNN)과 순환 신경망(RNN)을 다뤘습니다.",
         "startup_signals": []
       },
@@ -3095,7 +3063,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "딥러닝 기초 스터디 2회차",
         "startup_signals": []
       },
@@ -3120,7 +3090,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "딥러닝 기초 스터디 3회차",
         "startup_signals": []
       },
@@ -3145,7 +3117,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "딥러닝 기초 스터디 4회차",
         "startup_signals": []
       },
@@ -3170,7 +3144,10 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "개발",
+          "데이터"
+        ],
         "evidence_quote": "트랜스포머와 어텐션 구조를 공부했습니다.",
         "startup_signals": []
       },
@@ -3225,7 +3202,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "딥러닝 기초 스터디 2회차",
         "startup_signals": []
       },
@@ -3250,7 +3229,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "딥러닝 기초 스터디 3회차",
         "startup_signals": []
       },
@@ -3275,7 +3256,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "딥러닝 기초 스터디 4회차",
         "startup_signals": []
       },
@@ -3300,7 +3283,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "딥러닝 기초 스터디 5회차",
         "startup_signals": []
       },
@@ -3327,8 +3312,7 @@
           "web_app"
         ],
         "roles": [
-          "개발",
-          "데이터"
+          "개발"
         ],
         "evidence_quote": "검색 결과를 바탕으로 답을 생성하는 수강도우미 1차 버전을 완성했습니다.",
         "startup_signals": []
@@ -3354,7 +3338,9 @@
         "topics": [
           "ai"
         ],
-        "roles": [],
+        "roles": [
+          "데이터"
+        ],
         "evidence_quote": "기말고사 전까지 총 14회의 딥러닝 기초 스터디를 마쳤습니다.",
         "startup_signals": []
       },
@@ -3460,8 +3446,7 @@
           "web_app"
         ],
         "roles": [
-          "개발",
-          "데이터"
+          "개발"
         ],
         "evidence_quote": "수강도우미를 학과 학생회와 함께 2학기 수강신청 기간에 시범 운영하기로 했습니다.",
         "startup_signals": []
@@ -3795,7 +3780,7 @@
       "body": "수강도우미 팀이 2026 교내 창업경진대회에 출전해 본선에 진출했습니다.\n본선 준비 과정에서 학과 단위 유료 구독 모델을 검토했습니다.",
       "llm": {
         "title_reference": "수강도우미 챗봇 프로젝트",
-        "activity_type": "project",
+        "activity_type": "competition",
         "topics": [
           "ai",
           "web_app"
@@ -4092,7 +4077,7 @@
       "body": "현직 디자이너인 졸업생 2명을 초청해 부원 포트폴리오 크리틱을 진행했습니다.",
       "llm": {
         "title_reference": "포트폴리오 크리틱",
-        "activity_type": "study",
+        "activity_type": "event",
         "topics": [
           "design"
         ],
@@ -4202,7 +4187,8 @@
           "ai"
         ],
         "roles": [
-          "디자인"
+          "디자인",
+          "운영"
         ],
         "evidence_quote": "이미지 생성 AI와 AI 기반 디자인 도구를 실습하는 워크숍을 열었습니다.",
         "startup_signals": []
@@ -4865,6 +4851,12 @@
           "section": "논의안건",
           "category": "people",
           "quote": "출시한 서비스를 유지보수할 개발 인력이 여전히 부족함"
+        },
+        {
+          "org": "growup",
+          "section": "단위보고",
+          "category": "people",
+          "quote": "개발 직군 지원자는 없음"
         }
       ],
       "startup_signals": [
@@ -4911,12 +4903,6 @@
           "section": "보고안건",
           "type": "real_users",
           "evidence": "'책다리' 누적 가입자 710명"
-        },
-        {
-          "org": "growup",
-          "section": "논의안건",
-          "type": "business_entity",
-          "evidence": "12월 중 사업자등록을 마치는 것을 목표로 공동대표 2명을 정함"
         }
       ]
     },
@@ -5032,7 +5018,7 @@
         {
           "org": "lockpick",
           "section": "논의안건",
-          "category": "tech",
+          "category": "mentoring",
           "quote": "새 실습 서버 구축에 기술 조언을 받을 곳이 없음"
         }
       ],
@@ -5215,7 +5201,7 @@
       "mentioned_month": null,
       "pain_points": [
         {
-          "category": "other",
+          "category": "promotion",
           "quote": "심사 기준을 미리 알려 주면 준비하기 더 좋을 것 같습니다."
         }
       ]
@@ -5383,7 +5369,7 @@
       "mentioned_month": null,
       "pain_points": [
         {
-          "category": "funding",
+          "category": "admin",
           "quote": "지원금 사용 가능 항목에 서버비가 없어 아쉬웠습니다."
         }
       ]
@@ -5489,7 +5475,7 @@
       "mentioned_month": null,
       "pain_points": [
         {
-          "category": "other",
+          "category": "mentoring",
           "quote": "1:1 상담 시간이 15분이라 짧았습니다."
         }
       ]
@@ -5690,7 +5676,7 @@
       "content": "연합회 대표자회의: 동아리 활동과 결과물에 생성형 AI를 써도 되는지 학교 기준을 묻는 문의가 있었음.",
       "pain_points": [
         {
-          "category": "other",
+          "category": "admin",
           "quote": "연합회 대표자회의: 동아리 활동과 결과물에 생성형 AI를 써도 되는지 학교 기준을 묻는 문의가 있었음."
         }
       ]

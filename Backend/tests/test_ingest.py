@@ -1,6 +1,6 @@
 """ingest 통합 테스트: 테스트 DB(ssumate_test)에 alembic upgrade head 후 data/fake 를 넣는다.
 
-- DB에 접속할 수 없으면 건너뛴다 (docker compose up -d 후 실행).
+- DB에 접속할 수 없으면 실패한다 (SSU_MATE_SKIP_DB_TESTS=1 일 때만 건너뜀). docker compose up -d 후 실행.
 - manifest: data/fake/manifest.csv (환경변수 INGEST_TEST_MANIFEST 로 바꿀 수 있음). 없으면 적재 테스트는 건너뛴다.
 - 사업 연결 규칙 단위 테스트는 manifest 없이 돈다 (트랜잭션 안에서 넣고 롤백).
 """
@@ -19,10 +19,12 @@ from alembic.config import Config  # noqa: E402
 from ingest import center, config  # noqa: E402
 from ingest.__main__ import main as cli  # noqa: E402
 from ingest.context import parse_program  # noqa: E402
+from conftest import db_unavailable  # noqa: E402
 
 BACKEND = Path(__file__).resolve().parents[1]
 FAKE = BACKEND.parent / "data" / "fake"
 TEST_DB = "ssumate_test"
+CONNECT_TIMEOUT = 5      # DB가 내려가 있으면 무한히 기다리지 않고 실패하게 (Docker 포트 프록시가 연결을 받아 둠)
 COUNT_TABLES = ["organizations", "organization_aliases", "documents", "activities", "meetings", "programs",
                 "program_documents", "participant_stats", "survey_responses", "staff_notes"]
 
@@ -34,14 +36,18 @@ def manifest_path() -> Path:
 # ── DB 준비 ──
 @pytest.fixture(scope="module")
 def db_url():
+    if not os.environ.get("DATABASE_URL"):
+        config.load_env()
+    if not os.environ.get("DATABASE_URL"):
+        db_unavailable("DATABASE_URL 이 없음")
     base = urlsplit(config.database_url())       # postgresql://user:pw@host:port/db (alembic 이 URL 형식만 받음)
     admin = urlunsplit(base._replace(path="/postgres"))
     try:
-        with psycopg.connect(admin, autocommit=True) as c:
+        with psycopg.connect(admin, autocommit=True, connect_timeout=CONNECT_TIMEOUT) as c:
             c.execute(f'DROP DATABASE IF EXISTS "{TEST_DB}" WITH (FORCE)')
             c.execute(f'CREATE DATABASE "{TEST_DB}"')
     except psycopg.OperationalError as e:
-        pytest.skip(f"DB 접속 불가: {e.__class__.__name__}")
+        db_unavailable(f"DB 접속 불가: {e.__class__.__name__}")
     url = urlunsplit(base._replace(path="/" + TEST_DB))
     old = os.environ.get("DATABASE_URL")
     os.environ["DATABASE_URL"] = url           # alembic env.py, ingest.config 모두 이 값을 먼저 쓴다
@@ -51,7 +57,7 @@ def db_url():
         os.environ.pop("DATABASE_URL", None)
     else:
         os.environ["DATABASE_URL"] = old
-    with psycopg.connect(admin, autocommit=True) as c:
+    with psycopg.connect(admin, autocommit=True, connect_timeout=CONNECT_TIMEOUT) as c:
         c.execute(f'DROP DATABASE IF EXISTS "{TEST_DB}" WITH (FORCE)')
 
 

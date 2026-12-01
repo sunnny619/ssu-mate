@@ -2,7 +2,7 @@
 
 개발 DB를 건드리지 않도록 같은 서버에 임시 DB(ssumate_test_xxxx)를 만들어 쓰고 끝나면 지운다.
 (downgrade base 는 public 의 테이블을 모두 지우므로 개발 DB에서 돌리면 안 된다)
-DB에 접속할 수 없으면 건너뛴다: docker compose up -d 후 실행.
+DB에 접속할 수 없으면 실패한다 (SSU_MATE_SKIP_DB_TESTS=1 일 때만 건너뜀). docker compose up -d 후 실행.
 """
 import os
 import uuid
@@ -19,6 +19,8 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
+
+from conftest import db_unavailable
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 for env_file in (BACKEND_DIR / ".env", BACKEND_DIR.parent / ".env"):
@@ -37,16 +39,17 @@ def _psycopg_url(url: str) -> str:
 def test_db_url():
     raw = os.environ.get("DATABASE_URL")
     if not raw:
-        pytest.skip("DATABASE_URL 이 없음")
+        db_unavailable("DATABASE_URL 이 없음")
     base = make_url(_psycopg_url(raw))
     name = f"ssumate_test_{uuid.uuid4().hex[:8]}"
-    admin = create_engine(base.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    admin = create_engine(base.set(database="postgres"), isolation_level="AUTOCOMMIT",
+                          connect_args={"connect_timeout": 5})   # DB가 내려가 있으면 무한히 기다리지 않게
     try:
         with admin.connect() as c:
             c.execute(text(f'CREATE DATABASE "{name}"'))
     except Exception as e:  # DB 서버가 떠 있지 않음
         admin.dispose()
-        pytest.skip(f"DB 접속 불가: {e.__class__.__name__}")
+        db_unavailable(f"DB 접속 불가: {e.__class__.__name__}")
     try:
         yield base.set(database=name).render_as_string(hide_password=False)
     finally:

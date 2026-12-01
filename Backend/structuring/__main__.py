@@ -25,14 +25,13 @@ def cmd_run(args) -> int:
     names = TARGET_ORDER if args.target == "all" else [args.target]
     client = None
     if not args.dry_run:
-        client = GeminiClient(on_retry=lambda code, d: print(f"  (API {code}, {d:.1f}초 후 다시 시도)"))
-        print(f"모델 {client.model}, 프롬프트 {PROMPT_VERSION}, 분당 {60 / client.limiter.interval:.0f}회 이하"
-              if client.limiter.interval else f"모델 {client.model}, 프롬프트 {PROMPT_VERSION}")
+        client = GeminiClient(on_retry=lambda code, d: print(f"  ({code}, {d:.1f}초 후 다시 시도)", flush=True))
+        rate = f", 분당 {60 / client.limiter.interval:.0f}회 이하" if client.limiter.interval else ""
+        print(f"모델 {client.model}, 프롬프트 {PROMPT_VERSION}{rate}, 요청 제한 시간 {client.timeout_s}초", flush=True)
     with connect() as conn:
-        runner = Runner(conn, client, redo=args.redo, dry_run=args.dry_run, show_first=args.show_first)
+        runner = Runner(conn, client, redo=args.redo, dry_run=args.dry_run, show_first=args.show_first,
+                        printer=lambda x: print(x, flush=True), live=True)
         s = runner.run(names, limit=args.limit)
-    for line in s.lines:
-        print(line)
     print(f"\n처리 {s.done}건, 건너뜀 {s.skipped}건 (이미 처리), 검수됨 {s.protected}건, 거부 {s.refused}건, "
           f"invalid {s.invalid}건, error {s.error}건")
     print(f"호출 {s.calls}회, 토큰 입력 {s.input_tokens:,} / 출력 {s.output_tokens:,} (출력은 생각 토큰 포함)"

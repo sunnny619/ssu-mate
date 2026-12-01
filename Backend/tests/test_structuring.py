@@ -303,6 +303,24 @@ def test_call_with_retry_backoff():
         call_with_retry(bad_request, RateLimiter(0), sleep=sleeps.append)
 
 
+def test_timeout_is_retried():
+    class ReadTimeout(Exception):
+        pass
+    sleeps, n = [], {"i": 0}
+
+    def slow():
+        n["i"] += 1
+        if n["i"] == 1:
+            raise ReadTimeout("timed out")
+        return "ok"
+    assert call_with_retry(slow, RateLimiter(0), sleep=sleeps.append) == "ok" and len(sleeps) == 1
+
+    def boom():
+        raise KeyError("버그는 다시 시도하지 않는다")
+    with pytest.raises(KeyError):
+        call_with_retry(boom, RateLimiter(0), sleep=sleeps.append)
+
+
 def test_rate_limiter_spacing():
     t, slept = [0.0], []
     lim = RateLimiter(10, clock=lambda: t[0], sleep=lambda d: (slept.append(d), t.__setitem__(0, t[0] + d)))

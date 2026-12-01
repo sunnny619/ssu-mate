@@ -48,10 +48,11 @@ def input_hash(system: str, payload: dict) -> str:
 
 class Runner:
     def __init__(self, conn, client, version=PROMPT_VERSION, redo=False, dry_run=False, show_first=False,
-                 printer=print):
+                 printer=print, live=False):
         self.conn, self.client, self.version = conn, client, version
         self.redo, self.dry_run, self.show_first = redo, dry_run, show_first
         self.print = printer
+        self.live = live                                  # True 면 진행 줄을 바로 출력 (긴 실행에서 멈췄는지 보이게)
         self.taxonomy = load_taxonomy(conn)
         self.stats = Stats()
         self._shown = False
@@ -70,7 +71,7 @@ class Runner:
             reason = safety.refuse_reason(it.pii_masked, it.file_path)
             if reason:
                 self.stats.refused += 1
-                self.stats.lines.append(f"[거부] {t.table}#{it.target_id}: {reason}")
+                self._log(f"[거부] {t.table}#{it.target_id}: {reason}")
                 continue
             if not self.redo and self._already_ok(t, it):
                 self.stats.skipped += 1
@@ -78,7 +79,7 @@ class Runner:
             reason = t.protected(self.conn, it)
             if reason:
                 self.stats.protected += 1
-                self.stats.lines.append(f"[검수됨, 건너뜀] {t.table}#{it.target_id}: {reason}")
+                self._log(f"[검수됨, 건너뜀] {t.table}#{it.target_id}: {reason}")
                 continue
             todo.append(it)
         if limit is not None:
@@ -96,7 +97,7 @@ class Runner:
     def run_unit(self, t, system, items):
         user = json.dumps(t.build_input(items), ensure_ascii=False, indent=1, default=str)
         if self.dry_run:
-            self.stats.lines.append(f"[dry-run] {t.label} {len(items)}건 (입력 {len(user)}자)")
+            self._log(f"[dry-run] {t.label} {len(items)}건 (입력 {len(user)}자)")
             self._show(system, user, None)
             return
         call_id = uuid.uuid4()
@@ -176,11 +177,11 @@ class Runner:
             status, errors, summary = "invalid", [msg], ""
         if status == "ok":
             self.stats.done += 1
-            self.stats.lines.append(f"[처리] {t.table}#{it.target_id}: {summary}"
+            self._log(f"[처리] {t.table}#{it.target_id}: {summary}"
                                     + (" (다시 요청 후 통과)" if attempts > 1 else ""))
         else:
             self.stats.invalid += 1
-            self.stats.lines.append(f"[invalid] {t.table}#{it.target_id}: " + "; ".join(errors)[:300])
+            self._log(f"[invalid] {t.table}#{it.target_id}: " + "; ".join(errors)[:300])
 
     def _record_all(self, t, items, call_id, status, error, out, attempts, model, tokens):
         for n, it in enumerate(items):
@@ -188,7 +189,7 @@ class Runner:
                 self._insert_run(t, it, call_id, status, error, out, attempts, model,
                                  tokens if n == 0 else [None, None])
             self.stats.error += 1
-            self.stats.lines.append(f"[error] {t.table}#{it.target_id}: {error[:200]}")
+            self._log(f"[error] {t.table}#{it.target_id}: {error[:200]}")
 
     def _insert_run(self, t, it, call_id, status, error, out, attempts, model, tokens):
         self.conn.execute(
@@ -197,6 +198,11 @@ class Runner:
                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
             (call_id, t.table, it.target_id, self.version, model, it.extra["hash"], status, error,
              Jsonb(out) if out is not None else None, attempts, tokens[0], tokens[1]))
+
+    def _log(self, line):
+        self.stats.lines.append(line)
+        if self.live:
+            self.print(line)
 
     def _show(self, system, user, raw):
         if self.show_first and not self._shown:

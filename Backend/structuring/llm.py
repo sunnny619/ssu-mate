@@ -17,6 +17,9 @@ temperature 는 설정하지 않는다. https://ai.google.dev/gemini-api/docs/ge
   결과를 일정하게 하려면 시스템 지시에 규칙을 구체적으로 쓴다 (같은 문서의 권고).
 
 재시도는 SDK 의 HttpRetryOptions 대신 여기서 직접 한다: 문서에 필드 이름만 있고 동작·기본값 설명이 없어서.
+요청 제한 시간: types.HttpOptions(timeout=<밀리초>) (SDK 필드 설명 "Timeout for the request in milliseconds").
+  제한 시간이 없으면 응답 없는 요청에서 무한히 멈춘다 (2026-12-01 시험 실행에서 9분 넘게 멈춘 일이 있었음).
+  제한 시간 초과, 연결 오류도 429, 5xx 처럼 다시 시도한다.
 """
 import json
 import os
@@ -27,6 +30,14 @@ from dataclasses import dataclass
 from ingest import config
 
 RETRY_CODES = {429, 500, 502, 503, 504}
+DEFAULT_TIMEOUT_S = 120
+
+
+def _transient(e) -> bool:
+    """APIError 가 아닌 전송 오류 중 다시 시도할 것: 제한 시간 초과, 연결 실패 (httpx 계열 예외 이름으로 판단)."""
+    name = type(e).__name__
+    return name.endswith("Timeout") or name.endswith("TimeoutException") or name in ("ConnectError", "ReadError",
+                                                                                   "RemoteProtocolError")
 
 
 @dataclass
@@ -69,16 +80,23 @@ def call_with_retry(fn, limiter: RateLimiter, attempts=5, base_delay=2.0, sleep=
             code = getattr(e, "code", None)
             if code not in RETRY_CODES or i == attempts - 1:
                 raise LLMCallError(f"API 오류 {code}: {getattr(e, 'message', None) or e}") from e
-            delay = base_delay * (2 ** i) + random.uniform(0, 1)
-            if on_retry:
-                on_retry(code, delay)
-            sleep(delay)
+        except Exception as e:
+            if not _transient(e):
+                raise
+            code = type(e).__name__
+            if i == attempts - 1:
+                raise LLMCallError(f"전송 오류 {code}: {e}") from e
+        delay = base_delay * (2 ** i) + random.uniform(0, 1)
+        if on_retry:
+            on_retry(code, delay)
+        sleep(delay)
     raise LLMCallError("재시도 횟수 초과")
 
 
 class GeminiClient:
-    def __init__(self, model=None, rpm=None, api_key=None, on_retry=None):
+    def __init__(self, model=None, rpm=None, api_key=None, on_retry=None, timeout_s=None):
         from google import genai
+        from google.genai import types
 
         config.load_env()
         self.model = model or os.environ.get("GEMINI_MODEL", "").split("#")[0].strip()
@@ -89,7 +107,10 @@ class GeminiClient:
             raise SystemExit("GEMINI_API_KEY 가 없습니다 (.env)")
         rpm = rpm if rpm is not None else int(os.environ.get("LLM_RPM", "10").split("#")[0].strip() or 10)
         self.limiter = RateLimiter(rpm)
-        self.client = genai.Client(api_key=key)     # 키를 명시: GOOGLE_API_KEY 가 따로 있어도 그쪽이 쓰이지 않게
+        timeout_s = timeout_s or int(os.environ.get("LLM_TIMEOUT_S", str(DEFAULT_TIMEOUT_S)).split("#")[0].strip())
+        self.timeout_s = timeout_s
+        # 키를 명시: GOOGLE_API_KEY 가 따로 있어도 그쪽이 쓰이지 않게
+        self.client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=timeout_s * 1000))
         self.on_retry = on_retry
 
     def generate(self, system: str, user: str, schema: dict) -> LLMResult:

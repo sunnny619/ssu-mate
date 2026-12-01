@@ -63,7 +63,11 @@ def parse_date(raw: str):
     end = start
     if len(pairs) > 1:
         m2, d2 = pairs[1]
-        end = f"{year}-{int(m2):02d}-{int(d2):02d}"
+        # '2025년 12월 29일 ~ 1월 3일' 처럼 해를 넘기면 종료 연도 +1
+        # (종료 쪽에 연도가 따로 적혀 있으면 그 연도를 쓴다)
+        years = re.findall(r"(\d{4})\s*년", raw)
+        end_year = int(years[1]) if len(years) > 1 else (year + 1 if int(m2) < int(m1) else year)
+        end = f"{end_year}-{int(m2):02d}-{int(d2):02d}"
     return start, end, f"{year}{int(m1):02d}"
 
 
@@ -99,6 +103,48 @@ def parse_club_name(raw: str):
         return None
     m = re.search(r"동아리\s*명\s*[:：]\s*(.+)", raw)
     return m.group(1).strip() if m else None
+
+
+BODY_LABEL = re.compile(r"활\s*동\s*내\s*용")
+ATTACH_LABEL = re.compile(r"자\s*료\s*첨\s*부")
+
+
+def body_from_text(page):
+    """활동 내용 행이 다음 페이지로 잘리면 표 인식에서 빠진다. 페이지 텍스트에서 '활동 내용' 뒤를 읽는다."""
+    text = page.extract_text() or ""
+    m = BODY_LABEL.search(text)
+    if not m:
+        return None
+    rest = text[m.end():]
+    a = ATTACH_LABEL.search(rest)
+    rest = rest[:a.start()] if a else rest
+    return clean_text(BODY_LABEL.sub("", rest).strip())
+
+
+def read_continuation(page):
+    """앞 페이지의 표가 넘어온 페이지인지 본다.
+    표 맨 위 행들이 라벨 없이 내용만 있으면 앞 페이지 본문의 이어지는 부분으로 보고 그 글을 돌려준다.
+    (뒤에 '자료 첨부' 같은 라벨 행이 붙어 있어도 된다)"""
+    tables = page.extract_tables()
+    if not tables:
+        return None
+    parts = []
+    for row in tables[0]:
+        if not row:
+            continue
+        if norm_label(row[0]):          # 라벨 행을 만나면 이어지는 부분 끝
+            break
+        v = (row[1] if len(row) > 1 else None) or ""
+        if v.strip():
+            parts.append(v)
+    if parts:
+        return "\n".join(parts).strip()
+    # 잘린 행은 표로 잡히지 않는다: 새 보고서 페이지가 아니면 '자료 첨부' 앞까지가 이어지는 본문
+    text = page.extract_text() or ""
+    if not text.strip() or norm_label(text.split("\n", 1)[0]).endswith("활동보고서"):
+        return None
+    a = ATTACH_LABEL.search(text)
+    return (text[:a.start()] if a else text).strip() or None
 
 
 def iter_pages(pdf_path):

@@ -4,7 +4,7 @@ PDF 1개 = 활동 여러 건 (페이지마다 1건)
 """
 from .base import (
     read_table, parse_date, parse_participants,
-    clean_text, parse_club_name, iter_pages, EMPTY,
+    clean_text, parse_club_name, iter_pages, read_continuation, body_from_text, EMPTY,
 )
 
 DOC_TYPE = "activity_report"
@@ -26,6 +26,9 @@ def parse_page(page, page_no: int):
     # 일시가 없으면 활동보고서 페이지가 아니다
     if "_date" not in f:
         return None
+
+    if not (f.get("activity_body") or "").strip():
+        f["activity_body"] = body_from_text(page) or ""     # 페이지에서 잘린 행 대비
 
     start, end, ym = parse_date(f.get("_date"))
     participant_raw = (f.get("_participant") or "").strip() or None
@@ -63,7 +66,17 @@ def extract(pdf_path: str) -> dict:
             continue
 
         if r is None:
+            # 활동 내용이 길어 다음 페이지로 넘어간 경우: 실패가 아니라 앞 레코드에 이어 붙인다
+            cont = read_continuation(page)
+            prev = records[-1] if records else None
+            if cont and prev and prev["page_no"] + 1 + prev["_meta"].get("extra_pages", 0) == page_no:
+                prev["activity_body"] = clean_text((prev["activity_body"] or "") + "\n" + cont)
+                prev["_meta"]["extra_pages"] = prev["_meta"].get("extra_pages", 0) + 1
+                continue
             failures.append({"page_no": page_no, "reason": "일시 항목을 찾지 못함"})
+        elif not r["activity_date"]:
+            failures.append({"page_no": page_no,
+                             "reason": f"일시를 읽지 못함 (빈 칸 또는 형식 오류: {r['_meta']['date_raw']!r})"})
         elif not r["activity_body"]:
             failures.append({"page_no": page_no, "reason": "활동 내용이 비어 있음"})
         else:

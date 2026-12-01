@@ -16,6 +16,7 @@ from alembic.config import Config
 
 from conftest import db_unavailable
 from ingest import config
+from structuring import PROMPT_VERSION
 from structuring import llm as llm_mod
 from structuring import prompts, safety, vocab
 from structuring.llm import LLMCallError, LLMResult, RateLimiter, call_with_retry
@@ -136,7 +137,7 @@ def test_activity_written_with_model_version(conn):
     assert (s.done, s.invalid, s.calls) == (2, 0, 1)
     row = conn.execute("SELECT activity_type, roles, extraction_model, prompt_version, structured_at IS NOT NULL "
                        "FROM activities WHERE id = 1").fetchone()
-    assert row == ("project", ["개발", "기획"], "fake-model-001", "v1", True)    # 응답의 모델 버전을 저장
+    assert row == ("project", ["개발", "기획"], "fake-model-001", PROMPT_VERSION, True)    # 응답의 모델 버전을 저장
     assert q(conn, "SELECT count(*) FROM activity_topics WHERE activity_id = 1") == 1
     assert q(conn, "SELECT signal_month::text FROM startup_signals WHERE activity_id = 1") == "2030-05-01"
     # 묶음 호출: llm_runs 는 대상마다 1행, 토큰은 첫 행에만
@@ -265,17 +266,17 @@ def test_consecutive_api_errors_stop_run(conn):
 
 
 def test_new_prompt_version_replaces_only_auto(conn, monkeypatch):
-    run(conn, FakeClient(GOOD_ACT))
-    conn.execute("UPDATE activities SET review_status = 'verified' WHERE id = 2")
     real_render = prompts.render
-    monkeypatch.setattr(prompts, "render", lambda v, n, t: real_render("v1", n, t) + "\n(v2 변경)")
+    monkeypatch.setattr(prompts, "render", lambda v, n, t: real_render("v1", n, t) + f"\n({v})")
+    run(conn, FakeClient(GOOD_ACT), version="v-first")
+    conn.execute("UPDATE activities SET review_status = 'verified' WHERE id = 2")
     v2 = {"pages": [page(1, topics=["ai", "web_app"], startup_signals=[])]}
-    s = run(conn, FakeClient(v2), version="v2")
+    s = run(conn, FakeClient(v2), version="v-next")
     assert s.done == 1 and s.protected == 1
-    assert q(conn, "SELECT prompt_version FROM activities WHERE id = 1") == "v2"
+    assert q(conn, "SELECT prompt_version FROM activities WHERE id = 1") == "v-next"
     assert q(conn, "SELECT count(*) FROM activity_topics WHERE activity_id = 1") == 2
     assert q(conn, "SELECT count(*) FROM startup_signals WHERE activity_id = 1") == 0      # v1 auto 결과는 교체됨
-    assert q(conn, "SELECT prompt_version FROM activities WHERE id = 2") == "v1"          # 검수된 행은 그대로
+    assert q(conn, "SELECT prompt_version FROM activities WHERE id = 2") == "v-first"     # 검수된 행은 그대로
 
 
 # ── 안전 ──
@@ -466,14 +467,14 @@ def test_eval_report_runs(conn, tmp_path, monkeypatch):
     (tmp_path / "expected_stats.json").write_text(json.dumps({"startup_hard_negatives": [
         {"doc": "club_union/a.pdf", "page_no": 1, "title": "t", "why": "시험"}]}), encoding="utf-8")
     monkeypatch.setattr(evaluate, "REPORT_DIR", tmp_path / "reports")
-    path, summary = evaluate.write_report(conn, tmp_path / "labels.json", "v1")
+    path, summary = evaluate.write_report(conn, tmp_path / "labels.json", PROMPT_VERSION)
     text = path.read_text(encoding="utf-8")
     assert "| 분야 집합 일치율 | 100.0% |" in text
     assert "| hard negative 오탐 | 1 / 1 |" in text and "hard negative 오탐 (목표 미달)" in text   # 일부러 오탐 1건
 
     # --tag, 예측 JSON, compare: b 의 분야를 하나 틀리게 바꾸면 'a만 맞힘' 으로 잡힌다
-    path, _ = evaluate.write_report(conn, tmp_path / "labels.json", "v1", tag="a", model="fake")
-    assert path.name.startswith("v1_a_") and path.with_suffix(".json").exists()
+    path, _ = evaluate.write_report(conn, tmp_path / "labels.json", PROMPT_VERSION, tag="a", model="fake")
+    assert path.name.startswith(f"{PROMPT_VERSION}_a_") and path.with_suffix(".json").exists()
     a = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
     assert a["models"] == ["fake-model-001"] and a["summary"]["호출 수"] == 1
     b = json.loads(json.dumps(a))
@@ -487,7 +488,7 @@ def test_eval_report_runs(conn, tmp_path, monkeypatch):
     assert "| 분야 | 1 | 0 |" in text and "**a만 맞힘**" in text and "원문: 교내 중고 교재" in text
     assert "| 분야 집합 일치율 | 100.0% | 100.0% |" in head          # 요약 지표는 각 json 의 summary
     # 다른 모델로 거르면 집계가 비어 있다
-    path2, _ = evaluate.write_report(conn, tmp_path / "labels.json", "v1", tag="none", model="other")
+    path2, _ = evaluate.write_report(conn, tmp_path / "labels.json", PROMPT_VERSION, tag="none", model="other")
     assert json.loads(path2.with_suffix(".json").read_text(encoding="utf-8"))["summary"]["호출 수"] == 0
 
 

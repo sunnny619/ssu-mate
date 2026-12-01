@@ -56,7 +56,7 @@ def input_hash(model: str, system: str, payload: dict) -> str:
 
 class Runner:
     def __init__(self, conn, client, version=PROMPT_VERSION, redo=False, dry_run=False, show_first=False,
-                 printer=print, live=False, max_errors=3):
+                 printer=print, live=False, max_errors=3, run_label=None):
         self.conn, self.client, self.version = conn, client, version
         self.redo, self.dry_run, self.show_first = redo, dry_run, show_first
         self.print = printer
@@ -64,6 +64,7 @@ class Runner:
         self.taxonomy = load_taxonomy(conn)
         self.model_id = getattr(client, "model", None) or "dry-run"     # 해시에 넣는 요청 모델 ID
         self.max_errors, self._errors_in_row = max_errors, 0
+        self.run_label = run_label                        # 반복 실행의 회차 (llm_runs.run_label)
         self.stats = Stats()
         self._shown = False
 
@@ -148,7 +149,8 @@ class Runner:
                 raw2 = call(retry_user, bad)
                 outs2, errors2 = self._check(t, bad, raw2)
                 for it in bad:
-                    outs[it.target_id], errors[it.target_id] = outs2[it.target_id], errors2[it.target_id]
+                    # 다시 요청한 답이 JSON 이 아니거나 형식이 틀리면 outs2 에 대상이 없다 (errors2 에는 있다)
+                    outs[it.target_id], errors[it.target_id] = outs2.get(it.target_id), errors2[it.target_id]
                     attempts[it.target_id] = 2
             except LLMCallError as e:
                 for it in bad:
@@ -210,10 +212,10 @@ class Runner:
     def _insert_run(self, t, it, call_id, status, error, out, attempts, model, tokens):
         self.conn.execute(
             """INSERT INTO llm_runs (call_id, target_table, target_id, prompt_version, model, input_hash, status, error,
-                                     output, attempts, input_tokens, output_tokens)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                                     output, attempts, input_tokens, output_tokens, run_label)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
             (call_id, t.table, it.target_id, self.version, model, it.extra["hash"], status, error,
-             Jsonb(out) if out is not None else None, attempts, tokens[0], tokens[1]))
+             Jsonb(out) if out is not None else None, attempts, tokens[0], tokens[1], self.run_label))
 
     def _log(self, line):
         self.stats.lines.append(line)

@@ -196,6 +196,13 @@ def test_meeting_written(conn):
     assert q(conn, "SELECT count(*) FROM startup_signals WHERE meeting_id = 1") == 1
 
 
+def test_retry_answer_not_json_is_invalid_not_crash(conn):
+    """다시 요청한 답도 JSON 이 아니면 그 대상만 invalid (예전에는 KeyError 로 실행 전체가 멈춤)."""
+    s = run(conn, FakeClient({"pages": [page(1, topics=["blockchain"]), page(2)]}, "JSON 아님"))
+    assert (s.done, s.invalid) == (1, 1)
+    assert q(conn, "SELECT status FROM llm_runs WHERE target_id = 1") == "invalid"
+
+
 def test_bad_json_retried(conn):
     s = run(conn, FakeClient("이건 JSON 이 아님", GOOD_ACT))
     assert s.done == 2 and s.calls == 2
@@ -490,6 +497,54 @@ def test_eval_report_runs(conn, tmp_path, monkeypatch):
     # 다른 모델로 거르면 집계가 비어 있다
     path2, _ = evaluate.write_report(conn, tmp_path / "labels.json", PROMPT_VERSION, tag="none", model="other")
     assert json.loads(path2.with_suffix(".json").read_text(encoding="utf-8"))["summary"]["호출 수"] == 0
+
+
+# ── 반복 실행 (--repeat) ──
+def test_repeat_aggregates_and_unstable_cases(conn, tmp_path, monkeypatch):
+    """회차마다 다른 답: run_label 로 구분, 지표 평균·최소·최대, 흔들린 사례, 판단 기준."""
+    from structuring import evaluate, repeat
+    labels = {"taxonomy": {"topics": ["ai", "web_app"]},
+              "activities": [{"doc": "club_union/a.pdf", "page_no": 1, "llm": {
+                  "title_reference": "교재 거래", "activity_type": "project", "topics": ["web_app"], "roles": ["기획", "개발"],
+                  "startup_signals": [{"type": "launch"}]}}],
+              "meetings": [], "survey_responses": [], "staff_notes": []}
+    (tmp_path / "labels.json").write_text(json.dumps(labels, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "expected_stats.json").write_text(json.dumps({"startup_hard_negatives": []}), encoding="utf-8")
+    monkeypatch.setattr(evaluate, "REPORT_DIR", tmp_path / "reports")
+    other = {"pages": [page(1, topics=["ai", "web_app"]), page(2)]}         # 2회차만 분야가 다름
+    rest = [{"pain_points": [], "startup_signals": []}, {"pain_points": []}, {"pain_points": []}, {"pain_points": []}]
+    client = FakeClient(GOOD_ACT, *rest, other, *rest)
+    res = repeat.run_repeat(conn, client, PROMPT_VERSION, 2, [("new", str(tmp_path / "labels.json"))], tag="t",
+                            printer=lambda x: None)
+    labels_in_db = [r for r, in conn.execute("SELECT DISTINCT run_label FROM llm_runs ORDER BY 1")]
+    assert labels_in_db == [r["label"] for r in res["runs"]] and labels_in_db[0].endswith("-r1")
+    topic = res["aggregate"]["new"]["분야 집합 일치율"]
+    assert topic["values"] == [1.0, 0.0] and topic["mean"] == 0.5 and (topic["min"], topic["max"]) == (0.0, 1.0)
+    assert ("활동 club_union/a.pdf#1", "topics", [["web_app"], ["ai", "web_app"]]) in res["unstable"]
+    assert repeat.verdict(res["aggregate"]["new"]) == (False, True)      # 평균 50% 미달, hard negative 0건
+    path = repeat.write_repeat(res)
+    text = path.read_text(encoding="utf-8")
+    assert "| 분야 집합 일치율 | 50.0% (0.0%~100.0%) | 100.0% | 0.0% |" in text
+    assert "### topics (1건)" in text and path.with_suffix(".json").exists()
+    # 비교표
+    out, table = repeat.write_table([("A", str(path.with_suffix(".json")), "new")], out=tmp_path / "t.md")
+    assert "| 분야 집합 일치율 | 50.0% (0.0%~100.0%) |" in table and "미달 / 달성" in table
+
+
+def test_seed_is_passed_only_when_set():
+    sent = []
+
+    class Models:
+        def generate_content(self, model, contents, config):
+            sent.append(config.seed)
+            raise llm_mod.LLMCallError("stop")
+    c = llm_mod.GeminiClient(model="m", rpm=0, api_key="dummy-key-no-network")
+    c.client = type("C", (), {"models": Models()})()
+    for seed in (None, 42):
+        c.seed = seed
+        with pytest.raises(llm_mod.LLMCallError):
+            c.generate("s", "u", {"type": "object"})
+    assert sent == [None, 42]
 
 
 # ── 실제 API (RUN_LLM_TESTS=1 일 때만) ──

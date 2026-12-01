@@ -11,6 +11,11 @@ google-genai SDK (google-genai 3.6.1 에서 확인). 2026-12-01 에 확인한 �
   - 모델: https://ai.google.dev/gemini-api/docs/models  (-latest 별칭은 예고 후 바뀜 -> 고정 ID 를 쓴다)
   - 속도 제한: https://ai.google.dev/gemini-api/docs/rate-limits  (한도 초과 시 오류, "Wait and retry")
 
+seed: GenerateContentConfig.seed 가 있다 (SDK 설명: "the model makes a best effort to provide the same response
+  for repeated requests. By default, a random number is used."). API 레퍼런스(ai.google.dev/api/generate-content):
+  "Seed used in decoding. If not set, the request uses a randomly generated seed." Gemini 3.x 에서 무시되는지는
+  문서에 없다. 기본은 쓰지 않고, eval 에서만 --seed 로 고정할 수 있다.
+
 temperature 는 설정하지 않는다. https://ai.google.dev/gemini-api/docs/gemini-3 (Gemini 3.6 변경 사항):
   "temperature, top_p, and top_k are deprecated and ignored. In future model generations, supplying these
   parameters returns an HTTP 400 error." Gemini 3.6 Flash 이후 모든 모델에 적용된다 (3.8 Flash 포함).
@@ -101,7 +106,7 @@ def call_with_retry(fn, limiter: RateLimiter, attempts=5, base_delay=2.0, sleep=
 
 
 class GeminiClient:
-    def __init__(self, model=None, rpm=None, api_key=None, on_retry=None, timeout_s=None):
+    def __init__(self, model=None, rpm=None, api_key=None, on_retry=None, timeout_s=None, seed=None):
         from google import genai
         from google.genai import types
 
@@ -121,12 +126,13 @@ class GeminiClient:
             timeout=timeout_s * 1000,
             retry_options=types.HttpRetryOptions(attempts=1)))     # SDK 재시도 끔: call_with_retry 한 곳에서만
         self.on_retry = on_retry
+        self.seed = seed                    # None 이면 보내지 않음 (실행마다 무작위)
 
     def generate(self, system: str, user: str, schema: dict) -> LLMResult:
         from google.genai import types
 
         cfg = types.GenerateContentConfig(system_instruction=system, response_mime_type="application/json",
-                                          response_json_schema=schema)
+                                          response_json_schema=schema, seed=self.seed)
         resp = call_with_retry(
             lambda: self.client.models.generate_content(model=self.model, contents=user, config=cfg),
             self.limiter, on_retry=self.on_retry)

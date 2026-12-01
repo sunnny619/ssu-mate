@@ -52,35 +52,40 @@ def pct(x):
     return "-" if x is None else f"{x * 100:.1f}%"
 
 
-# ── DB 읽기 ──
+# ── 예측 읽기: DB 또는 저장된 예측 JSON → 같은 모양 ──
+#   acts[(doc, page)] = {title, type, roles(set), topics(set), structured, body, evidence, signals[(type, quote)]}
+#   meets[doc] = {text, pains[(cat, quote)], signals[(type, quote)]}, survs[response_id], notes[squash(content)]
+#   현재 버전 문서 전체를 읽고, 대조 범위(EVAL_PREFIX)는 score() 에서 거른다.
 def _activities(conn):
     rows = conn.execute("""
         SELECT d.file_path, a.source_page, a.id, a.title, a.activity_type, coalesce(a.roles, '{}'),
-               coalesce(array_agg(t.code) FILTER (WHERE t.code IS NOT NULL), '{}'), a.structured_at IS NOT NULL, a.body
+               coalesce(array_agg(t.code) FILTER (WHERE t.code IS NOT NULL), '{}'), a.structured_at IS NOT NULL,
+               a.body, a.evidence_quote
         FROM activities a JOIN documents d ON d.id = a.document_id
         LEFT JOIN activity_topics at ON at.activity_id = a.id LEFT JOIN topics t ON t.id = at.topic_id
-        WHERE d.is_current AND d.file_path LIKE %s GROUP BY d.file_path, a.id""", (EVAL_PREFIX + "%",)).fetchall()
+        WHERE d.is_current GROUP BY d.file_path, a.id""").fetchall()
     sig = defaultdict(list)
     for aid, typ, q in conn.execute("SELECT activity_id, signal_type, evidence_quote FROM startup_signals "
                                     "WHERE activity_id IS NOT NULL"):
         sig[aid].append((typ, q))
     return {(r[0], r[1]): {"id": r[2], "title": r[3], "type": r[4], "roles": set(r[5]), "topics": set(r[6]),
-                           "structured": r[7], "body": r[8], "signals": sig[r[2]]} for r in rows}
+                           "structured": r[7], "body": r[8], "evidence": r[9], "signals": sig[r[2]]} for r in rows}
 
 
 def _meetings(conn):
     out = {}
     for mid, path, *secs in conn.execute(f"""
             SELECT m.id, d.file_path, {', '.join('m.' + c for c in vocab.MEETING_SECTIONS.values())}
-            FROM meetings m JOIN documents d ON d.id = m.document_id
-            WHERE d.is_current AND d.file_path LIKE %s""", (EVAL_PREFIX + "%",)):
+            FROM meetings m JOIN documents d ON d.id = m.document_id WHERE d.is_current"""):
         out[path] = {"id": mid, "text": "\n".join(s for s in secs if s), "pains": [], "signals": []}
     by_id = {v["id"]: v for v in out.values()}
     for mid, cat, q in conn.execute("SELECT meeting_id, category, quote FROM pain_points WHERE meeting_id IS NOT NULL"):
-        by_id[mid]["pains"].append((cat, q))
+        if mid in by_id:
+            by_id[mid]["pains"].append((cat, q))
     for mid, typ, q in conn.execute("SELECT meeting_id, signal_type, evidence_quote FROM startup_signals "
                                     "WHERE meeting_id IS NOT NULL"):
-        by_id[mid]["signals"].append((typ, q))
+        if mid in by_id:
+            by_id[mid]["signals"].append((typ, q))
     return out
 
 
@@ -104,12 +109,58 @@ def _notes(conn):
     return out
 
 
-# ── 리포트 ──
-def evaluate(conn, labels_path, version, model=None):
+def load_db(conn) -> dict:
+    return {"acts": _activities(conn), "meets": _meetings(conn), "survs": _surveys(conn), "notes": _notes(conn)}
+
+
+def from_pred_json(pred, L) -> dict:
+    """eval 이 저장한 예측 JSON(pred) → load_db 와 같은 모양. 예전 JSON 에 없는 칸(인용)은 None."""
+    acts = {}
+    for k, p in pred["activities"].items():
+        doc, page = k.rsplit("#", 1)
+        acts[(doc, int(page))] = {"title": p.get("title"), "type": p.get("type"), "roles": set(p.get("roles", [])),
+                                  "topics": set(p.get("topics", [])), "structured": p.get("type") is not None,
+                                  "body": p.get("body"), "evidence": p.get("evidence"),
+                                  "signals": [tuple(s) for s in p["signal_quotes"]] if "signal_quotes" in p
+                                  else [(t, None) for t in p.get("signals", [])]}
+    meets = {d: {"text": m.get("text"), "pains": [tuple(x) for x in m.get("pains", [])],
+                 "signals": [tuple(s) for s in m["signal_quotes"]] if "signal_quotes" in m
+                 else [(t, None) for t in m.get("signals", [])]} for d, m in pred["meetings"].items()}
+    survs = {k: {"text": v.get("text"), "pains": [tuple(x) for x in v.get("pains", [])]}
+             for k, v in pred["surveys"].items()}
+    content = {n["note_id"]: squash(n["content"]) for n in L["staff_notes"]}
+    notes = {content.get(k, k): {"text": v.get("text"), "pains": [tuple(x) for x in v.get("pains", [])]}
+             for k, v in pred["notes"].items()}
+    return {"acts": acts, "meets": meets, "survs": survs, "notes": notes}
+
+
+def pred_json(data, L) -> dict:
+    """대상별 예측 (모델 비교, 반복 실행 비교, 다시 채점용). 틀린 사례를 원문과 같이 보여 주려고 본문을 함께 둔다."""
+    note_id = {squash(n["content"]): n["note_id"] for n in L["staff_notes"]}
+    return {
+        "activities": {f"{d}#{pg}": {"title": p["title"], "type": p["type"], "topics": sorted(p["topics"]),
+                                     "roles": sorted(p["roles"]), "signals": sorted({t for t, _ in p["signals"]}),
+                                     "signal_quotes": sorted(p["signals"]), "evidence": p.get("evidence"),
+                                     "body": p["body"]} for (d, pg), p in data["acts"].items()},
+        "meetings": {d: {"signals": sorted({t for t, _ in m["signals"]}), "signal_quotes": sorted(m["signals"]),
+                         "pains": m["pains"], "text": m["text"]} for d, m in data["meets"].items()},
+        "surveys": {k: {"pains": v["pains"], "text": v["text"]} for k, v in data["survs"].items()},
+        "notes": {note_id.get(k, k): {"pains": v["pains"], "text": v["text"]} for k, v in data["notes"].items()},
+    }
+
+
+def load_labels(labels_path):
     labels_path = Path(labels_path)
     L = json.loads(labels_path.read_text(encoding="utf-8"))
     E = json.loads((labels_path.parent / "expected_stats.json").read_text(encoding="utf-8"))
-    acts, meets, survs, notes = _activities(conn), _meetings(conn), _surveys(conn), _notes(conn)
+    return L, E
+
+
+# ── 채점 (예측 + 정답 → 지표, 틀린 사례) ──
+def score(data, L, E, prefix=EVAL_PREFIX):
+    acts = {k: v for k, v in data["acts"].items() if k[0].startswith(prefix)}
+    meets = {k: v for k, v in data["meets"].items() if k.startswith(prefix)}
+    survs, notes = data["survs"], data["notes"]
     r = {"cases": defaultdict(list)}
 
     # 활동: 유형, 분야, 역할
@@ -119,7 +170,9 @@ def evaluate(conn, labels_path, version, model=None):
     r["type_acc"] = sum(1 for g, p in matched if p["type"] == g["llm"]["activity_type"]) / len(matched)
     r["topic_exact"] = sum(1 for g, p in matched if p["topics"] == set(g["llm"]["topics"])) / len(matched)
     per_topic = {}
-    for code in [c for c, in conn.execute("SELECT code FROM topics ORDER BY id")]:
+    codes = (L.get("taxonomy") or {}).get("topics") or sorted(
+        {c for g, p in matched for c in list(p["topics"]) + list(g["llm"]["topics"])})
+    for code in codes:
         tp = sum(1 for g, p in matched if code in p["topics"] and code in g["llm"]["topics"])
         fp = sum(1 for g, p in matched if code in p["topics"] and code not in g["llm"]["topics"])
         fn = sum(1 for g, p in matched if code not in p["topics"] and code in g["llm"]["topics"])
@@ -150,7 +203,7 @@ def evaluate(conn, labels_path, version, model=None):
     r["signals"] = (tp, fp, fn, *prf(tp, fp, fn))
     r["cases"]["signal_fp"] = sorted(f"{k[1]} {k[2] if len(k) > 2 else ''} {t}".strip() for k, t in pred_sig - gold_sig)
     r["cases"]["signal_fn"] = sorted(f"{k[1]} {k[2] if len(k) > 2 else ''} {t}".strip() for k, t in gold_sig - pred_sig)
-    hn = E["startup_hard_negatives"]
+    hn = [h for h in E["startup_hard_negatives"] if h["doc"].startswith(prefix)]
     hits = [h for h in hn if (h["doc"], h["page_no"]) in acts and acts[(h["doc"], h["page_no"])]["signals"]]
     r["hard_neg"] = (len(hits), len(hn))
     r["cases"]["hard_neg"] = [f"{h['doc']} p{h['page_no']} '{h['title']}': 붙인 신호 "
@@ -181,45 +234,46 @@ def evaluate(conn, labels_path, version, model=None):
                           "recall": n_pair / n_gold if n_gold else None,
                           "precision": n_pair / n_pred if n_pred else None}
 
-    # 인용 유효율: 저장된 모든 인용이 원문에 있는가 (검증을 거쳤으므로 100% 여야 정상)
-    quotes = [(p["body"], q) for p in acts.values() for _, q in p["signals"]]
-    quotes += [(m["text"], q) for m in meets.values() for _, q in m["pains"] + m["signals"]]
+    # 인용 유효율: 저장된 인용이 원문에 있는가 (검증을 거쳤으므로 100% 여야 정상). 예전 JSON 처럼 인용이 없으면 뺀다
+    quotes = [(p["body"], p.get("evidence")) for p in data["acts"].values() if p.get("evidence")]
+    quotes += [(p["body"], q) for p in data["acts"].values() for _, q in p["signals"]]
+    quotes += [(m["text"], q) for m in data["meets"].values() for _, q in m["pains"] + m["signals"]]
     quotes += [(s["text"], q) for s in survs.values() for _, q in s["pains"]]
     quotes += [(n["text"], q) for n in notes.values() for _, q in n["pains"]]
-    ev = conn.execute("""SELECT count(*), count(*) FILTER (WHERE strpos(regexp_replace(body, '\\s+', '', 'g'),
-                                regexp_replace(evidence_quote, '\\s+', '', 'g')) > 0)
-                         FROM activities WHERE evidence_quote IS NOT NULL""").fetchone()
-    valid = sum(1 for text, q in quotes if quote_in(q, text)) + ev[1]
-    r["quotes"] = (valid, len(quotes) + ev[0])
+    quotes = [(t, q) for t, q in quotes if q is not None]
+    r["quotes"] = (sum(1 for text, q in quotes if quote_in(q, text)), len(quotes))
+    return r
 
-    # 호출 기록: 대상별 마지막 기록 (model 을 주면 그 모델의 기록만). 토큰과 시간은 그 마지막 기록을 만든 호출만 센다
-    #   (시험 실행이나 다른 모델로 부른 이전 호출이 섞이지 않게)
+
+# ── 호출 기록 ──
+def db_stats(conn, version, model=None, run_label=None) -> dict:
+    """대상별 마지막 기록 (model, run_label 로 거를 수 있음). 토큰과 시간은 그 마지막 기록을 만든 호출만 센다
+    (시험 실행이나 다른 모델, 다른 회차의 호출이 섞이지 않게)."""
     last = """SELECT DISTINCT ON (target_table, target_id) * FROM llm_runs
-              WHERE prompt_version = %(v)s AND model LIKE %(m)s ORDER BY target_table, target_id, id DESC"""
-    prm = {"v": version, "m": (model or "") + "%"}
-    r["runs"] = dict(conn.execute(f"SELECT status, count(*) FROM ({last}) l GROUP BY 1", prm).fetchall())
-    r["tokens"] = conn.execute(f"""SELECT coalesce(sum(input_tokens), 0), coalesce(sum(output_tokens), 0),
+              WHERE prompt_version = %(v)s AND model LIKE %(m)s AND (%(r)s::text IS NULL OR run_label = %(r)s)
+              ORDER BY target_table, target_id, id DESC"""
+    prm = {"v": version, "m": (model or "") + "%", "r": run_label}
+    s = {"runs": dict(conn.execute(f"SELECT status, count(*) FROM ({last}) l GROUP BY 1", prm).fetchall())}
+    s["tokens"] = conn.execute(f"""SELECT coalesce(sum(input_tokens), 0), coalesce(sum(output_tokens), 0),
                                           count(DISTINCT call_id),
                                           extract(epoch FROM max(created_at) - min(created_at))
                                    FROM llm_runs WHERE call_id IN (SELECT call_id FROM ({last}) l)""", prm).fetchone()
-    r["models"] = [m for m, in conn.execute(f"SELECT DISTINCT model FROM ({last}) l", prm)]
-    r["invalid_list"] = [f"{t}#{i} {st}: {(e or '')[:150]}" for t, i, st, e in conn.execute(
+    s["models"] = [m for m, in conn.execute(f"SELECT DISTINCT model FROM ({last}) l", prm)]
+    s["invalid_list"] = [f"{t}#{i} {st}: {(e or '')[:150]}" for t, i, st, e in conn.execute(
         f"SELECT target_table, target_id, status, error FROM ({last}) l WHERE status <> 'ok' ORDER BY 1, 2", prm)]
-    r["survey_month_fallback"] = conn.execute("""
+    s["survey_month_fallback"] = conn.execute("""
         SELECT count(*) FROM pain_points p JOIN survey_responses s ON s.id = p.survey_response_id
         LEFT JOIN programs g ON g.id = s.program_id WHERE g.ended_on IS NULL""").fetchone()[0]
+    return s
 
-    # 모델 비교(compare)용 대상별 예측. 틀린 사례를 원문과 같이 보여 주려고 본문을 함께 둔다
-    note_id = {squash(n["content"]): n["note_id"] for n in L["staff_notes"]}
-    r["pred"] = {
-        "activities": {f"{d}#{pg}": {"title": p["title"], "type": p["type"], "topics": sorted(p["topics"]),
-                                     "roles": sorted(p["roles"]), "signals": sorted({t for t, _ in p["signals"]}),
-                                     "body": p["body"]} for (d, pg), p in acts.items()},
-        "meetings": {d: {"signals": sorted({t for t, _ in m["signals"]}), "pains": m["pains"], "text": m["text"]}
-                     for d, m in meets.items()},
-        "surveys": {k: {"pains": v["pains"], "text": v["text"]} for k, v in survs.items()},
-        "notes": {note_id.get(k, k): {"pains": v["pains"], "text": v["text"]} for k, v in notes.items()},
-    }
+
+# ── 리포트 ──
+def evaluate(conn, labels_path, version, model=None, run_label=None):
+    L, E = load_labels(labels_path)
+    data = load_db(conn)
+    r = score(data, L, E)
+    r.update(db_stats(conn, version, model, run_label))
+    r["pred"] = pred_json(data, L)
     return r
 
 

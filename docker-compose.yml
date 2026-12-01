@@ -1,0 +1,15 @@
+# docker-compose.yml
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ssumate
+      POSTGRES_USER: ssumate
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro   # 처음 생성될 때 스키마 자동 적용
+volumes:
+  pgdata:

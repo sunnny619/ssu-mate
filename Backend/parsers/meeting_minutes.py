@@ -1,9 +1,14 @@
-"""회의록 파서 — meeting_minutes 테이블 스키마에 대응
+"""회의록 파서 — meetings 테이블 스키마에 대응
 
+동아리 자체 정기회의 회의록 (활동보고서에 '*회의록 첨부'로 함께 제출됨).
 활동보고서와 구조가 다르다.
-  - 헤더(일시/장소/작성자)는 가로형 표 1행에 나란히 들어간다
-  - 회의 안건 본문은 표 밖 텍스트이며 여러 페이지에 걸친다
-  - 파일 1개 = 회의 1건 (활동보고서는 페이지당 1건)
+  - 제목: "'동아리명' 제7차 회의록" — 양식의 '동아리명'을 바꾸지 않고 내는 경우가 많다.
+    그래서 동아리는 문서가 아니라 업로드 맥락(어느 동아리 게시글·폴더인지)으로 정한다.
+  - 헤더(회의일시/장소/작성자)는 점선 표라 표로 잡히지 않는다. 텍스트에서 정규식으로 뽑는다.
+    '회의 일시' 라벨이 두 줄로 쪼개져 값 앞뒤에 놓인다: "회의\n2026년 7월 27 일 장소 ... 작성자 ...\n일시"
+  - 성원확인(참석자 이름 격자)만 표로 잡힌다. 첫 행부터 이름이다.
+  - 회의 안건 본문은 '1. 보고안건 / 2. 단위보고 / 3. 논의안건 / 4. 기타안건' 섹션, 그 뒤 '일정공유'.
+  - 파일 1개 = 회의 1건
 """
 import re
 import pdfplumber
@@ -12,52 +17,64 @@ from .base import parse_date, clean_text, norm_label
 
 DOC_TYPE = "meeting_minutes"
 
-SECTION_HEAD = re.compile(r"^\s*\d+\.\s*(보고안건|단위보고|논의안건|기타안건|일정\s*공유)")
-# 세로 병합된 라벨이 본문 줄에 끼어드는 경우 제거
+SECTIONS = ["보고안건", "단위보고", "논의안건", "기타안건"]
+SECTION_HEAD = re.compile(r"^\s*\d+\.\s*(보고안건|단위보고|논의안건|기타안건)\s*(.*)$")
 INLINE_LABEL = re.compile(r"회의\s*안건\s*")
-SCHEDULE_HEAD = re.compile(r"일정\s*공유")
+SCHEDULE_HEAD = re.compile(r"^\s*일정\s*공유\s*[:：]?\s*")
+DATE_RE = re.compile(r"(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일")
+QUOTES = "'''\"""ʻʼ`´"   # 글꼴에 따라 ' 가 ʻ(U+02BB)로 추출되기도 한다
+TITLE_RE = re.compile(rf"[{QUOTES}]\s*(.+?)\s*[{QUOTES}]\s*제\s*(\d+)\s*차\s*회\s*의\s*록")
+PLACEHOLDER = {"동아리명", "동아리이름", "OO", "○○"}
 
-HEADER_LABELS = {"회의일시", "장소", "작성자", "성원확인", "회의안건"}
+HEADER_LABELS = {"회의일시", "회의", "일시", "장소", "작성자", "성원확인", "회의안건", "일정공유"}
+NAME_RE = re.compile(r"[가-힣]{2,4}")
 
 
 def parse_header(page) -> dict:
-    """헤더는 표 셀이 일부 누락되므로 텍스트에서 정규식으로 뽑는다.
-    참석자 명단만 표에서 가져온다."""
-    head = {"date_raw": None, "location": None, "author": None, "attendees": []}
+    head = {"date_raw": None, "location": None, "author": None, "attendees": [],
+            "club_name_raw": None, "session_no": None}
     text = (page.extract_text() or "").replace("\u00a0", " ")
 
-    m = re.search(r"회의\s*일시\s*(.+?)\s*장\s*소", text)
+    m = TITLE_RE.search(text)
     if m:
-        head["date_raw"] = m.group(1).strip()
+        name = m.group(1).strip()
+        head["club_name_raw"] = None if norm_label(name) in PLACEHOLDER else name
+        head["session_no"] = int(m.group(2))
+    else:
+        m = re.search(r"제\s*(\d+)\s*차", text)
+        head["session_no"] = int(m.group(1)) if m else None
 
-    m = re.search(r"장\s*소\s*(.+?)\s*작성자", text)
+    # 회의 일시: 라벨 위치와 무관하게 첫 '0000년 0월 0일'
+    m = DATE_RE.search(text)
+    if m:
+        head["date_raw"] = m.group(0)
+
+    m = re.search(r"장\s*소\s+(.+?)\s+작\s*성\s*자", text)
     if m:
         head["location"] = m.group(1).strip()
 
-    m = re.search(r"작성자\s*([가-힣]{2,4})", text)
+    m = re.search(r"작\s*성\s*자\s+([가-힣]{2,4})", text)
     if m:
-        head["author"] = m.group(1).strip()
+        head["author"] = m.group(1)
 
-    # 참석자: 성원확인 행의 한글 이름들.
-    # 작성자도 성원확인 행에 함께 적히므로 참석자에서 빼지 않는다.
-    tables = page.extract_tables()
-    if tables:
-        seen = set()
-        for row in tables[0][1:]:               # 첫 행은 일시·장소·작성자 행
+    # 성원확인 격자: 모든 행에서 이름만 모은다 (첫 행부터 이름일 수 있다)
+    seen = set()
+    for table in page.extract_tables():
+        for row in table:
             for c in row or []:
                 v = (c or "").strip()
-                if not v or v in seen:          # 병합 셀로 같은 이름이 두 번 잡히기도 한다
+                if not v or v in seen or norm_label(v) in HEADER_LABELS:
                     continue
-                if norm_label(v) in HEADER_LABELS:   # '성원확인' 같은 라벨 혼입 제거
-                    continue
-                if re.fullmatch(r"[가-힣]{2,4}", v):
+                if head["location"] and norm_label(v) == norm_label(head["location"]):
+                    continue                    # 헤더가 표로 잡힐 때 '디스코드' 같은 장소가 이름으로 섞이는 것 방지
+                if NAME_RE.fullmatch(v):
                     seen.add(v)
                     head["attendees"].append(v)
     return head
 
 
 def parse_body(pdf):
-    """표 밖 텍스트를 모아 안건 본문과 일정 공유로 나눈다"""
+    """표 밖 텍스트를 섹션별 안건과 일정 공유로 나눈다"""
     lines = []
     for page in pdf.pages:
         for ln in (page.extract_text() or "").split("\n"):
@@ -66,23 +83,29 @@ def parse_body(pdf):
                 continue
             lines.append(ln)
 
-    start = 0
-    for i, ln in enumerate(lines):
-        if SECTION_HEAD.match(ln):
-            start = i
-            break
-
-    agenda, schedule, in_schedule = [], [], False
-    for ln in lines[start:]:
-        if SCHEDULE_HEAD.search(ln) and len(ln) < 20:
-            in_schedule = True
+    sections = {k: [] for k in SECTIONS}
+    schedule, current = [], None
+    for ln in lines:
+        m = SECTION_HEAD.match(ln)
+        if m:
+            current = m.group(1)
+            if m.group(2).strip():
+                sections[current].append(m.group(2).strip())
+            continue
+        if SCHEDULE_HEAD.match(ln):
+            current = "_schedule"
             rest = SCHEDULE_HEAD.sub("", ln).strip()
             if rest:
                 schedule.append(rest)
             continue
-        (schedule if in_schedule else agenda).append(ln)
+        if current == "_schedule":
+            schedule.append(ln)
+        elif current:
+            sections[current].append(ln)
 
-    return "\n".join(agenda).strip(), "\n".join(schedule).strip()
+    sections = {k: "\n".join(v).strip() or None for k, v in sections.items()}
+    agenda = "\n".join(f"{i}. {k}\n{v}" for i, (k, v) in enumerate(sections.items(), 1) if v)
+    return agenda.strip(), sections, "\n".join(schedule).strip()
 
 
 def extract(pdf_path: str) -> dict:
@@ -94,29 +117,29 @@ def extract(pdf_path: str) -> dict:
                     "failures": [{"page_no": None, "reason": "빈 PDF"}]}
 
         head = parse_header(pdf.pages[0])
-        agenda, schedule = parse_body(pdf)
+        agenda, sections, schedule = parse_body(pdf)
         start, _end, ym = parse_date(head.get("date_raw"))
 
-        first = pdf.pages[0].extract_text() or ""
-        m = re.search(r"제\s*(\d+)\s*차", first)
-
         rec = {
-            # --- meeting_minutes 컬럼 ---
+            # --- meetings 컬럼 ---
             "page_no": 1,                       # 파일 1개 = 회의 1건
             "meeting_date": start,
             "meeting_ym": ym,
+            "session_no": head["session_no"],
             "location": clean_text(head.get("location")),
-            "author": head.get("author"),       # 개인정보: 답변 노출 금지
+            "attendee_count": len(head["attendees"]),
             "agenda_body": clean_text(agenda),
+            "agenda_sections": sections,        # {'보고안건': ..., '단위보고': ..., ...}
             "schedule_body": clean_text(schedule),
 
-            # --- 컬럼 아님. 적재 시 검증·참고용 ---
+            # --- 컬럼 아님 ---
             "_meta": {
                 "date_raw": head.get("date_raw"),
-                "session_no": int(m.group(1)) if m else None,
-                "attendee_count": len(head["attendees"]),
+                "club_name_raw": head["club_name_raw"],   # None 이면 업로드 맥락으로 동아리 결정
                 "page_count": len(pdf.pages),
             },
+            # 개인정보: DB에 저장하지 않는다. 본문 마스킹용 이름 목록으로만 쓴다.
+            "_pii": {"names": sorted(set(head["attendees"] + ([head["author"]] if head["author"] else [])))},
         }
 
     if not rec["agenda_body"]:

@@ -104,9 +104,13 @@ def test_baseline_roundtrip(alembic_cfg, engine):
 
 def test_head_roundtrip(alembic_cfg, engine):
     command.upgrade(alembic_cfg, "head")
-    assert _counts(engine) == (19, 3, 1)       # + survey_responses, participant_stats
+    assert _counts(engine) == (19, 3, 1)       # + survey_responses, participant_stats (0003 은 칸만)
 
-    command.downgrade(alembic_cfg, "0001")     # 0002 만 되돌리기
+    command.downgrade(alembic_cfg, "0002")     # 0003 만 되돌리기
+    assert _scalar(engine, "SELECT count(*) FROM information_schema.columns "
+                           "WHERE table_name = 'survey_responses' AND column_name = 'extra'") == 0
+
+    command.downgrade(alembic_cfg, "0001")     # 0002 되돌리기
     assert _counts(engine) == (17, 3, 1)
     assert _scalar(engine, "SELECT count(*) FROM information_schema.columns "
                            "WHERE table_name = 'programs' AND column_name = 'spent_krw'") == 0
@@ -155,6 +159,8 @@ def at_head(alembic_cfg):
      "INSERT INTO survey_responses (document_id, row_no) VALUES (1, 2)", "survey_responses_document_row_unique"),
     ("INSERT INTO survey_responses (document_id, row_no, scores) VALUES (1, 2, '[1, 2]')",
      "survey_responses_scores_check"),
+    ("INSERT INTO survey_responses (document_id, row_no, extra) VALUES (1, 2, '\"x\"')",
+     "survey_responses_extra_object"),
 ])
 def test_bad_values_rejected(at_head, engine, sql, constraint):
     with pytest.raises(IntegrityError) as e:

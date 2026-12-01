@@ -93,6 +93,35 @@ def run_repeat(conn, client, version, n, label_sets, tag=None, printer=print):
             "runs": runs, "aggregate": agg, "unstable": unstable_cases(preds), "models": stats["models"]}
 
 
+def rescore_runs(conn, version, run_labels, label_sets, tag=None, printer=print):
+    """이미 있는 반복 실행(llm_runs 의 run_label 들)을 API 호출 없이 다시 채점한다.
+
+    회차마다 restore 로 그 회차의 출력을 DB 에 되돌린 뒤 같은 방식으로 채점하고, 마지막 회차가 DB 에 남는다.
+    결과는 run_repeat 과 같은 모양이라 write_repeat, table 을 그대로 쓴다.
+    """
+    from . import restore
+
+    stamp = dt.datetime.now().strftime("%Y%m%dT%H%M")
+    labels = {name: ev.load_labels(path) for name, path in label_sets}
+    first_L = labels[label_sets[0][0]][0]
+    runs, preds = [], []
+    for i, label in enumerate(run_labels, 1):
+        printer(f"[{i}/{len(run_labels)}] {label} 되돌려서 채점 (API 호출 없음)")
+        res = restore.restore(conn, version, label, printer=lambda x: None)
+        missing = sum(len(r["missing"]) for r in res.values())
+        if missing:
+            printer(f"  경고: 그 회차에 기록이 없는 대상 {missing}건")
+        data = ev.load_db(conn)
+        stats = ev.db_stats(conn, version, run_label=label)
+        runs.append({"label": label, "summary": {name: _metrics(ev.score(data, L, E), stats)
+                                                 for name, (L, E) in labels.items()}})
+        preds.append(ev.pred_json(data, first_L))
+    agg = {name: {m: aggregate([r["summary"][name][m] for r in runs]) for m in runs[0]["summary"][name]}
+           for name in labels}
+    return {"version": version, "tag": tag, "n": len(run_labels), "stamp": stamp, "labels": [x for x, _ in label_sets],
+            "runs": runs, "aggregate": agg, "unstable": unstable_cases(preds), "models": stats["models"]}
+
+
 # ── 리포트 ──
 def _fmt(key, v):
     if v is None:

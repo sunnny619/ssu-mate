@@ -126,6 +126,38 @@ def cmd_group_projects(args) -> int:
     return 0
 
 
+def cmd_restore(args) -> int:
+    from . import restore
+
+    with connect() as conn:
+        res = restore.restore(conn, args.prompt_version, args.run_label, dry_run=args.dry_run,
+                              printer=lambda x: print(x, flush=True))
+        print()
+        print(restore.render_distribution(restore.version_distribution(conn)))
+    bad = sum(len(r["missing"]) for r in res.values())
+    if bad:
+        print(f"\n경고: 그 회차에 ok 기록이 없어 되돌리지 못한 대상 {bad}건 (그대로 둠)")
+    return 0
+
+
+def cmd_rescore(args) -> int:
+    from .repeat import parse_labels, rescore_runs, write_repeat
+
+    label_sets = parse_labels(args.labels, DEFAULT_LABELS)
+    with connect() as conn:
+        res = rescore_runs(conn, args.prompt_version, args.run_label, label_sets, tag=args.tag,
+                           printer=lambda x: print(x, flush=True))
+    path = write_repeat(res)
+    for name in res["labels"]:
+        agg = res["aggregate"][name]
+        t, h = agg["분야 집합 일치율"], agg["hard negative 오탐"]
+        print(f"[{name}] 분야 일치율 평균 {t['mean'] * 100:.1f}% ({t['min'] * 100:.1f}~{t['max'] * 100:.1f}), "
+              f"hard negative {h['values']}")
+    print(f"마지막 회차({args.run_label[-1]})의 결과가 DB 에 남아 있음")
+    print(f"리포트: {path}")
+    return 0
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="python -m structuring", description="LLM 구조화 (사실 -> 해석)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -163,6 +195,17 @@ def build_parser():
     g.add_argument("--merge", type=float, default=projects_defaults()[0], help="같은 묶음으로 보는 유사도 기준값")
     g.add_argument("--review", type=float, default=projects_defaults()[1], help="이 이상 기준값 미만이면 검수 필요")
     g.set_defaults(func=cmd_group_projects)
+    rs = sub.add_parser("restore", help="llm_runs 에 남은 출력으로 auto 결과를 되돌리기 (API 호출 없음)")
+    rs.add_argument("--prompt-version", required=True, help="되돌릴 프롬프트 버전 (예: v1)")
+    rs.add_argument("--run-label", required=True, help="llm_runs.run_label (예: v1-v1-20261201T1917-r3)")
+    rs.add_argument("--dry-run", action="store_true", help="DB 를 바꾸지 않고 건수만 출력")
+    rs.set_defaults(func=cmd_restore)
+    rc = sub.add_parser("rescore", help="이미 한 반복 실행을 API 호출 없이 (새 정답으로) 다시 채점")
+    rc.add_argument("--prompt-version", required=True)
+    rc.add_argument("--run-label", action="append", required=True, help="회차의 run_label. 여러 번 줄 수 있음 (마지막이 DB 에 남음)")
+    rc.add_argument("--labels", action="append", help="정답 파일 (이름=경로). 기본: data/fake 정답")
+    rc.add_argument("--tag")
+    rc.set_defaults(func=cmd_rescore)
     return p
 
 

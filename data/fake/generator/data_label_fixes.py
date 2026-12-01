@@ -28,7 +28,6 @@ ACTIVITY = {
                                      "이 페이지에서 일어난 일은 창업경진대회 출전, 본선 진출 (프로젝트 연결은 project_id)")],
     # ── 창업 신호 ──
     (AR + "growup_2026-11.pdf", 1): [
-        ("startup_signals", ["business_entity"], [], D_SIG, "사업자등록을 위해 서류를 '준비하고 있음' = 아직 일어나지 않음"),
         ("roles", ["기획", "마케팅"], [], D_ROLE, NOT_SHOWN)],
     # ── 역할: 드러나지 않은 역할 제거 ──
     (AR + "codeitda_2026-09.pdf", 2): [("roles", ["기획", "개발"], ["개발"], D_ROLE, "기획: " + NOT_SHOWN)],
@@ -81,8 +80,6 @@ MEETING = {
                                       "tech", "mentoring", D_PAIN, "필요한 것은 사람의 기술 조언 (기술 조언도 mentoring)")],
     MM + "growup_2026-09-16.pdf": [("pain", "단위보고", "개발 직군 지원자는 없음", None, "people", D_PAIN,
                                     "실제로 겪는 문제(개발 인력을 구하지 못함)인데 정답에 빠져 있었음")],
-    MM + "growup_2026-11-18.pdf": [("signal", "논의안건", "12월 중 사업자등록을 마치는 것을 목표로 공동대표 2명을 정함",
-                                     "business_entity", None, D_SIG, "사업자등록은 '목표' = 아직 일어나지 않음")],
 }
 
 # 만족도 응답 ID → (이전, 이후, 근거 정의, 설명)
@@ -186,6 +183,21 @@ def apply(labels_acts, labels_meet, survey_labels, note_labels):
     return rows
 
 
+# business_entity 정의 확정 (2026-12-01): 사업자 등록, 법인 설립을 실제로 진행 중이거나 마침(서류 준비, 대표자 결정 등)은 포함,
+# 희망, 막연한 계획, 멘토가 필요하다는 언급은 제외. 처음 고친 2건("준비 중, 목표 = 아직 일어나지 않음")은 이 정의에 어긋나 되돌렸다.
+REVERTED = [
+    ("growup_2026-11.pdf p1", "창업 신호", "[] (처음 수정)", "[business_entity]",
+     "'공동대표 2명을 정하고 필요 서류를 준비하고 있습니다' = 진행 중 (서류 준비, 대표자 결정)"),
+    ("growup_2026-11-18.pdf [논의안건] 12월 중 사업자등록을 마치는 것을 목표로 공동대표 2명을 정함", "창업 신호",
+     "(없음) (처음 수정)", "business_entity", "'공동대표 2명을 정함' = 대표자 결정이 이미 이루어짐. 목표 시점만 미래"),
+]
+# 정답에 신호가 없는 것으로 유지하는 사례 (같은 정의로 제외)
+BUSINESS_ENTITY_EXCLUDED = [
+    ("neuron_2026-10-24.pdf [논의안건] 사업자등록, 지식재산권 같은 사업화 실무를 물어볼 멘토가 필요함",
+     "멘토가 필요하다는 언급 (애로사항 mentoring 으로만 둠)"),
+]
+
+
 def changes_markdown(rows) -> str:
     lines = ["# 정답 수정 내역 (2026-12-01)", "",
              "정의: `Backend/structuring/prompts/DEFINITIONS.md`. 수정 원본: `data/fake/generator/data_label_fixes.py`",
@@ -195,4 +207,11 @@ def changes_markdown(rows) -> str:
     lines += [f"| {t} | {f} | {b} | {a} | {d} | {w} |" for t, f, b, a, d, w in rows]
     lines += ["", f"## 고치지 않은 것 ({len(HELD)}건)", "", "| 대상 | 이유 |", "|---|---|"]
     lines += [f"| {t} | {w} |" for t, w in HELD]
+    lines += ["", f"## business_entity 정의 확정으로 되돌린 항목 ({len(REVERTED)}건)", "",
+              "정의: 사업자 등록, 법인 설립을 실제로 진행 중이거나 마침(서류 준비, 대표자 결정 등)은 포함. "
+              "희망, 막연한 계획, 멘토가 필요하다는 언급은 제외. 처음에는 '준비 중, 목표 = 아직 일어나지 않음' 으로 둘 다 뺐으나 "
+              "정의를 이렇게 정해 이전 정답으로 돌렸다 (위 '고친 항목' 표에서 두 줄이 빠진 이유).", "",
+              "| 대상 | 칸 | 처음 수정 | 확정 | 설명 |", "|---|---|---|---|---|"]
+    lines += [f"| {t} | {f} | {b} | {a} | {w} |" for t, f, b, a, w in REVERTED]
+    lines += ["", "정답에 신호가 없는 것으로 유지: " + "; ".join(f"{t} ({w})" for t, w in BUSINESS_ENTITY_EXCLUDED)]
     return "\n".join(lines) + "\n"

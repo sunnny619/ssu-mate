@@ -79,8 +79,12 @@ def load_all():
 
 @pytest.fixture(scope="module")
 def loaded(conn):
+    # data/fake 가 있는데 manifest 가 없으면 실패로 둔다: skip 이면 CI 에서 적재 테스트가 조용히 빠져 통과한 것처럼 보인다.
+    # data/fake 자체가 없는 환경(가상 데이터를 받지 않은 체크아웃)만 건너뛴다.
+    if not FAKE.is_dir():
+        pytest.skip(f"가상 데이터 폴더가 없음: {FAKE}")
     if not manifest_path().exists():
-        pytest.skip(f"manifest 가 없음: {manifest_path()}")
+        pytest.fail(f"data/fake 는 있는데 manifest 가 없음: {manifest_path()} (업로드 맥락 없이는 기대값을 확인할 수 없음)")
     load_all()
     return counts(conn)
 
@@ -154,18 +158,120 @@ def test_idempotent(conn, loaded):
     assert counts(conn) == loaded
 
 
-def test_reprocess_guard(conn, loaded):
-    f = str(FAKE / "club_union" / "activity_reports" / "neuron_2026-04.pdf")
-    doc = q(conn, "SELECT id FROM documents WHERE title = 'neuron_2026-04.pdf'")
-    n_before = q(conn, "SELECT count(*) FROM activities WHERE document_id = %s", (doc,))
-    conn.execute("""UPDATE activities SET review_status = 'verified'
-                    WHERE id = (SELECT min(id) FROM activities WHERE document_id = %s)""", (doc,))
-    cli(["files", f, "--manifest", str(manifest_path()), "--reprocess"])        # 거부
-    assert q(conn, "SELECT count(*) FROM activities WHERE document_id = %s AND review_status = 'verified'", (doc,)) == 1
+# ── --reprocess 안전장치: 사람 작업이나 LLM 결과가 있으면 거부, --force 때만 진행 ──
+def _min_act(conn, doc):
+    return q(conn, "SELECT min(id) FROM activities WHERE document_id = %s", (doc,))
+
+
+def _block_verified(conn, doc):
+    conn.execute("UPDATE activities SET review_status = 'verified' WHERE id = %s", (_min_act(conn, doc),))
+
+
+def _block_structured(conn, doc):
+    # LLM 칸을 모두 채운 상태 (04 의 '모두 채우거나 모두 비우거나', 인용은 본문에 있어야 함)
+    conn.execute("""UPDATE activities SET activity_type = 'study', title = 't', evidence_quote = left(body, 8),
+                           extraction_model = 'test', prompt_version = 'v0', extracted_at = now(), structured_at = now()
+                    WHERE id = %s""", (_min_act(conn, doc),))
+
+
+def _block_signal(conn, doc):
+    conn.execute("""INSERT INTO startup_signals (org_id, activity_id, signal_type, signal_month, evidence_quote,
+                                                 extraction_model, prompt_version)
+                    SELECT org_id, id, 'launch', activity_month, 'q', 'test', 'v0' FROM activities WHERE id = %s""",
+                 (_min_act(conn, doc),))
+
+
+def _block_pain(conn, doc):
+    conn.execute("""INSERT INTO pain_points (document_id, category, mentioned_month, quote, extraction_model, prompt_version)
+                    VALUES (%s, 'space', DATE '2026-05-01', 'q', 'test', 'v0')""", (doc,))
+
+
+BLOCKERS = {
+    "verified": (_block_verified, "검수된 활동",
+                 "SELECT count(*) FROM activities WHERE document_id = %s AND review_status <> 'auto'"),
+    "structured": (_block_structured, "LLM 구조화를 마친 활동",
+                   "SELECT count(*) FROM activities WHERE document_id = %s AND structured_at IS NOT NULL"),
+    "signal": (_block_signal, "창업 신호",
+               "SELECT count(*) FROM startup_signals s JOIN activities a ON a.id = s.activity_id WHERE a.document_id = %s"),
+    "pain_point": (_block_pain, "애로사항", "SELECT count(*) FROM pain_points WHERE document_id = %s"),
+}
+BLOCKER_DOCS = {"verified": "neuron_2026-04.pdf", "structured": "neuron_2026-05.pdf",
+                "signal": "pixel_2026-05.pdf", "pain_point": "lockpick_2026-05.pdf"}
+
+
+@pytest.mark.parametrize("kind", list(BLOCKERS))
+def test_reprocess_guard(conn, loaded, capsys, kind):
+    block, reason, count_sql = BLOCKERS[kind]
+    title = BLOCKER_DOCS[kind]
+    f = str(FAKE / "club_union" / "activity_reports" / title)
+    doc = q(conn, "SELECT id FROM documents WHERE title = %s", (title,))
+    n_acts = q(conn, "SELECT count(*) FROM activities WHERE document_id = %s", (doc,))
+    attempts = q(conn, "SELECT extraction_attempts FROM documents WHERE id = %s", (doc,))
+    block(conn, doc)
+    assert q(conn, count_sql, (doc,)) == 1
+
+    # --reprocess 만: 거부, 이유 출력, 아무것도 바뀌지 않음
+    capsys.readouterr()
+    cli(["files", f, "--manifest", str(manifest_path()), "--reprocess"])
+    out = capsys.readouterr().out
+    assert "재처리 거부" in out and reason in out and "--force" in out
+    assert q(conn, count_sql, (doc,)) == 1
+    assert q(conn, "SELECT extraction_attempts FROM documents WHERE id = %s", (doc,)) == attempts
+
+    # --force: 진행, 막던 행이 지워지고 활동은 다시 들어감
     cli(["files", f, "--manifest", str(manifest_path()), "--reprocess", "--force"])
-    assert q(conn, "SELECT count(*) FROM activities WHERE document_id = %s AND review_status = 'verified'", (doc,)) == 0
-    assert q(conn, "SELECT count(*) FROM activities WHERE document_id = %s", (doc,)) == n_before
-    assert q(conn, "SELECT extraction_attempts FROM documents WHERE id = %s", (doc,)) == 2
+    assert q(conn, count_sql, (doc,)) == 0
+    assert q(conn, "SELECT count(*) FROM activities WHERE document_id = %s", (doc,)) == n_acts
+    assert q(conn, "SELECT count(*) FROM activities WHERE document_id = %s AND structured_at IS NOT NULL", (doc,)) == 0
+    assert q(conn, "SELECT extraction_attempts FROM documents WHERE id = %s", (doc,)) == attempts + 1
+
+
+def test_reprocess_without_blockers_needs_no_force(conn, loaded):
+    title = "growup_2026-04.pdf"
+    doc = q(conn, "SELECT id FROM documents WHERE title = %s", (title,))
+    attempts = q(conn, "SELECT extraction_attempts FROM documents WHERE id = %s", (doc,))
+    cli(["files", str(FAKE / "club_union" / "activity_reports" / title), "--manifest", str(manifest_path()),
+         "--reprocess"])
+    assert q(conn, "SELECT extraction_attempts FROM documents WHERE id = %s", (doc,)) == attempts + 1
+
+
+# ── --program, 만족도 사업명·연도 열 보존 ──
+SURVEY = FAKE / "startup_center" / "survey_responses.csv"
+
+
+def _survey_link(conn):
+    return conn.execute("""SELECT count(*), count(DISTINCT program_id), min(program_id)
+                           FROM survey_responses r JOIN documents d ON d.id = r.document_id
+                           WHERE d.doc_type = 'survey_result'""").fetchone()
+
+
+def test_survey_extra_preserved(conn, loaded):
+    rows = conn.execute("""SELECT extra ->> 'program_name', extra ->> 'program_year', extra ->> 'cohort', count(*)
+                           FROM survey_responses GROUP BY 1, 2, 3""").fetchall()
+    assert sorted(rows) == sorted([("SSU 창업아이디어 경진대회", "2025", "1", 15), ("창업 멘토링 데이", "2026", "1", 15),
+                           ("창업동아리 육성 지원사업", "2025", "1", 15)])
+    # 사업명은 서술형으로 잡히지 않는다 (애로사항 추출 대상이 아님)
+    assert q(conn, "SELECT count(*) FROM survey_responses WHERE free_texts ? 'program_name'") == 0
+
+
+def test_program_option(conn, loaded, capsys):
+    m = str(manifest_path())
+    pid = q(conn, "SELECT id FROM programs WHERE name = 'SSU 창업아이디어 경진대회' AND program_year = 2025 AND cohort = 1")
+    assert _survey_link(conn) == (45, 0, None)                       # 기본: program_id NULL
+
+    cli(["files", str(SURVEY), "--manifest", m, "--reprocess", "--program", "SSU 창업아이디어 경진대회:2025:1"])
+    assert _survey_link(conn) == (45, 1, pid)
+
+    # 없는 사업: 실패, 롤백되어 직전 연결이 그대로 남는다
+    capsys.readouterr()
+    cli(["files", str(SURVEY), "--manifest", m, "--reprocess", "--program", "없는 사업:2025:1"])
+    out = capsys.readouterr().out
+    assert "[실패]" in out and "사업이 없음" in out and "실패 1건" in out
+    assert _survey_link(conn) == (45, 1, pid)
+
+    # 원래대로 (연결 없이)
+    cli(["files", str(SURVEY), "--manifest", m, "--reprocess"])
+    assert _survey_link(conn) == (45, 0, None)
 
 
 # ── 사업 연결 규칙 (가상 레코드, 롤백) ──
@@ -183,7 +289,8 @@ def _prog(conn):
                            FROM programs WHERE name = '규칙 테스트 사업'""").fetchone()
 
 
-def test_program_merge_rules(conn, db_url):
+@pytest.mark.parametrize("protected", ["verified", "corrected"])
+def test_program_merge_rules(conn, db_url, protected):
     base = dict(name="규칙 테스트 사업", program_year=2030)
     try:
         with conn.transaction():
@@ -202,13 +309,16 @@ def test_program_merge_rules(conn, db_url):
                                   _fields(**base, budget_krw=90), w)
             assert _prog(conn) == (120, 60, 55, 110) and any("budget_krw" in x for x in w)
             # 4) 검수된 사업은 결과보고서라도 바꾸지 않고 경고만
-            conn.execute("UPDATE programs SET review_status = 'verified' WHERE name = '규칙 테스트 사업'")
+            conn.execute("UPDATE programs SET review_status = %s WHERE name = '규칙 테스트 사업'", (protected,))
             w.clear()
             center.write_internal(conn, _doc(conn, "result_report", 4), "result_report",
-                                  _fields(**base, budget_krw=130, spent_krw=100, team_count=5), w)
+                                  {**_fields(**base, budget_krw=130, spent_krw=100, team_count=5),
+                                   "participant_stats": {"grade": {"1학년": 3}}}, w)
             assert _prog(conn) == (120, 60, 55, 110)
             assert q(conn, "SELECT team_count FROM programs WHERE name = '규칙 테스트 사업'") is None
-            assert any("verified" in x for x in w)
+            assert any(protected in x for x in w)
+            assert q(conn, """SELECT count(*) FROM participant_stats ps JOIN programs p ON p.id = ps.program_id
+                              WHERE p.name = '규칙 테스트 사업'""") == 0
             raise psycopg.Rollback()
     finally:
         assert q(conn, "SELECT count(*) FROM programs WHERE name = '규칙 테스트 사업'") == 0

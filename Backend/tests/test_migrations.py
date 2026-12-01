@@ -109,6 +109,13 @@ def test_head_roundtrip(alembic_cfg, engine):
     command.upgrade(alembic_cfg, "head")
     assert _counts(engine) == (20, 3, 1)       # + survey_responses, participant_stats, llm_runs (0003 은 칸만)
 
+    web = "SELECT description FROM topics WHERE code = 'web_app'"
+    assert _scalar(engine, web).startswith("웹\u00b7앱 개발을 배우거나")          # 0005
+    assert "창업 경진대회\u00b7창업 해커톤" in _scalar(engine, "SELECT description FROM topics WHERE code = 'startup'")
+    command.downgrade(alembic_cfg, "0004")     # 0005 만 되돌리기: 원래 문구로
+    assert _scalar(engine, web).startswith("웹사이트, 모바일 앱")
+    assert "창업 경진대회\u00b7해커톤" in _scalar(engine, "SELECT description FROM topics WHERE code = 'startup'")
+
     command.downgrade(alembic_cfg, "0003")     # 0004 만 되돌리기
     assert _counts(engine) == (19, 3, 1)
     assert _scalar(engine, "SELECT count(*) FROM information_schema.columns "

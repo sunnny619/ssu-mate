@@ -21,11 +21,7 @@ PROGRAM_KEYS = ("name", "program_year", "started_on", "ended_on", "budget_krw", 
 
 # 알려진 파서 문제: 고치기 전까지 테스트는 xfail(strict), 스크립트는 '알려진 문제'로 따로 출력.
 # 고쳐지면 테스트가 XPASS 로 실패하므로 여기서 지운다.
-KNOWN_ISSUES = {
-    f"startup_center/programs/{k}_result_report.pdf":
-        "internal_doc: 문서 꼬리말(가상 데이터 안내문)이 개선사항 마지막 항목으로 들어감"
-    for k in ("IDEA2025", "CLUB2025", "MENTOR2026H1")
-}
+KNOWN_ISSUES = {}   # {파일 경로: 이유}
 
 
 class DatasetChecker:

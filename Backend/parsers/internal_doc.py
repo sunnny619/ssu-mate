@@ -233,7 +233,12 @@ def distribution(rows):
 IMPROVE_HEAD = re.compile(r"개선|보완|향후|건의|제언|시사점")
 SATIS_HEAD = re.compile(r"만족")
 PART_HEAD = re.compile(r"참여|참가|현황|실적")
-ITEM_START = re.compile(r"^\s*(?:\d{1,2}[.)]|[가-하][.)]|\(\d+\)|[①-⑳]|[-·•ㅇ○◦▪※▶]|\*)\s*")
+# 한글 번호는 가.~하. 14자만 ([가-하] 범위는 한글 음절 전체라 '음. ...' 같은 이어지는 줄까지 잡았다).
+# ※(\u203b)는 공문서의 주석 표시라 글머리표가 아니다 (아래 NOTE_LINE).
+# \u2460-\u2473: 원문자 1~20, 글머리표: 가운뎃점, 점, ㅇ, 원, 작은 원, 네모, 세모
+ITEM_START = re.compile(r"^\s*(?:\d{1,2}[.)]|[가나다라마바사아자차카타파하][.)]|\(\d+\)|[\u2460-\u2473]|[-\u00b7\u2022\u3147\u25cb\u25e6\u25aa\u25b6]|\*)\s*")
+NOTE_LINE = re.compile(r"^\s*\u203b")      # \u203b 주석 줄: 항목도 아니고 앞 항목에 붙이지도 않는다
+END_MARK = re.compile(r"^\s*끝\s*\.\s*$")              # 공문서 끝 표시
 
 
 NOT_ITEM = re.compile(r"^(문의|담당|연락처|붙임|첨부|작성자?)\s*[:：]")
@@ -241,10 +246,11 @@ NOT_ITEM = re.compile(r"^(문의|담당|연락처|붙임|첨부|작성자?)\s*[:
 
 def list_items(lines):
     """번호·글머리표로 시작하는 줄을 항목으로, 나머지 줄은 앞 항목에 이어 붙인다.
-    '문의:', '붙임:' 같은 꼬리 줄은 항목이 아니므로 버린다."""
+    '문의:', '붙임:' 같은 꼬리 줄, ※ 주석 줄, '끝.' 은 항목이 아니므로 버린다
+    (섹션 lines 에는 그대로 남아 검색용 본문에 들어간다)."""
     items = []
     for ln in lines:
-        if NOT_ITEM.match(ln.strip()):
+        if NOT_ITEM.match(ln.strip()) or NOTE_LINE.match(ln) or END_MARK.match(ln):
             continue
         if ITEM_START.match(ln) or not items:
             items.append(ITEM_START.sub("", ln).strip())

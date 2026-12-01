@@ -1,0 +1,2006 @@
+{
+ "version": "v1",
+ "tag": "v1-newlabels",
+ "models": [
+  "gemini-3.5-flash-lite"
+ ],
+ "summary": {
+  "분야 집합 일치율": 0.8692307692307693,
+  "활동 유형 정확도": 0.9692307692307692,
+  "역할 F1": 0.3407407407407408,
+  "창업 신호 정밀도": 0.625,
+  "창업 신호 재현율": 1.0,
+  "hard negative 오탐": 1,
+  "애로사항 분류 정확도 (회의록)": 1.0,
+  "애로사항 분류 정확도 (만족도)": 0.8620689655172413,
+  "애로사항 분류 정확도 (메모)": 0.8571428571428571,
+  "애로사항 재현율 (회의록)": 0.9166666666666666,
+  "애로사항 재현율 (만족도)": 1.0,
+  "애로사항 재현율 (메모)": 1.0,
+  "인용 유효율": 1.0,
+  "invalid": 0,
+  "error": 0,
+  "틀린 사례: 분야": 17,
+  "틀린 사례: 활동 유형": 4,
+  "틀린 사례: 창업 신호 오탐": 9,
+  "틀린 사례: 창업 신호 놓침": 0,
+  "틀린 사례: 애로사항": 9,
+  "입력 토큰": 126517,
+  "출력 토큰": 15226,
+  "호출 수": 68,
+  "소요 시간(초)": 458.429145
+ },
+ "pred": {
+  "activities": {
+   "club_union/activity_reports/lockpick_2026-03.pdf#5": {
+    "title": "웹 해킹 스터디 5회차",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "웹 해킹 스터디 5회차"
+   },
+   "club_union/activity_reports/pixel_2026-09.pdf#1": {
+    "title": "이미지 생성 AI와 AI 기반 디자인 도구 실습 워크숍",
+    "type": "event",
+    "topics": [
+     "ai",
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "이미지 생성 AI와 AI 기반 디자인 도구를 실습하는 워크숍을 열었습니다.\n부원 외 참가 신청이 많아 정원을 두 배로 늘렸습니다."
+   },
+   "club_union/activity_reports/pixel_2026-03.pdf#1": {
+    "title": "Figma 기초 UI/UX 스터디",
+    "type": "study",
+    "topics": [
+     "design"
+    ],
+    "roles": [
+     "기획",
+     "디자인"
+    ],
+    "signals": [],
+    "body": "Figma 기초부터 컴포넌트, 오토 레이아웃까지 다루는 UI/UX 스터디를 시작했습니다.\n매주 앱 화면 하나를 따라 그리는 과제를 냈습니다."
+   },
+   "club_union/activity_reports/lockpick_2026-06.pdf#2": {
+    "title": "1학기 웹 해킹 스터디 종료",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "1학기 웹 해킹 스터디 종료함. 총 12회."
+   },
+   "club_union/activity_reports/lockpick_2026-03.pdf#2": {
+    "title": "웹 해킹 스터디 2회차",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "웹 해킹 스터디 2회차"
+   },
+   "club_union/activity_reports/growup_2026-09.pdf#1": {
+    "title": "'책다리' 웹 서비스 정식 출시 및 성과",
+    "type": "project",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [
+     "launch",
+     "real_users"
+    ],
+    "body": "9월 1일 '책다리' 웹 서비스를 교내 학생 대상으로 정식 출시했습니다.\n출시 4주 만에 가입자 312명, 거래 등록 540건을 기록했습니다."
+   },
+   "club_union/activity_reports/neuron_2026-05.pdf#1": {
+    "title": "트랜스포머와 어텐션 구조 공부",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "트랜스포머와 어텐션 구조를 공부했습니다.\n허깅페이스 라이브러리로 사전학습 모델을 불러와 문장 분류를 실습했습니다."
+   },
+   "club_union/activity_reports/lockpick_2026-11.pdf#1": {
+    "title": "리버싱 스터디",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "리버싱 스터디 종료함.\n실습 문제 20개 풀이 자료 공개함."
+   },
+   "club_union/activity_reports/codeitda_2026-06.pdf#2": {
+    "title": "1학기 활동 결산 및 2학기 계획 논의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "1학기 활동 결산 및 2학기 계획 논의함.\n2학기 주제로 AI 활용 개발을 하자는 의견이 다수였음."
+   },
+   "club_union/activity_reports/pixel_2026-11.pdf#1": {
+    "title": "AI 활용 디자인 가이드 제작",
+    "type": "project",
+    "topics": [
+     "ai",
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "스터디 결과물로 AI 활용 디자인 가이드를 만들었습니다."
+   },
+   "club_union/activity_reports/codeitda_2026-10.pdf#4": {
+    "title": "생성형 AI 캠퍼스 해커톤 개최",
+    "type": "event",
+    "topics": [
+     "ai",
+     "startup"
+    ],
+    "roles": [
+     "개발",
+     "기획",
+     "디자인",
+     "운영"
+    ],
+    "signals": [],
+    "body": "'생성형 AI로 캠퍼스 문제 해결'을 주제로 24시간 해커톤을 운영함.\n타 동아리 포함 16팀 64명이 참가함.\n참가 팀의 절반 이상이 디자이너 없이 개발자만으로 팀을 꾸려 화면 완성도가 낮았다는 심사 의\n견이 있었음."
+   },
+   "club_union/activity_reports/lockpick_2026-09.pdf#1": {
+    "title": "어셈블리 기초와 정적 분석 도구 실습",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "어셈블리 기초와 정적 분석 도구 실습 진행함."
+   },
+   "club_union/activity_reports/pixel_2026-10.pdf#6": {
+    "title": "생성형 AI 디자인 스터디 4회차",
+    "type": "study",
+    "topics": [
+     "ai",
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "생성형 AI 디자인 스터디 4회차"
+   },
+   "club_union/activity_reports/growup_2026-08.pdf#1": {
+    "title": "MVP 개발 진행",
+    "type": "project",
+    "topics": [
+     "startup"
+    ],
+    "roles": [
+     "개발"
+    ],
+    "signals": [],
+    "body": "외부 프리랜서 개발자와 계약해 MVP 개발을 진행했습니다.\n개발비는 동아리 지원금과 팀원 자비로 충당했습니다."
+   },
+   "club_union/activity_reports/pixel_2026-10.pdf#5": {
+    "title": "해커톤 디자인 멘토 참여",
+    "type": "event",
+    "topics": [
+     "design"
+    ],
+    "roles": [
+     "디자인"
+    ],
+    "signals": [],
+    "body": "코드잇다가 운영한 해커톤에 부원 4명이 디자인 멘토로 참여했습니다."
+   },
+   "club_union/activity_reports/lockpick_2026-10.pdf#2": {
+    "title": "일상 속 개인정보 보호 교내 보안 세미나",
+    "type": "event",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "'일상 속 개인정보 보호'를 주제로 교내 보안 세미나 개최함.\n재학생 61명 참석함."
+   },
+   "club_union/activity_reports/growup_2026-03.pdf#1": {
+    "title": "린 스타트업 방법론 공부",
+    "type": "study",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "린 스타트업 방법론을 교재로 가설 검증 방법을 공부했습니다.\n매주 팀별 창업 아이템의 핵심 가설을 정리해 발표했습니다."
+   },
+   "club_union/activity_reports/growup_2026-10.pdf#1": {
+    "title": "거래 데이터 기반 중고 가격 추천 AI 기능 실험",
+    "type": "project",
+    "topics": [
+     "ai",
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [
+     "real_users"
+    ],
+    "body": "거래 데이터를 바탕으로 적정 중고 가격을 추천하는 AI 기능을 실험했습니다.\n가격 추천 모델은 외부 개발자의 도움을 받아 만들었고, 내부에서 유지보수할 인력이 없는 것이\n고민입니다.\n누적 가입자는 640명입니다."
+   },
+   "club_union/activity_reports/growup_2026-04.pdf#2": {
+    "title": "고객 인터뷰 및 MVP 스터디",
+    "type": "study",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "고객 인터뷰 설계 방법과 MVP 개념을 다루고 스터디를 마쳤습니다."
+   },
+   "club_union/activity_reports/neuron_2026-09.pdf#1": {
+    "title": "수강도우미 시범 운영 준비",
+    "type": "project",
+    "topics": [
+     "ai",
+     "web_app"
+    ],
+    "roles": [
+     "개발"
+    ],
+    "signals": [
+     "launch",
+     "real_users"
+    ],
+    "body": "수강도우미를 학과 학생회와 함께 2학기 수강신청 기간에 시범 운영하기로 했습니다.\n이를 위해 서버를 교외 클라우드로 옮겼고, 디자인을 도와줄 인원을 동아리 밖에서 구하고 있습\n니다."
+   },
+   "club_union/activity_reports/codeitda_2026-04.pdf#3": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [
+     "운영"
+    ],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/growup_2026-06.pdf#1": {
+    "title": "개발자 모집 공고",
+    "type": "other",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "경진대회 심사위원으로부터 개발 역량을 갖춘 팀 구성이 필요하다는 피드백을 받았습니다.\n방학 중 MVP 개발을 목표로 개발자 모집 공고를 냈습니다."
+   },
+   "club_union/activity_reports/lockpick_2026-09.pdf#4": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/neuron_2026-10.pdf#5": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/growup_2026-07.pdf#1": {
+    "title": "여름방학 고객 인터뷰 집중 주간 운영",
+    "type": "project",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "여름방학 고객 인터뷰 집중 주간을 운영해 추가로 20명을 인터뷰했습니다.\n판매자보다 구매자 확보가 더 어렵다는 점을 확인했습니다.\n개발자 모집 공고에 지원자가 1명뿐이었습니다."
+   },
+   "club_union/activity_reports/neuron_2026-05.pdf#4": {
+    "title": "딥러닝 기초 스터디 3회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "딥러닝 기초 스터디 3회차"
+   },
+   "club_union/activity_reports/codeitda_2026-09.pdf#6": {
+    "title": "Docker·배포 스터디 5회차",
+    "type": "study",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "Docker·배포 스터디 5회차"
+   },
+   "club_union/activity_reports/pixel_2026-04.pdf#2": {
+    "title": "부원 포트폴리오 크리틱 행사",
+    "type": "event",
+    "topics": [
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "현직 디자이너인 졸업생 2명을 초청해 부원 포트폴리오 크리틱을 진행했습니다."
+   },
+   "club_union/activity_reports/growup_2026-10.pdf#2": {
+    "title": "창업지원단 멘토링",
+    "type": "study",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [
+     "revenue_model"
+    ],
+    "body": "창업지원단 멘토링을 통해 플랫폼 거래 수수료 정책에 대한 조언을 받았습니다."
+   },
+   "club_union/activity_reports/growup_2026-11.pdf#1": {
+    "title": "사업자등록 서류 준비",
+    "type": "project",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [
+     "business_entity"
+    ],
+    "body": "사업자등록을 위해 공동대표 2명을 정하고 필요 서류를 준비하고 있습니다.\n겨울방학 중 다른 대학으로 서비스를 확장하는 방안을 검토하고 있습니다."
+   },
+   "club_union/activity_reports/codeitda_2026-10.pdf#3": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/neuron_2026-04.pdf#4": {
+    "title": "딥러닝 기초 스터디 4회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "딥러닝 기초 스터디 4회차"
+   },
+   "club_union/activity_reports/neuron_2026-03.pdf#6": {
+    "title": "딥러닝 기초 스터디 4회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "딥러닝 기초 스터디 4회차"
+   },
+   "club_union/activity_reports/neuron_2026-10.pdf#4": {
+    "title": "LLM 논문 리딩 세미나 3회차",
+    "type": "study",
+    "topics": [
+     "academic_etc",
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "LLM 논문 리딩 세미나 3회차"
+   },
+   "club_union/activity_reports/pixel_2026-09.pdf#2": {
+    "title": "인스타그램 활동 홍보 게시글",
+    "type": "other",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "인스타그램 활동 홍보 게시글 :\n생성형 AI 디자인 툴 워크숍 후기\nhttps://instagram.example.com/p/PxH0useAiW0rkshop/?utm_source=ig_web_copy_link&igsh=ZmFrZURhdGFGb3JTc3U="
+   },
+   "club_union/activity_reports/neuron_2026-09.pdf#5": {
+    "title": "LLM 논문 리딩 세미나 2회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "LLM 논문 리딩 세미나 2회차"
+   },
+   "club_union/activity_reports/neuron_2026-04.pdf#1": {
+    "title": "합성곱 신경망(CNN)과 순환 신경망(RNN) 스터디",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "합성곱 신경망(CNN)과 순환 신경망(RNN)을 다뤘습니다.\n4월 마지막 주에는 부원끼리 이미지 분류 미니 대회를 열어 결과를 비교했습니다."
+   },
+   "club_union/activity_reports/codeitda_2026-09.pdf#3": {
+    "title": "Docker·배포 스터디 2회차",
+    "type": "study",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "Docker·배포 스터디 2회차"
+   },
+   "club_union/activity_reports/pixel_2026-06.pdf#1": {
+    "title": "학교 모바일 앱 리디자인 공모전 참가",
+    "type": "competition",
+    "topics": [
+     "design",
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "학교 모바일 앱 리디자인 공모전에 2팀이 참가해 1팀이 우수상과 상금 50만 원을 받았습니다."
+   },
+   "club_union/activity_reports/neuron_2026-10.pdf#3": {
+    "title": "LLM 논문 리딩 세미나 2회차",
+    "type": "study",
+    "topics": [
+     "academic_etc",
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "LLM 논문 리딩 세미나 2회차"
+   },
+   "club_union/activity_reports/codeitda_2026-03.pdf#4": {
+    "title": "React 스터디",
+    "type": "study",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "React 스터디 3회차"
+   },
+   "club_union/activity_reports/growup_2026-11.pdf#3": {
+    "title": "창업동아리 데모데이 발표",
+    "type": "event",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [
+     "startup_competition"
+    ],
+    "body": "창업지원단이 연 창업동아리 데모데이에서 '책다리'의 출시 성과를 발표했습니다."
+   },
+   "club_union/activity_reports/codeitda_2026-10.pdf#2": {
+    "title": "Kubernetes 기초 스터디",
+    "type": "study",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "Kubernetes 기초까지 진행 후 종료함."
+   },
+   "club_union/activity_reports/pixel_2026-03.pdf#2": {
+    "title": "Figma UI/UX 스터디 2회차",
+    "type": "study",
+    "topics": [
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "Figma UI/UX 스터디 2회차"
+   },
+   "club_union/activity_reports/growup_2026-09.pdf#3": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [
+     "운영"
+    ],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/neuron_2026-06.pdf#1": {
+    "title": "수강도우미 1차 버전 완성 및 테스트",
+    "type": "project",
+    "topics": [
+     "ai",
+     "web_app"
+    ],
+    "roles": [
+     "개발"
+    ],
+    "signals": [],
+    "body": "검색 결과를 바탕으로 답을 생성하는 수강도우미 1차 버전을 완성했습니다.\n내부 테스트에서 질문 50개 중 41개에 근거와 함께 정확히 답했습니다.\n화면은 개발 팀원이 임시로 만들었는데, 디자인을 맡을 사람이 없어 사용성이 떨어진다는 의견\n이 많았습니다."
+   },
+   "club_union/activity_reports/lockpick_2026-05.pdf#2": {
+    "title": "워게임 실습용 서버 구축",
+    "type": "project",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "워게임 실습용 서버를 새로 구축 시작함.\n기존 서버는 사양이 낮아 동시 접속 10명 이상이면 멈춤."
+   },
+   "club_union/activity_reports/lockpick_2026-03.pdf#4": {
+    "title": "웹 해킹 스터디 4회차",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "웹 해킹 스터디 4회차"
+   },
+   "club_union/activity_reports/lockpick_2026-04.pdf#2": {
+    "title": "온라인 CTF 대회 참가",
+    "type": "competition",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "온라인 CTF 대회에 1팀 참가해 국내 대학부 9위 기록함."
+   },
+   "club_union/activity_reports/neuron_2026-11.pdf#5": {
+    "title": "LLM 논문 리딩 세미나 4회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "LLM 논문 리딩 세미나 4회차"
+   },
+   "club_union/activity_reports/lockpick_2026-03.pdf#1": {
+    "title": "웹 취약점 스터디",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "OWASP Top 10을 기준으로 웹 취약점 스터디 진행함.\n실습은 동아리 자체 워게임 서버에서 진행함."
+   },
+   "club_union/activity_reports/growup_2026-03.pdf#6": {
+    "title": "린 스타트업 스터디 4회차",
+    "type": "study",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "린 스타트업 스터디 4회차"
+   },
+   "club_union/activity_reports/neuron_2026-11.pdf#2": {
+    "title": "AI 안전성과 평가 방법론 논문 세미나",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "학기 마지막 세미나로 AI 안전성과 평가 방법론 논문을 읽었습니다.\n1년간 다룬 논문 목록을 정리해 신입 부원용 자료로 남겼습니다."
+   },
+   "club_union/activity_reports/codeitda_2026-03.pdf#3": {
+    "title": "React 스터디",
+    "type": "study",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "React 스터디 2회차"
+   },
+   "club_union/activity_reports/neuron_2026-04.pdf#2": {
+    "title": "딥러닝 기초 스터디 2회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "딥러닝 기초 스터디 2회차"
+   },
+   "club_union/activity_reports/neuron_2026-09.pdf#7": {
+    "title": "LLM 논문 리딩 세미나 4회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "LLM 논문 리딩 세미나 4회차"
+   },
+   "club_union/activity_reports/codeitda_2026-06.pdf#1": {
+    "title": "'모아' 동아리 내부용 배포 및 사용",
+    "type": "project",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "'모아'를 동아리 내부용으로 배포함.\n부원 40명이 일정 관리에 사용 중임.\n외부 공개나 수익화 계획은 없음."
+   },
+   "club_union/activity_reports/growup_2026-09.pdf#2": {
+    "title": "2학기 신입 부원 선발",
+    "type": "other",
+    "topics": [],
+    "roles": [
+     "운영"
+    ],
+    "signals": [],
+    "body": "2학기 신입 부원 7명을 선발했습니다.\n이번 학기에는 개발 직군 지원자를 따로 모집했지만 지원자가 없었습니다."
+   },
+   "club_union/activity_reports/neuron_2026-09.pdf#2": {
+    "title": "신입 부원 OT 및 AI 입문 특강",
+    "type": "event",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "2학기 신입 부원 OT와 함께 비전공자를 위한 AI 입문 특강을 열었습니다.\n1학기보다 지원자가 크게 늘어 신입 부원 21명을 새로 받았습니다."
+   },
+   "club_union/activity_reports/lockpick_2026-05.pdf#3": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/growup_2026-03.pdf#2": {
+    "title": "창업 아이템 '책다리' 확정 및 팀 빌딩",
+    "type": "project",
+    "topics": [
+     "startup",
+     "web_app"
+    ],
+    "roles": [
+     "기획",
+     "마케팅"
+    ],
+    "signals": [],
+    "body": "학기마다 버려지는 전공서적을 학생끼리 거래하는 플랫폼 '책다리'를 창업 아이템으로 확정했습\n니다.\n기획 2명, 마케팅 2명으로 팀을 꾸렸으나 개발을 맡을 팀원은 아직 구하지 못했습니다."
+   },
+   "club_union/activity_reports/growup_2026-06.pdf#2": {
+    "title": "지역 청년 창업 아이디어 경진대회 참가",
+    "type": "competition",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [
+     "startup_competition"
+    ],
+    "body": "지역 청년 창업 아이디어 경진대회에 '책다리'로 참가해 장려상을 받았습니다."
+   },
+   "club_union/activity_reports/codeitda_2026-09.pdf#1": {
+    "title": "Docker와 클라우드 배포 기초 스터디",
+    "type": "study",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "Docker와 클라우드 배포 기초 스터디 진행함.\n신입 부원 비중이 높아 실습 위주로 운영함."
+   },
+   "club_union/activity_reports/codeitda_2026-09.pdf#5": {
+    "title": "Docker·배포 스터디 4회차",
+    "type": "study",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "Docker·배포 스터디 4회차"
+   },
+   "club_union/activity_reports/codeitda_2026-03.pdf#5": {
+    "title": "React 스터디",
+    "type": "study",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "React 스터디 4회차"
+   },
+   "club_union/activity_reports/neuron_2026-06.pdf#3": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/neuron_2026-05.pdf#3": {
+    "title": "딥러닝 기초 스터디 2회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "딥러닝 기초 스터디 2회차"
+   },
+   "club_union/activity_reports/pixel_2026-11.pdf#2": {
+    "title": "정기 전시회 개최",
+    "type": "event",
+    "topics": [
+     "design"
+    ],
+    "roles": [],
+    "signals": [
+     "real_users"
+    ],
+    "body": "학생회관 전시실에서 1주일간 정기 전시회를 열었습니다.\n관람객은 약 300명이었고, 작품 3점은 외부 기업의 외주 문의를 받았습니다."
+   },
+   "club_union/activity_reports/pixel_2026-03.pdf#4": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [
+     "운영"
+    ],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/pixel_2026-10.pdf#7": {
+    "title": "생성형 AI 디자인 스터디 5회차",
+    "type": "study",
+    "topics": [
+     "ai",
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "생성형 AI 디자인 스터디 5회차"
+   },
+   "club_union/activity_reports/lockpick_2026-09.pdf#2": {
+    "title": "리버싱 스터디 2회차",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "리버싱 스터디 2회차"
+   },
+   "club_union/activity_reports/pixel_2026-05.pdf#1": {
+    "title": "프로토타이핑과 사용성 테스트 스터디 마무리",
+    "type": "study",
+    "topics": [
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "프로토타이핑과 사용성 테스트로 스터디를 마무리했습니다.\n개발 동아리와 함께 실제 서비스를 만들어 보고 싶다는 의견이 많았습니다."
+   },
+   "club_union/activity_reports/codeitda_2026-04.pdf#1": {
+    "title": "Next.js와 API 연동 실습",
+    "type": "study",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "Next.js와 API 연동 실습 진행함.\n중간고사 기간 2주는 휴회함."
+   },
+   "club_union/activity_reports/pixel_2026-04.pdf#1": {
+    "title": "사용자 흐름도와 와이어프레임 스터디",
+    "type": "study",
+    "topics": [
+     "design"
+    ],
+    "roles": [
+     "기획"
+    ],
+    "signals": [],
+    "body": "사용자 흐름도와 와이어프레임 작성법을 다뤘습니다."
+   },
+   "club_union/activity_reports/neuron_2026-04.pdf#3": {
+    "title": "딥러닝 기초 스터디 3회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "딥러닝 기초 스터디 3회차"
+   },
+   "club_union/activity_reports/lockpick_2026-11.pdf#3": {
+    "title": "연합 CTF 참가 및 수상",
+    "type": "competition",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "교내외 연합 CTF 참가해 3위 수상함. 상금 30만 원."
+   },
+   "club_union/activity_reports/pixel_2026-10.pdf#1": {
+    "title": "생성형 AI 디자인 스터디 시작",
+    "type": "study",
+    "topics": [
+     "ai",
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "AI로 만든 시안을 사람이 다듬는 작업 방식을 주제로 스터디를 시작했습니다.\n유료 AI 도구 구독료를 부원들이 나눠 내고 있습니다."
+   },
+   "club_union/activity_reports/codeitda_2026-09.pdf#4": {
+    "title": "Docker·배포 스터디 3회차",
+    "type": "study",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "Docker·배포 스터디 3회차"
+   },
+   "club_union/activity_reports/lockpick_2026-09.pdf#5": {
+    "title": "리버싱 스터디 4회차",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "리버싱 스터디 4회차"
+   },
+   "club_union/activity_reports/growup_2026-03.pdf#3": {
+    "title": "린 스타트업 스터디 2회차",
+    "type": "study",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "린 스타트업 스터디 2회차"
+   },
+   "club_union/activity_reports/codeitda_2026-03.pdf#1": {
+    "title": "React 기초 스터디",
+    "type": "study",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "React 기초 스터디 4회 진행함.\n컴포넌트, 상태 관리, 라우팅 순서로 실습함.\n회차별 과제를 GitHub에 제출하고 코드 리뷰를 진행함."
+   },
+   "club_union/activity_reports/neuron_2026-05.pdf#6": {
+    "title": "딥러닝 기초 스터디 5회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "딥러닝 기초 스터디 5회차"
+   },
+   "club_union/activity_reports/lockpick_2026-09.pdf#6": {
+    "title": "리버싱 스터디 5회차",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "리버싱 스터디 5회차"
+   },
+   "club_union/activity_reports/neuron_2026-11.pdf#1": {
+    "title": "교내 창업경진대회 출전 및 유료 구독 모델 검토",
+    "type": "competition",
+    "topics": [
+     "ai",
+     "startup"
+    ],
+    "roles": [
+     "개발",
+     "기획",
+     "데이터"
+    ],
+    "signals": [
+     "revenue_model",
+     "startup_competition"
+    ],
+    "body": "수강도우미 팀이 2026 교내 창업경진대회에 출전해 본선에 진출했습니다.\n본선 준비 과정에서 학과 단위 유료 구독 모델을 검토했습니다."
+   },
+   "club_union/activity_reports/neuron_2026-11.pdf#4": {
+    "title": "LLM 논문 리딩 세미나 3회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "LLM 논문 리딩 세미나 3회차"
+   },
+   "club_union/activity_reports/neuron_2026-06.pdf#2": {
+    "title": "딥러닝 기초 스터디 최종 발표",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "기말고사 전까지 총 14회의 딥러닝 기초 스터디를 마쳤습니다.\n마지막 회차는 각자 만든 모델을 발표하는 형식으로 진행했습니다."
+   },
+   "club_union/activity_reports/neuron_2026-10.pdf#1": {
+    "title": "수강도우미 시범 배포",
+    "type": "project",
+    "topics": [
+     "ai",
+     "startup",
+     "web_app"
+    ],
+    "roles": [
+     "개발",
+     "기획",
+     "데이터"
+    ],
+    "signals": [
+     "launch",
+     "real_users"
+    ],
+    "body": "10월 2일부터 3주간 경영학과와 컴퓨터학부 학생을 대상으로 수강도우미를 시범 배포했습니다.\n기간 동안 실사용자 120명이 질문 1,430건을 남겼고, 만족도 조사에서 5점 만점에 4.4점을 받았\n습니다.\n사용자 반응이 좋아 팀은 교내 창업경진대회 출전을 준비하기로 했습니다."
+   },
+   "club_union/activity_reports/neuron_2026-10.pdf#2": {
+    "title": "멀티모달 모델 논문 세미나",
+    "type": "study",
+    "topics": [
+     "academic_etc",
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "멀티모달 모델과 모델 경량화 논문을 다뤘습니다.\n발표 자료는 동아리 블로그에 공개하고 있습니다."
+   },
+   "club_union/activity_reports/neuron_2026-07.pdf#1": {
+    "title": "Kaggle 이미지 분류 대회 참가",
+    "type": "competition",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "여름방학 동안 2개 팀이 Kaggle 이미지 분류 대회에 참가했습니다.\n한 팀이 전체 1,800여 팀 중 상위 12%에 들었습니다."
+   },
+   "club_union/activity_reports/growup_2026-05.pdf#1": {
+    "title": "노코드 도구로 거래 게시판 시제품 제작",
+    "type": "project",
+    "topics": [
+     "startup"
+    ],
+    "roles": [
+     "개발"
+    ],
+    "signals": [],
+    "body": "노코드 도구로 거래 게시판 시제품을 만들었습니다.\n컴퓨터학부 이서준 학생이 개발 지원을 시작했지만 정식 팀원 합류는 미정입니다."
+   },
+   "club_union/activity_reports/pixel_2026-05.pdf#2": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/neuron_2026-03.pdf#2": {
+    "title": "딥러닝 기초 스터디 1회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [
+     "개발"
+    ],
+    "signals": [],
+    "body": "신입 부원을 포함해 매주 금요일 딥러닝 기초 스터디를 진행했습니다.\n퍼셉트론과 경사하강법부터 시작해 PyTorch로 MNIST 분류 모델을 직접 구현했습니다.\n회차마다 발표자 2명이 정리한 내용을 공유하고 질의응답을 했습니다."
+   },
+   "club_union/activity_reports/codeitda_2026-10.pdf#1": {
+    "title": "리뷰 봇 LLM API 비용 최적화 검토",
+    "type": "project",
+    "topics": [
+     "ai",
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "리뷰 봇을 스터디 저장소 3곳에 적용함.\nLLM API 호출 비용이 예상보다 커서 무료 모델로 바꾸는 방안을 검토 중임."
+   },
+   "club_union/activity_reports/neuron_2026-03.pdf#3": {
+    "title": "딥러닝 기초 스터디 2회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "딥러닝 기초 스터디 2회차"
+   },
+   "club_union/activity_reports/growup_2026-08.pdf#2": {
+    "title": "여름 창업캠프 참가",
+    "type": "event",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "창업지원단 여름 창업캠프에 팀원 전원이 참가했습니다.\n비즈니스 모델 캔버스를 다시 정리하고 투자 유치 절차를 배웠습니다."
+   },
+   "club_union/activity_reports/codeitda_2026-03.pdf#2": {
+    "title": "웹 서비스 '모아' 개발 착수",
+    "type": "project",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [
+     "개발",
+     "기획",
+     "디자인"
+    ],
+    "signals": [],
+    "body": "동아리 내부 일정과 회의실 예약을 한곳에서 관리하는 웹 서비스 '모아' 개발 착수함.\n기획 1명, 디자인 1명, 개발 4명으로 구성함.\n요구사항 정리와 화면 설계를 마침."
+   },
+   "club_union/activity_reports/neuron_2026-09.pdf#3": {
+    "title": "LLM 논문 리딩 세미나 시작",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "대규모 언어 모델 관련 논문을 매주 한 편씩 읽는 세미나를 시작했습니다.\n첫 달에는 RAG와 에이전트 관련 논문 4편을 다뤘습니다."
+   },
+   "club_union/activity_reports/pixel_2026-03.pdf#5": {
+    "title": "Figma UI/UX 스터디 4회차",
+    "type": "study",
+    "topics": [
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "Figma UI/UX 스터디 4회차"
+   },
+   "club_union/activity_reports/neuron_2026-07.pdf#2": {
+    "title": "수강도우미 개선 온라인 회의",
+    "type": "project",
+    "topics": [
+     "ai",
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [
+     "launch"
+    ],
+    "body": "방학 중에도 주 1회 온라인 회의로 수강도우미를 개선했습니다.\n학과 공지사항 게시판을 자동으로 수집하도록 바꾸고, 답변 속도를 절반으로 줄였습니다."
+   },
+   "club_union/activity_reports/lockpick_2026-08.pdf#1": {
+    "title": "국제 CTF 대회 참가",
+    "type": "competition",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "여름방학 중 국제 CTF 대회에 참가함.\n대학 연합팀으로 참가해 상위 15% 기록함."
+   },
+   "club_union/activity_reports/codeitda_2026-11.pdf#1": {
+    "title": "리뷰 봇 1차 버전 완성",
+    "type": "project",
+    "topics": [
+     "ai",
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "리뷰 봇 1차 버전 완성함.\n스터디 저장소에서 한 달간 리뷰 210건을 남겼고, 부원 설문에서 '도움이 됨' 응답이 78%였음."
+   },
+   "club_union/activity_reports/lockpick_2026-04.pdf#1": {
+    "title": "SQL 인젝션과 XSS 실습",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "SQL 인젝션과 XSS 실습 진행함."
+   },
+   "club_union/activity_reports/lockpick_2026-09.pdf#3": {
+    "title": "리버싱 스터디 3회차",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "리버싱 스터디 3회차"
+   },
+   "club_union/activity_reports/codeitda_2026-10.pdf#5": {
+    "title": "인스타그램 잇다톤 수상작 홍보",
+    "type": "other",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "인스타그램 활동 홍보 게시글 :\n잇다톤 수상작 소개\nhttps://instagram.example.com/p/C0deItDaHackath0n/?utm_source=ig_web_copy_link&igsh=Y29kZWl0ZGFGYWtl"
+   },
+   "club_union/activity_reports/growup_2026-04.pdf#1": {
+    "title": "고객 인터뷰 및 수익 모델 논의",
+    "type": "project",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [
+     "real_users",
+     "revenue_model"
+    ],
+    "body": "재학생 35명을 대상으로 고객 인터뷰를 진행했습니다.\n응답자의 80%가 학기 말에 전공서적 처분이 어렵다고 답했습니다.\n거래 수수료와 광고 중 어떤 수익 모델이 맞을지 논의했습니다."
+   },
+   "club_union/activity_reports/pixel_2026-10.pdf#2": {
+    "title": "생성형 AI 디자인 스터디 2회차",
+    "type": "study",
+    "topics": [
+     "ai",
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "생성형 AI 디자인 스터디 2회차"
+   },
+   "club_union/activity_reports/growup_2026-04.pdf#3": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/neuron_2026-09.pdf#4": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/growup_2026-11.pdf#2": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/lockpick_2026-05.pdf#1": {
+    "title": "인증·세션 취약점 실습",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "인증·세션 취약점 실습함."
+   },
+   "club_union/activity_reports/lockpick_2026-03.pdf#3": {
+    "title": "웹 해킹 스터디 3회차",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "웹 해킹 스터디 3회차"
+   },
+   "club_union/activity_reports/neuron_2026-10.pdf#6": {
+    "title": "LLM 논문 리딩 세미나 4회차",
+    "type": "study",
+    "topics": [
+     "academic_etc",
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "LLM 논문 리딩 세미나 4회차"
+   },
+   "club_union/activity_reports/growup_2026-03.pdf#4": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/neuron_2026-05.pdf#2": {
+    "title": "수강도우미 챗봇 프로젝트 시작",
+    "type": "project",
+    "topics": [
+     "ai",
+     "web_app"
+    ],
+    "roles": [
+     "개발",
+     "기획",
+     "데이터"
+    ],
+    "signals": [],
+    "body": "학과 강의계획서와 공지사항을 근거로 수강 관련 질문에 답하는 챗봇 '수강도우미' 프로젝트를\n시작했습니다.\n기획 1명, 개발 2명, 데이터 2명으로 팀을 꾸렸고, 이번 달에는 강의계획서 120건을 수집해 검색\n용 데이터로 정리했습니다.\nRAG 구조로 답변의 근거를 함께 보여주는 것을 목표로 합니다."
+   },
+   "club_union/activity_reports/neuron_2026-05.pdf#5": {
+    "title": "딥러닝 기초 스터디 4회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "딥러닝 기초 스터디 4회차"
+   },
+   "club_union/activity_reports/neuron_2026-11.pdf#3": {
+    "title": "LLM 논문 리딩 세미나 2회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "LLM 논문 리딩 세미나 2회차"
+   },
+   "club_union/activity_reports/lockpick_2026-11.pdf#2": {
+    "title": "LLM 서비스 보안 위협 스터디 신설",
+    "type": "study",
+    "topics": [
+     "ai",
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "프롬프트 인젝션 등 LLM 서비스 보안 위협을 다루는 스터디 신설함.\n부원 수요 조사에서 가장 많이 요청된 주제였음."
+   },
+   "club_union/activity_reports/neuron_2026-03.pdf#4": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [
+     "운영"
+    ],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/pixel_2026-03.pdf#3": {
+    "title": "Figma UI/UX 스터디 3회차",
+    "type": "study",
+    "topics": [
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "Figma UI/UX 스터디 3회차"
+   },
+   "club_union/activity_reports/neuron_2026-03.pdf#1": {
+    "title": "1학기 신입 부원 모집",
+    "type": "other",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "1학기 신입 부원 모집을 진행했습니다.\n총 34명이 지원해 서류와 면접을 거쳐 15명을 선발했습니다."
+   },
+   "club_union/activity_reports/lockpick_2026-06.pdf#1": {
+    "title": "클라우드 서버 이전 및 운영",
+    "type": "other",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "클라우드 서버로 이전 완료함.\n서버 비용은 월 약 8만 원으로 부원 회비로 충당 중임."
+   },
+   "club_union/activity_reports/neuron_2026-09.pdf#6": {
+    "title": "LLM 논문 리딩 세미나 3회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "LLM 논문 리딩 세미나 3회차"
+   },
+   "club_union/activity_reports/lockpick_2026-10.pdf#1": {
+    "title": "동적 분석과 악성코드 분석 기초 실습",
+    "type": "study",
+    "topics": [
+     "security"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "동적 분석과 악성코드 분석 기초 실습함."
+   },
+   "club_union/activity_reports/pixel_2026-10.pdf#3": {
+    "title": "생성형 AI 디자인 스터디 3회차",
+    "type": "study",
+    "topics": [
+     "ai",
+     "design"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "생성형 AI 디자인 스터디 3회차"
+   },
+   "club_union/activity_reports/codeitda_2026-04.pdf#2": {
+    "title": "로그인 및 캘린더 화면 구현",
+    "type": "project",
+    "topics": [
+     "web_app"
+    ],
+    "roles": [
+     "개발"
+    ],
+    "signals": [],
+    "body": "로그인, 일정 등록, 캘린더 화면 구현함.\n백엔드는 FastAPI, DB는 PostgreSQL 사용함."
+   },
+   "club_union/activity_reports/growup_2026-05.pdf#2": {
+    "title": "학생 창업 경험 초청 특강 개최",
+    "type": "event",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "교내 출신 창업 기업 대표 2명을 초청해 학생 창업 경험을 듣는 특강을 열었습니다.\n동아리 외 참석자가 30명 이상이었습니다."
+   },
+   "club_union/activity_reports/codeitda_2026-09.pdf#2": {
+    "title": "AI 코드리뷰 봇 개발 시작",
+    "type": "project",
+    "topics": [
+     "ai",
+     "web_app"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "GitHub 풀 리퀘스트에 LLM이 리뷰 의견을 다는 'AI 코드리뷰 봇' 개발 시작함.\n동아리 스터디 과제 저장소에 먼저 적용할 예정임."
+   },
+   "club_union/activity_reports/pixel_2026-10.pdf#4": {
+    "title": "운영진 정기회의",
+    "type": "meeting",
+    "topics": [],
+    "roles": [],
+    "signals": [],
+    "body": "운영진 정기회의\n*회의록 첨부"
+   },
+   "club_union/activity_reports/growup_2026-03.pdf#5": {
+    "title": "린 스타트업 스터디 3회차",
+    "type": "study",
+    "topics": [
+     "startup"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "린 스타트업 스터디 3회차"
+   },
+   "club_union/activity_reports/neuron_2026-03.pdf#5": {
+    "title": "딥러닝 기초 스터디 3회차",
+    "type": "study",
+    "topics": [
+     "ai"
+    ],
+    "roles": [],
+    "signals": [],
+    "body": "딥러닝 기초 스터디 3회차"
+   }
+  },
+  "meetings": {
+   "club_union/meeting_minutes/codeitda_2026-04-08.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "space",
+      "프로젝트 회의를 할 공간이 없어 매주 카페를 빌리는 중"
+     ]
+    ],
+    "text": "React 스터디 4회 진행\n'모아' 로그인·캘린더 화면 구현 완료\n프로젝트 회의를 할 공간이 없어 매주 카페를 빌리는 중\n대동제 부스 참가 여부\n'모아' 내부 테스트: 5월 중"
+   },
+   "club_union/meeting_minutes/codeitda_2026-05-13.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "funding",
+      "'모아' 배포용 클라우드 서버 비용 지원이 필요해 연합회에 요청하기로 함"
+     ]
+    ],
+    "text": "React 스터디 최종 발표회 완료\n'모아' 회의실 예약·알림 기능 구현\n'모아' 배포용 클라우드 서버 비용 지원이 필요해 연합회에 요청하기로 함\n대동제 코딩 체험 부스 운영\n대동제 부스: 5/20 ~ 5/21"
+   },
+   "club_union/meeting_minutes/codeitda_2026-10-07.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "funding",
+      "잇다톤 후원사를 구하지 못해 상품·식비 예산이 부족함"
+     ],
+     [
+      "funding",
+      "LLM API 비용이 월 10만 원을 넘어 리뷰 봇을 계속 쓰기 어려움"
+     ],
+     [
+      "mentoring",
+      "픽셀하우스에 해커톤 디자인 멘토 요청"
+     ]
+    ],
+    "text": "AI 코드리뷰 봇을 스터디 저장소 3곳에 적용\nDocker·배포 스터디 진행\n잇다톤 후원사를 구하지 못해 상품·식비 예산이 부족함\nLLM API 비용이 월 10만 원을 넘어 리뷰 봇을 계속 쓰기 어려움\n픽셀하우스에 해커톤 디자인 멘토 요청\n잇다톤: 10/17 ~ 10/18"
+   },
+   "club_union/meeting_minutes/growup_2026-03-18.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "people",
+      "개발을 맡을 팀원을 동아리 안에서 구하지 못해 개발 동아리와 연결할 방법이 필요함"
+     ]
+    ],
+    "text": "창업 아이템 '책다리' 확정\n린 스타트업 스터디 2회 진행\n개발을 맡을 팀원을 동아리 안에서 구하지 못해 개발 동아리와 연결할 방법이 필요함\n고객 인터뷰 질문지 작성\n고객 인터뷰: 4월 중"
+   },
+   "club_union/meeting_minutes/growup_2026-04-22.pdf": {
+    "signals": [
+     "revenue_model"
+    ],
+    "pains": [
+     [
+      "people",
+      "컴퓨터학부 게시판에 낸 개발자 모집 공고에 연락이 없음"
+     ]
+    ],
+    "text": "재학생 35명 고객 인터뷰 완료\n린 스타트업 스터디 종료\n수익 모델로 거래 수수료 5%안과 무료 거래 후 광고 수익안을 비교함\n컴퓨터학부 게시판에 낸 개발자 모집 공고에 연락이 없음\n창업 선배 특강 섭외\n창업 선배 특강: 5/13"
+   },
+   "club_union/meeting_minutes/growup_2026-09-16.pdf": {
+    "signals": [
+     "launch"
+    ],
+    "pains": [
+     [
+      "people",
+      "2학기 신입 부원 7명 선발, 개발 직군 지원자는 없음"
+     ],
+     [
+      "people",
+      "출시한 서비스를 유지보수할 개발 인력이 여전히 부족함"
+     ],
+     [
+      "mentoring",
+      "창업지원단 멘토링 신청"
+     ]
+    ],
+    "text": "9/1 '책다리' 교내 정식 출시\n2학기 신입 부원 7명 선발, 개발 직군 지원자는 없음\n출시한 서비스를 유지보수할 개발 인력이 여전히 부족함\n창업지원단 멘토링 신청\n창업지원단 멘토링: 10/21"
+   },
+   "club_union/meeting_minutes/growup_2026-11-18.pdf": {
+    "signals": [
+     "business_entity",
+     "real_users"
+    ],
+    "pains": [
+     [
+      "mentoring",
+      "세무와 개인정보 처리방침을 상담할 전문가가 필요함"
+     ],
+     [
+      "people",
+      "외부 개발자 계약이 12월에 끝나 이후 유지보수 인력이 없음"
+     ]
+    ],
+    "text": "'책다리' 누적 가입자 710명\nAI 가격 추천 기능 실험 결과 공유\n12월 중 사업자등록을 마치는 것을 목표로 공동대표 2명을 정함\n세무와 개인정보 처리방침을 상담할 전문가가 필요함\n외부 개발자 계약이 12월에 끝나 이후 유지보수 인력이 없음\n데모데이 발표자 선정\n창업동아리 데모데이: 11/26"
+   },
+   "club_union/meeting_minutes/lockpick_2026-05-27.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "funding",
+      "실습 서버 비용을 회비로 감당하기 어려움"
+     ],
+     [
+      "mentoring",
+      "새 실습 서버 구축에 기술 조언을 받을 곳이 없음"
+     ]
+    ],
+    "text": "웹 해킹 스터디 진행 중\n실습 서버 구축 시작\n실습 서버 비용을 회비로 감당하기 어려움\n새 실습 서버 구축에 기술 조언을 받을 곳이 없음\n국제 CTF 대학 연합팀 참가\n국제 CTF: 8/22 ~ 8/23"
+   },
+   "club_union/meeting_minutes/lockpick_2026-09-16.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "funding",
+      "오프라인 CTF 참가비와 교통비 지원이 필요함"
+     ],
+     [
+      "mentoring",
+      "보안 분야 현직자 멘토를 만날 기회가 있으면 좋겠다는 의견"
+     ]
+    ],
+    "text": "리버싱 스터디 시작\n교내 보안 세미나 준비\n오프라인 CTF 참가비와 교통비 지원이 필요함\n보안 분야 현직자 멘토를 만날 기회가 있으면 좋겠다는 의견\n세미나 홍보물 제작\n교내 보안 세미나: 10/14"
+   },
+   "club_union/meeting_minutes/neuron_2026-03-13.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "space",
+      "30명 이상 들어가는 세미나실을 구하기 어려워 스터디를 두 반으로 나눠 진행"
+     ]
+    ],
+    "text": "1학기 신입 부원 15명 선발 완료\n딥러닝 기초 스터디 2회 진행\n30명 이상 들어가는 세미나실을 구하기 어려워 스터디를 두 반으로 나눠 진행\n4월 미니 대회 상품 논의\n이미지 분류 미니 대회: 4/24"
+   },
+   "club_union/meeting_minutes/neuron_2026-06-19.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "people",
+      "팀에 디자이너가 없어 수강도우미 화면 개선이 계속 미뤄짐"
+     ],
+     [
+      "funding",
+      "GPU 서버 대여료가 월 15만 원 수준이라 팀원 자비로 감당하기 어려움"
+     ]
+    ],
+    "text": "수강도우미 1차 버전 완성, 내부 테스트 질문 50개 중 41개 정답\n딥러닝 기초 스터디 종강 (총 14회)\n팀에 디자이너가 없어 수강도우미 화면 개선이 계속 미뤄짐\nGPU 서버 대여료가 월 15만 원 수준이라 팀원 자비로 감당하기 어려움\n여름방학 Kaggle 대회 참가 팀 모집\nKaggle 팀 구성: 7/1"
+   },
+   "club_union/meeting_minutes/neuron_2026-09-11.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "funding",
+      "GPU 서버 사용료 부담이 계속되어 연합회에 지원을 건의하기로 함"
+     ]
+    ],
+    "text": "2학기 신입 부원 21명 선발, AI 입문 특강 52명 참석\nLLM 논문 리딩 세미나 시작\nGPU 서버 사용료 부담이 계속되어 연합회에 지원을 건의하기로 함\n수강도우미 시범 배포 일정 확정\n수강도우미 시범 배포: 10/2 ~ 10/23"
+   },
+   "club_union/meeting_minutes/neuron_2026-10-24.pdf": {
+    "signals": [
+     "launch",
+     "real_users",
+     "revenue_model"
+    ],
+    "pains": [
+     [
+      "mentoring",
+      "사업자등록, 지식재산권 같은 사업화 실무를 물어볼 멘토가 필요함"
+     ]
+    ],
+    "text": "수강도우미 시범 배포 종료, 3주간 실사용자 120명이 질문 1,430건 남김\nLLM 논문 리딩 세미나 4회 진행\n교내 창업경진대회 출전 결정\n수익 모델로 학과 단위 유료 구독과 무료 기본형을 함께 두는 방안 검토\n사업자등록, 지식재산권 같은 사업화 실무를 물어볼 멘토가 필요함\n예선 서류 담당자 정하기\n창업경진대회 예선 서류 마감: 11/7"
+   },
+   "club_union/meeting_minutes/pixel_2026-03-19.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "space",
+      "정기 스터디용 세미나실 예약이 시험 기간이 아닐 때도 어려움"
+     ]
+    ],
+    "text": "Figma UI/UX 스터디 시작, 14명 참여\n신입 부원 환영회 진행\n정기 스터디용 세미나실 예약이 시험 기간이 아닐 때도 어려움\n포트폴리오 크리틱 연사 섭외\n포트폴리오 크리틱: 4/18"
+   },
+   "club_union/meeting_minutes/pixel_2026-05-20.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "space",
+      "정기 전시회 장소를 구하기 어려워 학생회관 전시실 대관을 미리 잡아야 함"
+     ]
+    ],
+    "text": "Figma UI/UX 스터디 종료\n앱 리디자인 공모전 참가 2팀 구성\n정기 전시회 장소를 구하기 어려워 학생회관 전시실 대관을 미리 잡아야 함\n개발 동아리와 실제 서비스를 함께 만들 창구가 없음\n11월 전시 주제 논의\n공모전 마감: 6/19"
+   },
+   "club_union/meeting_minutes/pixel_2026-10-15.pdf": {
+    "signals": [],
+    "pains": [
+     [
+      "funding",
+      "유료 AI 디자인 도구 구독료를 부원이 나눠 내고 있어 부담이 큼"
+     ]
+    ],
+    "text": "생성형 AI 디자인 툴 워크숍 28명 참석\n생성형 AI 디자인 스터디 진행\n유료 AI 디자인 도구 구독료를 부원이 나눠 내고 있어 부담이 큼\n해커톤 멘토 활동 후 개발자와 정기적으로 협업하고 싶다는 부원이 많음\n전시회 출품작 선정\n정기 전시회 '픽셀展': 11/16 ~ 11/20"
+   }
+  },
+  "surveys": {
+   "A01": {
+    "pains": [],
+    "text": "본선 발표 코칭이 실제로 큰 도움이 되었습니다."
+   },
+   "A02": {
+    "pains": [
+     [
+      "people",
+      "아이디어는 있었는데 개발할 팀원을 구하지 못해 시제품을 보여주지 못한 게 아쉽습니다."
+     ]
+    ],
+    "text": "아이디어는 있었는데 개발할 팀원을 구하지 못해 시제품을 보여주지 못한 게 아쉽습니다."
+   },
+   "A03": {
+    "pains": [
+     [
+      "admin",
+      "심사 기준을 미리 알려 주면 준비하기 더 좋을 것 같습니다."
+     ]
+    ],
+    "text": "심사 기준을 미리 알려 주면 준비하기 더 좋을 것 같습니다."
+   },
+   "A04": {
+    "pains": [],
+    "text": "다른 학과 학생들과 교류할 수 있어서 좋았습니다."
+   },
+   "A05": {
+    "pains": [
+     [
+      "people",
+      "팀빌딩 시간이 너무 짧아서 처음 보는 사람과 팀을 꾸리기 어려웠습니다."
+     ]
+    ],
+    "text": "팀빌딩 시간이 너무 짧아서 처음 보는 사람과 팀을 꾸리기 어려웠습니다."
+   },
+   "A06": {
+    "pains": [
+     [
+      "mentoring",
+      "AI 아이템이 많았는데 기술적으로 조언해 줄 멘토가 없었습니다."
+     ]
+    ],
+    "text": "AI 아이템이 많았는데 기술적으로 조언해 줄 멘토가 없었습니다."
+   },
+   "A07": {
+    "pains": [],
+    "text": "상금 규모가 커서 동기부여가 됐습니다."
+   },
+   "C02": {
+    "pains": [
+     [
+      "mentoring",
+      "1:1 상담 시간이 15분이라 짧았습니다."
+     ]
+    ],
+    "text": "1:1 상담 시간이 15분이라 짧았습니다."
+   },
+   "A08": {
+    "pains": [
+     [
+      "people",
+      "디자이너와 개발자를 연결해 주는 프로그램이 있으면 좋겠습니다."
+     ]
+    ],
+    "text": "디자이너와 개발자를 연결해 주는 프로그램이 있으면 좋겠습니다."
+   },
+   "A09": {
+    "pains": [
+     [
+      "admin",
+      "예선 서류 양식이 복잡했습니다."
+     ]
+    ],
+    "text": "예선 서류 양식이 복잡했습니다."
+   },
+   "A10": {
+    "pains": [],
+    "text": "수상 후 창업동아리 등록까지 안내해 줘서 좋았습니다."
+   },
+   "A11": {
+    "pains": [
+     [
+      "other",
+      "발표 시간이 팀당 5분이라 짧았습니다."
+     ]
+    ],
+    "text": "발표 시간이 팀당 5분이라 짧았습니다."
+   },
+   "A12": {
+    "pains": [
+     [
+      "promotion",
+      "홍보가 늦게 되어 대회 소식을 마감 직전에 알았습니다."
+     ]
+    ],
+    "text": "홍보가 늦게 되어 대회 소식을 마감 직전에 알았습니다."
+   },
+   "A13": {
+    "pains": [
+     [
+      "people",
+      "기획 전공만으로 팀이 구성돼 기술 검증을 못 했습니다. 개발 인력 매칭이 필요합니다."
+     ]
+    ],
+    "text": "기획 전공만으로 팀이 구성돼 기술 검증을 못 했습니다. 개발 인력 매칭이 필요합니다."
+   },
+   "A14": {
+    "pains": [],
+    "text": "멘토 피드백이 구체적이었습니다."
+   },
+   "A15": {
+    "pains": [
+     [
+      "space",
+      "행사 장소가 좁아서 발표 대기 공간이 부족했습니다."
+     ]
+    ],
+    "text": "행사 장소가 좁아서 발표 대기 공간이 부족했습니다."
+   },
+   "B01": {
+    "pains": [],
+    "text": "지원금 덕분에 시제품 제작비를 마련할 수 있었습니다."
+   },
+   "B02": {
+    "pains": [
+     [
+      "admin",
+      "지원금 정산 서류가 너무 많고 절차가 복잡했습니다."
+     ]
+    ],
+    "text": "지원금 정산 서류가 너무 많고 절차가 복잡했습니다."
+   },
+   "B03": {
+    "pains": [
+     [
+      "mentoring",
+      "멘토링이 한 학기에 두 번뿐이라 부족했습니다."
+     ]
+    ],
+    "text": "멘토링이 한 학기에 두 번뿐이라 부족했습니다."
+   },
+   "B04": {
+    "pains": [],
+    "text": "다른 창업동아리와 정기적으로 만날 수 있어 좋았습니다."
+   },
+   "B05": {
+    "pains": [
+     [
+      "people",
+      "서비스를 만들 개발자를 구하지 못해 기획 단계에서 멈췄습니다."
+     ]
+    ],
+    "text": "서비스를 만들 개발자를 구하지 못해 기획 단계에서 멈췄습니다."
+   },
+   "B06": {
+    "pains": [
+     [
+      "funding",
+      "지원금 사용 가능 항목에 서버비가 없어 아쉬웠습니다."
+     ]
+    ],
+    "text": "지원금 사용 가능 항목에 서버비가 없어 아쉬웠습니다."
+   },
+   "B07": {
+    "pains": [
+     [
+      "space",
+      "동아리방이 없어 회의 장소를 매번 구해야 했습니다."
+     ]
+    ],
+    "text": "동아리방이 없어 회의 장소를 매번 구해야 했습니다."
+   },
+   "B08": {
+    "pains": [
+     [
+      "mentoring",
+      "법률·세무 상담을 받을 수 있는 창구가 있었으면 합니다."
+     ]
+    ],
+    "text": "법률·세무 상담을 받을 수 있는 창구가 있었으면 합니다."
+   },
+   "B09": {
+    "pains": [
+     [
+      "people",
+      "개발 동아리와 연결해 주는 프로그램을 요청합니다."
+     ]
+    ],
+    "text": "개발 동아리와 연결해 주는 프로그램을 요청합니다."
+   },
+   "B10": {
+    "pains": [],
+    "text": "데모데이 발표 경험이 큰 도움이 됐습니다."
+   },
+   "B11": {
+    "pains": [
+     [
+      "funding",
+      "지원금 지급 시점이 늦어 초기 활동에 쓰기 어려웠습니다."
+     ]
+    ],
+    "text": "지원금 지급 시점이 늦어 초기 활동에 쓰기 어려웠습니다."
+   },
+   "B12": {
+    "pains": [
+     [
+      "mentoring",
+      "AI 기술을 다루는 팀이 늘었는데 관련 멘토가 부족합니다."
+     ]
+    ],
+    "text": "AI 기술을 다루는 팀이 늘었는데 관련 멘토가 부족합니다."
+   },
+   "B13": {
+    "pains": [
+     [
+      "people",
+      "팀원 중 개발자가 졸업하면서 서비스 유지가 어려워졌습니다."
+     ]
+    ],
+    "text": "팀원 중 개발자가 졸업하면서 서비스 유지가 어려워졌습니다."
+   },
+   "B14": {
+    "pains": [],
+    "text": "성과 보고 양식이 간단해서 좋았습니다."
+   },
+   "B15": {
+    "pains": [
+     [
+      "promotion",
+      "학교 SNS로 저희 서비스를 홍보해 주면 좋겠습니다."
+     ]
+    ],
+    "text": "학교 SNS로 저희 서비스를 홍보해 주면 좋겠습니다."
+   },
+   "C01": {
+    "pains": [],
+    "text": "현직 대표님께 직접 질문할 수 있어 좋았습니다."
+   },
+   "C03": {
+    "pains": [
+     [
+      "mentoring",
+      "AI 분야 멘토가 한 명뿐이라 대기가 길었습니다. 늘려 주세요."
+     ]
+    ],
+    "text": "AI 분야 멘토가 한 명뿐이라 대기가 길었습니다. 늘려 주세요."
+   },
+   "C04": {
+    "pains": [],
+    "text": "투자 유치 과정에 대한 설명이 유익했습니다."
+   },
+   "C05": {
+    "pains": [
+     [
+      "people",
+      "개발자를 어디서 구해야 하는지 물었는데 마땅한 답이 없었습니다."
+     ]
+    ],
+    "text": "개발자를 어디서 구해야 하는지 물었는데 마땅한 답이 없었습니다."
+   },
+   "C06": {
+    "pains": [],
+    "text": "다음 학기에도 꼭 열렸으면 합니다."
+   },
+   "C07": {
+    "pains": [
+     [
+      "mentoring",
+      "테크 분야 멘토를 더 늘려 주세요."
+     ]
+    ],
+    "text": "테크 분야 멘토를 더 늘려 주세요."
+   },
+   "C08": {
+    "pains": [],
+    "text": "창업 준비 단계별로 체크리스트를 받은 게 도움이 됐습니다."
+   },
+   "C09": {
+    "pains": [
+     [
+      "admin",
+      "신청 방법 안내가 늦게 올라왔습니다."
+     ]
+    ],
+    "text": "신청 방법 안내가 늦게 올라왔습니다."
+   },
+   "C10": {
+    "pains": [],
+    "text": "멘토님이 후속 연락처를 주셔서 계속 조언을 받고 있습니다."
+   },
+   "C11": {
+    "pains": [
+     [
+      "people",
+      "팀원 모집 게시판 같은 걸 같이 운영해 주면 좋겠습니다."
+     ]
+    ],
+    "text": "팀원 모집 게시판 같은 걸 같이 운영해 주면 좋겠습니다."
+   },
+   "C12": {
+    "pains": [],
+    "text": "사업자등록 절차를 자세히 알려 주셔서 좋았습니다."
+   },
+   "C13": {
+    "pains": [
+     [
+      "space",
+      "장소가 협소해서 다른 팀 상담 내용이 다 들렸습니다."
+     ]
+    ],
+    "text": "장소가 협소해서 다른 팀 상담 내용이 다 들렸습니다."
+   },
+   "C14": {
+    "pains": [],
+    "text": "AI 서비스 사업화 사례를 들을 수 있어 좋았습니다."
+   },
+   "C15": {
+    "pains": [
+     [
+      "people",
+      "멘토링 후 실제 개발 인력 연계까지 이어지면 좋겠습니다."
+     ]
+    ],
+    "text": "멘토링 후 실제 개발 인력 연계까지 이어지면 좋겠습니다."
+   }
+  },
+  "notes": {
+   "M01": {
+    "pains": [
+     [
+      "space",
+      "학생지원팀에 따르면 1학기 동아리 공간 관련 민원이 전년 같은 기간보다 늘었다고 함."
+     ]
+    ],
+    "text": "학생지원팀에 따르면 1학기 동아리 공간 관련 민원이 전년 같은 기간보다 늘었다고 함."
+   },
+   "M02": {
+    "pains": [],
+    "text": "창업 교과목 담당 교수 의견: 이번 학기 수강생 팀 24개 중 13개가 AI를 활용한 아이템을 냄."
+   },
+   "M03": {
+    "pains": [
+     [
+      "people",
+      "학생 창업팀이 가장 어려워하는 것은 초기 개발자 확보라고 함."
+     ]
+    ],
+    "text": "교내 출신 창업기업 대표 상담: 학생 창업팀이 가장 어려워하는 것은 초기 개발자 확보라고 함."
+   },
+   "M04": {
+    "pains": [],
+    "text": "수강도우미 팀(딥러닝연구회 뉴런)이 창업경진대회 본선 진출 후 창업동아리 등록 절차를 문의함."
+   },
+   "M05": {
+    "pains": [
+     [
+      "admin",
+      "연합회 대표자회의: 여러 동아리가 지원금 영수증 증빙과 정산 절차가 복잡하다고 지적함."
+     ]
+    ],
+    "text": "연합회 대표자회의: 여러 동아리가 지원금 영수증 증빙과 정산 절차가 복잡하다고 지적함."
+   },
+   "M06": {
+    "pains": [
+     [
+      "promotion",
+      "학교 공식 SNS나 포털에 모집 공고를 올릴 기회가 없다는 의견이 많았음."
+     ]
+    ],
+    "text": "연합회 대표자회의: 학교 공식 SNS나 포털에 모집 공고를 올릴 기회가 없다는 의견이 많았음."
+   },
+   "M07": {
+    "pains": [
+     [
+      "people",
+      "응답한 18개 동아리 중 7곳이 다른 분야 인력과의 협업을 원한다고 답함."
+     ]
+    ],
+    "text": "연합회 협업 수요 조사: 응답한 18개 동아리 중 7곳이 다른 분야 인력과의 협업을 원한다고 답함."
+   },
+   "M08": {
+    "pains": [
+     [
+      "other",
+      "연합회 대표자회의: 동아리 활동과 결과물에 생성형 AI를 써도 되는지 학교 기준을 묻는 문의가 있었음."
+     ]
+    ],
+    "text": "연합회 대표자회의: 동아리 활동과 결과물에 생성형 AI를 써도 되는지 학교 기준을 묻는 문의가 있었음."
+   },
+   "M09": {
+    "pains": [
+     [
+      "people",
+      "개발·디자인·기획 인력을 연결해 달라는 요청이 가장 많았고 정기 매칭 프로그램을 원함."
+     ]
+    ],
+    "text": "연합회 협업 교류회(10월, 12개 동아리 참가) 결과: 개발·디자인·기획 인력을 연결해 달라는 요청이 가장 많았고 정기 매칭 프로그램을 원함."
+   }
+  }
+ }
+}

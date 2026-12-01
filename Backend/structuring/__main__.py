@@ -13,6 +13,11 @@ TARGET_ORDER = ["activities", "meetings", "surveys", "notes"]
 DEFAULT_LABELS = str(config.REPO_DIR / "data" / "fake" / "eval" / "labels.json")
 
 
+def projects_defaults():
+    from .projects import MERGE_THRESHOLD, REVIEW_THRESHOLD
+    return MERGE_THRESHOLD, REVIEW_THRESHOLD
+
+
 def connect():
     return psycopg.connect(config.database_url(), autocommit=True)
 
@@ -111,6 +116,16 @@ def cmd_compare(args) -> int:
     return 0
 
 
+def cmd_group_projects(args) -> int:
+    from . import projects
+
+    with connect() as conn:
+        res = projects.group_projects(conn, dry_run=args.dry_run, labels_path=args.labels,
+                                      merge=args.merge, review=args.review)
+    print(projects.render(res, dry_run=args.dry_run))
+    return 0
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="python -m structuring", description="LLM 구조화 (사실 -> 해석)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -142,6 +157,12 @@ def build_parser():
     tb.add_argument("--scope-labels", help="그 예측을 채점할 정답 파일")
     tb.add_argument("--out")
     tb.set_defaults(func=cmd_table)
+    g = sub.add_parser("group-projects", help="같은 프로젝트, 스터디의 여러 페이지를 club_projects 로 묶기 (LLM 없이)")
+    g.add_argument("--dry-run", action="store_true", help="DB 를 바꾸지 않고 결과만 출력")
+    g.add_argument("--labels", default=DEFAULT_LABELS, help="정답 파일 (있으면 지표 출력)")
+    g.add_argument("--merge", type=float, default=projects_defaults()[0], help="같은 묶음으로 보는 유사도 기준값")
+    g.add_argument("--review", type=float, default=projects_defaults()[1], help="이 이상 기준값 미만이면 검수 필요")
+    g.set_defaults(func=cmd_group_projects)
     return p
 
 

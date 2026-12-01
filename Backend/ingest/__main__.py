@@ -26,7 +26,7 @@ def build_parser():
     p = argparse.ArgumentParser(prog="python -m ingest", description="문서 적재 (LLM 없이, LLM 칸은 NULL)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    s = sub.add_parser("seed-orgs", help="개발용: labels.json 의 가상 동아리·별칭 등록")
+    s = sub.add_parser("seed-orgs", help="개발용: labels.json 의 가상 동아리, 별칭 등록")
     s.add_argument("labels")
     s.set_defaults(func=cmd_seed_orgs)
     return p
@@ -34,7 +34,7 @@ def build_parser():
 
 def main(argv=None) -> int:
     logging.getLogger("pdfminer").setLevel(logging.ERROR)
-    # Windows 콘솔(cp949)에서 한글·기호 출력이 깨지지 않게
+    # Windows 콘솔(cp949)에서 한글, 기호 출력이 깨지지 않게
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")

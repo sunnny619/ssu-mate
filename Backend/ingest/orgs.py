@@ -1,4 +1,4 @@
-"""동아리 등록(개발용)과 이름·별칭 → 동아리 찾기, 문서의 동아리 결정."""
+"""동아리 등록(개발용)과 이름, 별칭 → 동아리 찾기, 문서의 동아리 결정."""
 import json
 import re
 from dataclasses import dataclass, field
@@ -6,8 +6,8 @@ from pathlib import Path
 
 
 def norm(name: str) -> str:
-    """'코드 잇다' == '코드잇다', 'Grow-Up' == 'grow up' 처럼 공백·기호·대소문자 차이를 무시한다."""
-    return re.sub(r"[\s\-_·.]+", "", name or "").casefold()      # · = 가운뎃점
+    """'코드 잇다' == '코드잇다', 'Grow-Up' == 'grow up' 처럼 공백, 기호, 대소문자 차이를 무시한다."""
+    return re.sub(r"[\s\-_\u00b7.]+", "", name or "").casefold()      # \u00b7 = 가운뎃점
 
 
 def seed_orgs(conn, labels_path) -> dict:
@@ -38,7 +38,7 @@ def seed_orgs(conn, labels_path) -> dict:
 
 @dataclass
 class OrgIndex:
-    by_key: dict = field(default_factory=dict)     # norm(이름·별칭) → org_id
+    by_key: dict = field(default_factory=dict)     # norm(이름, 별칭) → org_id
     names: dict = field(default_factory=dict)      # org_id → 공식 이름
 
     @classmethod
@@ -56,14 +56,14 @@ class OrgIndex:
 
 
 # 회의록 양식에 그대로 남은 자리표시 (파서도 거르지만 한 번 더)
-PLACEHOLDERS = {norm(x) for x in ("동아리명", "동아리 명", "OO동아리", "○○동아리")}
+PLACEHOLDERS = {norm(x) for x in ("동아리명", "동아리 명", "OO동아리", "\u25cb\u25cb동아리")}
 
 
 def resolve_org(idx: OrgIndex, raw_names, upload_name):
     """문서의 동아리를 정한다.
 
-    raw_names   : 문서에 적힌 동아리명들 (활동보고서는 페이지마다, 회의록은 1개). None·자리표시는 무시
-    upload_name : 업로드 맥락(manifest·--org)의 동아리명
+    raw_names   : 문서에 적힌 동아리명들 (활동보고서는 페이지마다, 회의록은 1개). None, 자리표시는 무시
+    upload_name : 업로드 맥락(manifest, --org)의 동아리명
     반환 (org_id, org_resolved_by, org_name_raw, warnings, error)
       - 문서 속 이름이 업로드 맥락과 같은 동아리 → 'document'
       - 문서에 이름이 없거나 자리표시 → 업로드 맥락 'upload_context'
@@ -82,7 +82,7 @@ def resolve_org(idx: OrgIndex, raw_names, upload_name):
     known = {oid for oid in doc_ids.values() if oid}
     unknown = [r for r, oid in doc_ids.items() if oid is None]
     if unknown:
-        warnings.append(f"문서 속 동아리명 {unknown} 는 등록된 이름·별칭에 없음")
+        warnings.append(f"문서 속 동아리명 {unknown} 는 등록된 이름, 별칭에 없음")
 
     if upload_id:
         if known - {upload_id}:

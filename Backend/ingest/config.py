@@ -1,4 +1,4 @@
-"""접속 정보·경로는 코드에 박지 않고 .env 에서 읽는다 (DATABASE_URL, DATA_DIR)."""
+"""접속 정보, 경로는 코드에 박지 않고 .env 에서 읽는다 (DATABASE_URL, DATA_DIR)."""
 import os
 from pathlib import Path
 

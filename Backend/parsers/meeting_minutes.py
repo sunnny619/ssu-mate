@@ -22,7 +22,7 @@ SECTION_HEAD = re.compile(r"^\s*\d+\.\s*(보고안건|단위보고|논의안건|
 INLINE_LABEL = re.compile(r"회의\s*안건\s*")
 SCHEDULE_HEAD = re.compile(r"^\s*일정\s*공유\s*[:：]?\s*")
 DATE_RE = re.compile(r"(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일")
-QUOTES = "'''\"""ʻʼ`´"   # 글꼴에 따라 ' 가 ʻ(U+02BB)로 추출되기도 한다
+QUOTES = "\u2018\u2019'\"\u201c\u201d\u02bb\u02bc`\u00b4"   # ' ' ' " " " ʻ ʼ ` ´ (글꼴에 따라 ' 가 ʻ로 추출되기도 한다)
 TITLE_RE = re.compile(rf"[{QUOTES}]\s*(.+?)\s*[{QUOTES}]\s*제\s*(\d+)\s*차\s*회\s*의\s*록")
 PLACEHOLDER = {"동아리명", "동아리이름", "OO", "○○"}
 

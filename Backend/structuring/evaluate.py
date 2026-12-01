@@ -1,7 +1,9 @@
 """DB 의 LLM 결과를 labels.json 정답과 비교한 리포트 → structuring/reports/<버전>_<날짜>.md
 
-대조 기준: 현재 버전 문서(is_current)의 활동·회의. 정답의 doc(파일 경로) + page_no 로 맞춘다
-(수정본으로 대체된 이전 버전 문서의 정답은 DB에 현재 대상이 없으므로 빠진다).
+대조 기준: club_union 폴더의 현재 버전 문서(is_current)의 활동, 회의. 정답의 doc(파일 경로) + page_no 로 맞춘다.
+  - edge_cases 는 ingest 경계 사례 시험용이라 대조하지 않는다 (같은 활동이 원본과 겹치는 파일이 있음).
+  - 그래서 수정본(edge_cases/codeitda_2026-05_v2)으로 대체된 club_union/codeitda_2026-05 는 현재 버전이 아니고
+    v2 는 edge_cases 라서, 이 달의 활동은 대조에서 빠진다.
 애로사항은 같은 대상(회의, 응답, 메모) 안에서 인용이 서로 포함되거나 비슷한 것(SequenceMatcher 0.6 이상)끼리 짝짓는다.
 """
 import datetime as dt
@@ -15,6 +17,7 @@ from .validate import quote_in, squash
 
 REPORT_DIR = Path(__file__).resolve().parent / "reports"
 TOPIC_TARGET, HARD_NEG_TARGET = 0.90, 0
+EVAL_PREFIX = "club_union/"      # 대조할 문서 (edge_cases 는 ingest 시험용)
 
 
 # ── 순수 함수 (테스트 대상) ──
@@ -56,7 +59,7 @@ def _activities(conn):
                coalesce(array_agg(t.code) FILTER (WHERE t.code IS NOT NULL), '{}'), a.structured_at IS NOT NULL, a.body
         FROM activities a JOIN documents d ON d.id = a.document_id
         LEFT JOIN activity_topics at ON at.activity_id = a.id LEFT JOIN topics t ON t.id = at.topic_id
-        WHERE d.is_current GROUP BY d.file_path, a.id""").fetchall()
+        WHERE d.is_current AND d.file_path LIKE %s GROUP BY d.file_path, a.id""", (EVAL_PREFIX + "%",)).fetchall()
     sig = defaultdict(list)
     for aid, typ, q in conn.execute("SELECT activity_id, signal_type, evidence_quote FROM startup_signals "
                                     "WHERE activity_id IS NOT NULL"):
@@ -69,7 +72,8 @@ def _meetings(conn):
     out = {}
     for mid, path, *secs in conn.execute(f"""
             SELECT m.id, d.file_path, {', '.join('m.' + c for c in vocab.MEETING_SECTIONS.values())}
-            FROM meetings m JOIN documents d ON d.id = m.document_id WHERE d.is_current"""):
+            FROM meetings m JOIN documents d ON d.id = m.document_id
+            WHERE d.is_current AND d.file_path LIKE %s""", (EVAL_PREFIX + "%",)):
         out[path] = {"id": mid, "text": "\n".join(s for s in secs if s), "pains": [], "signals": []}
     by_id = {v["id"]: v for v in out.values()}
     for mid, cat, q in conn.execute("SELECT meeting_id, category, quote FROM pain_points WHERE meeting_id IS NOT NULL"):

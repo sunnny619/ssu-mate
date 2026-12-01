@@ -281,6 +281,41 @@ def test_program_option(conn, loaded, capsys):
     assert _survey_link(conn) == (45, 0, None)
 
 
+def test_link_surveys(conn, loaded, capsys):
+    """extra 의 사업명, 연도, 기수로 program_id 채우기: 가상 데이터 45건 모두 3개 사업에 15건씩."""
+    from ingest.link_surveys import link_surveys
+    assert cli(["link-surveys", "--dry-run"]) == 0
+    assert q(conn, "SELECT count(program_id) FROM survey_responses") == 0          # dry-run 은 저장 안 함
+    assert cli(["link-surveys"]) == 0
+    assert "연결 45건" in capsys.readouterr().out
+    rows = conn.execute("""SELECT p.name, p.program_year, count(*) FROM survey_responses r
+                           JOIN programs p ON p.id = r.program_id GROUP BY 1, 2""").fetchall()
+    assert sorted(rows) == sorted([("SSU 창업아이디어 경진대회", 2025, 15), ("창업동아리 육성 지원사업", 2025, 15),
+                                   ("창업 멘토링 데이", 2026, 15)])
+    # 응답의 사업 키(group_key)와 연결된 사업이 서로 어긋나지 않는다
+    assert q(conn, """SELECT count(DISTINCT (group_key, program_id)) FROM survey_responses""") == 3
+    # 다시 실행해도 그대로 (이미 연결된 것은 건드리지 않음)
+    assert link_surveys(conn) == {"linked": 0, "already": 45, "unmatched": []}
+
+
+def test_link_surveys_reports_unmatched(conn, loaded):
+    """맞는 사업이 없거나 여럿이면 채우지 않고 목록으로 보고한다."""
+    from ingest.link_surveys import link_surveys
+    doc = q(conn, "SELECT id FROM documents WHERE doc_type = 'survey_result'")
+    try:
+        with conn.transaction():
+            conn.execute("""INSERT INTO survey_responses (document_id, row_no, response_id, extra) VALUES
+                (%s, 900, 'X1', '{"program_name": "없는 사업", "program_year": "2025"}'),
+                (%s, 901, 'X2', '{"program_name": "창업 멘토링 데이"}')""", (doc, doc))
+            out = link_surveys(conn)
+            assert out["linked"] == 0 and len(out["unmatched"]) == 2
+            assert "맞는 사업이 없음" in out["unmatched"][0] and "연도가 없음" in out["unmatched"][1]
+            assert q(conn, "SELECT count(*) FROM survey_responses WHERE row_no >= 900 AND program_id IS NOT NULL") == 0
+            raise psycopg.Rollback()
+    finally:
+        assert q(conn, "SELECT count(*) FROM survey_responses WHERE row_no >= 900") == 0
+
+
 # ── 사업 연결 규칙 (가상 레코드, 롤백) ──
 def _fields(**kw):
     return {"program_fields": {k: {"value": v} for k, v in kw.items()}}

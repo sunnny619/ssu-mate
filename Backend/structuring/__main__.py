@@ -158,6 +158,26 @@ def cmd_rescore(args) -> int:
     return 0
 
 
+def cmd_summarize_clubs(args) -> int:
+    from tools.club_profiles import club_profiles
+
+    from . import club_summaries
+
+    for w in club_summaries.check_safety():
+        print("경고:", w)
+    client = None
+    if not args.dry_run:
+        from .llm import GeminiClient
+        client = GeminiClient(on_retry=lambda code, d: print(f"  ({code}, {d:.1f}초 후 다시 시도)", flush=True))
+    with connect() as conn:
+        profiles = club_profiles(conn)
+        s = club_summaries.summarize_clubs(conn, client, profiles, redo=args.redo, dry_run=args.dry_run,
+                                           printer=lambda x: print(x, flush=True))
+    print(f"\n요약 {s['done']}곳, 건너뜀 {s['skipped']} (같은 입력), 검수됨 {s['protected']}, 거부 {s['refused']}, "
+          f"invalid {s['invalid']}, error {s['error']}; 호출 {s['calls']}회, 토큰 {s['input_tokens']:,}/{s['output_tokens']:,}")
+    return 0
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="python -m structuring", description="LLM 구조화 (사실 -> 해석)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -206,6 +226,10 @@ def build_parser():
     rc.add_argument("--labels", action="append", help="정답 파일 (이름=경로). 기본: data/fake 정답")
     rc.add_argument("--tag")
     rc.set_defaults(func=cmd_rescore)
+    sc = sub.add_parser("summarize-clubs", help="동아리별 AI 활동 요약 3문장 (구조화된 데이터만 입력, club_summaries 에 저장)")
+    sc.add_argument("--dry-run", action="store_true", help="호출하지 않고 대상만 출력")
+    sc.add_argument("--redo", action="store_true", help="같은 입력이어도 다시 요약 (검수된 요약은 건드리지 않음)")
+    sc.set_defaults(func=cmd_summarize_clubs)
     return p
 
 

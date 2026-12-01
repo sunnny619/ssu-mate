@@ -19,7 +19,7 @@ import {
   UserRound,
   UsersRound,
 } from "lucide-react";
-import { CLUBS, DIVISIONS, INITIAL_ASSETS, INITIAL_BRIEFS, MONTHS } from "@/data/ssu-mate";
+import { CLUBS, CLUBS_META, DIVISIONS, INITIAL_ASSETS, INITIAL_BRIEFS, MONTHS } from "@/data/ssu-mate";
 import {
   ARCHIVE_ROWS,
   ARCHIVE_STATS,
@@ -89,7 +89,8 @@ const now = () => new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minu
 const uid = (prefix: string) => `${prefix}${Date.now()}${Math.random().toString(16).slice(2, 7)}`;
 const recentCount = (club: Club) => club.activity.slice(-3).reduce((sum, value) => sum + value, 0);
 const totalCount = (club: Club) => club.activity.reduce((sum, value) => sum + value, 0);
-const lastActive = (club: Club) => MONTHS[[...club.activity].map((value, index) => (value > 0 ? index : -1)).filter((index) => index >= 0).pop() ?? 0];
+const monthsOf = (club: Club) => club.activityMonths ?? MONTHS;
+const lastActive = (club: Club) => monthsOf(club)[[...club.activity].map((value, index) => (value > 0 ? index : -1)).filter((index) => index >= 0).pop() ?? 0];
 const findClub = (text: string) => CLUBS.find((club) => text.includes(club.name));
 
 function matchClubs(text: string) {
@@ -388,8 +389,8 @@ export function SsuMateApp() {
         tone: text,
         subject: `[숭실대 창업지원단] ${club.name} 동아리 ${flow.purpose} 관련 안내`,
         body: polite
-          ? `안녕하세요, ${club.name} 회장 ${club.head.name} 님.\n숭실대학교 창업지원단 ${user?.rank ?? "팀원"} ${user?.name ?? "김직원"}입니다.\n\n${club.name} 동아리의 최근 활동 자료를 살펴보다가 연락드리게 되었습니다. ${club.talking[0]} 관련 내용이 저희가 준비 중인 프로그램과 맞닿아 있어, ${flow.purpose} 드리고자 합니다.\n\n${club.running[0]}에 대해서도 지원할 수 있는 부분이 있을 것으로 보입니다. 편하신 시간에 짧게 논의할 수 있다면 좋겠습니다.\n\n회신 부탁드립니다. 감사합니다.\n\n${user?.department ?? "창업지원단"} ${user?.rank ?? "팀원"} ${user?.name ?? "김직원"}\n${user?.email ?? "startup@ssu.ac.kr"}`
-          : `안녕하세요, ${club.name} ${club.head.name} 회장님!\n창업지원단 ${user?.name ?? "김직원"}입니다.\n\n${club.name} 활동 기록을 보다가 ${club.talking[0]} 이야기가 눈에 들어와서 연락드려요. 저희 쪽에서 ${flow.purpose} 드리려고 하는데, 관심 있으실까요?\n\n${club.running[0]} 쪽도 같이 이야기 나눠보면 좋을 것 같습니다. 편하신 때 알려주세요!\n\n${user?.name ?? "김직원"} 드림\n${user?.email ?? "startup@ssu.ac.kr"}`,
+          ? `안녕하세요, ${club.name} 담당자님.\n숭실대학교 창업지원단 ${user?.rank ?? "팀원"} ${user?.name ?? "김직원"}입니다.\n\n${club.name} 동아리의 최근 활동 자료를 살펴보다가 연락드리게 되었습니다. ${club.talking[0]} 관련 내용이 저희가 준비 중인 프로그램과 맞닿아 있어, ${flow.purpose} 드리고자 합니다.\n\n${club.running[0]}에 대해서도 지원할 수 있는 부분이 있을 것으로 보입니다. 편하신 시간에 짧게 논의할 수 있다면 좋겠습니다.\n\n회신 부탁드립니다. 감사합니다.\n\n${user?.department ?? "창업지원단"} ${user?.rank ?? "팀원"} ${user?.name ?? "김직원"}\n${user?.email ?? "startup@ssu.ac.kr"}`
+          : `안녕하세요, ${club.name} 담당자님!\n창업지원단 ${user?.name ?? "김직원"}입니다.\n\n${club.name} 활동 기록을 보다가 ${club.talking[0]} 이야기가 눈에 들어와서 연락드려요. 저희 쪽에서 ${flow.purpose} 드리려고 하는데, 관심 있으실까요?\n\n${club.running[0]} 쪽도 같이 이야기 나눠보면 좋을 것 같습니다. 편하신 때 알려주세요!\n\n${user?.name ?? "김직원"} 드림\n${user?.email ?? "startup@ssu.ac.kr"}`,
         createdAt: TODAY,
       };
       setMails((current) => [draft, ...current]);
@@ -402,7 +403,7 @@ export function SsuMateApp() {
     const targetId = clubId ?? lastMatch[0] ?? "k2";
     const club = clubsById.get(targetId) ?? CLUBS[1];
     setFlow({ kind: "mail", clubId: club.id });
-    addMessage({ role: "assistant", text: `${club.name}(회장 ${club.head.name})에게 보낼 메일을 작성하겠습니다. 목적을 골라주세요.`, chips: ["협업 제안", "자료 요청", "행사 참여 요청"] });
+    addMessage({ role: "assistant", text: `${club.name} 담당자에게 보낼 메일을 작성하겠습니다. 목적을 골라주세요.`, chips: ["협업 제안", "자료 요청", "행사 참여 요청"] });
   }
 
   function respondRichMatch() {
@@ -968,8 +969,8 @@ function MiniChart({ club, big = false }: { club: Club; big?: boolean }) {
   const max = Math.max(...club.activity, 1);
   return (
     <>
-      <div className={big ? "mini big" : "mini"}>{club.activity.map((value, index) => <i key={`${club.id}-${MONTHS[index]}`} className={value >= max ? "hot" : ""} style={{ height: `${Math.max(3, Math.round((value / max) * (big ? 76 : 44)))}px` }} />)}</div>
-      <div className="mini-x">{MONTHS.map((month) => <span key={month}>{month.replace("월", "")}</span>)}</div>
+      <div className={big ? "mini big" : "mini"}>{club.activity.map((value, index) => <i key={`${club.id}-${monthsOf(club)[index]}`} className={value >= max ? "hot" : ""} style={{ height: `${Math.max(3, Math.round((value / max) * (big ? 76 : 44)))}px` }} />)}</div>
+      <div className="mini-x">{monthsOf(club).map((month) => <span key={month}>{month.replace("월", "")}</span>)}</div>
     </>
   );
 }
@@ -979,7 +980,7 @@ function Recommendation({ club, onClub, onMail }: { club: Club; onClub: (id: str
     <div className="rec">
       <div className="rec-head"><b>{club.name}</b><span className="badge gray">{club.division}</span>{recentCount(club) >= 6 ? <span className="badge green">최근 활동 활발</span> : null}</div>
       <div className="why">{club.running[0]} · {club.talking[0]}</div>
-      <div className="ev"><span>근거 자료 {club.docs.length}건</span><span>최근 자료 {club.docs[0].date}</span><span>마지막 활동 {lastActive(club)}</span><span>정회원 {club.members}명</span></div>
+      <div className="ev"><span>근거 자료 {club.docs.length}건</span><span>최근 자료 {club.docs[0].date}</span><span>마지막 활동 {lastActive(club)}</span>{club.members ? <span>정회원 {club.members}명</span> : null}</div>
       <div className="cta"><button className="btn ghost sm" onClick={() => onClub(club.id)}>프로필 보기</button><button className="btn ghost sm" onClick={() => onMail(club.id)}>협업 메일</button></div>
     </div>
   );
@@ -992,7 +993,7 @@ function ProfileCard({ club, onClub, onMail }: { club: Club; onClub: (id: string
       <div className="meta">{club.intro}</div>
       <div className="chart-title">최근 12개월 월별 활동 현황 · 총 {totalCount(club)}건</div>
       <MiniChart club={club} />
-      <dl className="kv"><dt>회장</dt><dd>{club.head.name} · {club.head.email} · {club.head.phone}</dd><dt>규모</dt><dd>정회원 {club.members}명</dd><dt>진행 중</dt><dd>{club.running.join(" / ")}</dd><dt>논의 중</dt><dd>{club.talking.join(" / ")}</dd></dl>
+      <dl className="kv"><dt>연락처</dt><dd>{club.head?.email ?? "공식 연락처 없음"}</dd>{club.members ? <><dt>규모</dt><dd>정회원 {club.members}명</dd></> : null}<dt>진행 중</dt><dd>{club.running.join(" / ")}</dd><dt>논의 중</dt><dd>{club.talking.join(" / ")}</dd></dl>
       <EvidenceList club={club} />
       <div className="cta"><button className="btn ghost sm" onClick={() => onClub(club.id)}>동아리 탐색으로 보기</button><button className="btn ghost sm" onClick={() => onMail(club.id)}>협업 메일 작성</button></div>
     </div>
@@ -1157,7 +1158,7 @@ function IdeasCard({ blocks, footer, onPlanClick }: { blocks: IdeaBlock[]; foote
 function MailCard({ mail, club, onCopy, onGoMy }: { mail: MailDraft; club: Club; onCopy: (mail: MailDraft) => void; onGoMy: () => void }) {
   return (
     <div className="card">
-      <div className="mailbox"><div className="mh"><div><span>받는이</span>{club.head.email} ({club.name} 회장)</div><div><span>연락처</span>{club.head.phone}</div><div><span>제목</span>{mail.subject}</div></div><div className="mb">{mail.body}</div></div>
+      <div className="mailbox"><div className="mh"><div><span>받는이</span>{club.head?.email ?? "공식 연락처 없음"} ({club.name})</div><div><span>제목</span>{mail.subject}</div></div><div className="mb">{mail.body}</div></div>
       {mail.usedInfo?.length ? (
         <div className="mail-used">
           <div className="chart-title">이 초안에 활용된 정보</div>
@@ -1173,12 +1174,12 @@ function ClubsView({ query, division, sort, clubPageId, onQuery, onDivision, onS
   const clubPage = clubPageId ? CLUBS.find((club) => club.id === clubPageId) : null;
   if (clubPage) return <ClubDetail club={clubPage} onBack={onBack} onMail={onMail} onAsk={onAsk} onMenu={onMenu} />;
   const list = CLUBS.filter((club) => {
-    const text = `${club.name} ${club.intro} ${club.tags.join(" ")} ${club.running.join(" ")} ${club.talking.join(" ")}`.toLowerCase();
+    const text = `${club.name} ${club.intro ?? ""} ${club.tags.join(" ")} ${club.running.join(" ")} ${club.talking.join(" ")}`.toLowerCase();
     return (division === "전체" || club.division === division) && (!query || text.includes(query.toLowerCase()));
-  }).sort((a, b) => sort === "docs" ? b.docs.length - a.docs.length : sort === "size" ? b.members - a.members : sort === "name" ? a.name.localeCompare(b.name, "ko") : recentCount(b) - recentCount(a));
+  }).sort((a, b) => sort === "docs" ? b.docs.length - a.docs.length : sort === "size" ? (b.members ?? 0) - (a.members ?? 0) : sort === "name" ? a.name.localeCompare(b.name, "ko") : recentCount(b) - recentCount(a));
   return (
     <>
-      <Topbar onMenu={onMenu} title="동아리 탐색" subtitle={`중앙동아리 ${CLUBS.length}곳 · 활동보고서·회의록 ${CLUBS.reduce((sum, club) => sum + club.docs.length, 0)}건 기준`} actions={<button className="btn ghost sm" onClick={onChat}>채팅으로 물어보기</button>} />
+      <Topbar onMenu={onMenu} title="동아리 탐색" subtitle={`${CLUBS_META.fake ? "가상 데이터 · " : ""}중앙동아리 ${CLUBS.length}곳 · 활동보고서·회의록 ${CLUBS.reduce((sum, club) => sum + club.docs.length, 0)}건 기준`} actions={<button className="btn ghost sm" onClick={onChat}>채팅으로 물어보기</button>} />
       <div className="mp"><div className="mp-in">
         <div className="filterbar"><label className="search"><Search size={14} /><input placeholder="동아리명, 활동 내용, 논의 주제로 검색" value={query} onChange={(event) => onQuery(event.target.value)} /></label><select value={sort} onChange={(event) => onSort(event.target.value)}><option value="recent">최근 활동순</option><option value="docs">근거 자료 많은순</option><option value="size">규모순</option><option value="name">이름순</option></select></div>
         <div className="divchips">{["전체", ...DIVISIONS.filter((item) => CLUBS.some((club) => club.division === item))].map((item) => <button key={item} className="dchip" aria-pressed={division === item} onClick={() => onDivision(item)}>{item}</button>)}</div>
@@ -1203,8 +1204,8 @@ function ClubCard({ club, onOpen, onMail }: { club: Club; onOpen: (id: string) =
         }
       }}
     >
-      <div className="ch"><div className="avatar pale">{club.name[0]}</div><div><b>{club.name}</b><span>{club.division} · 정회원 {club.members}명</span></div>{recentCount(club) >= 8 ? <span className="badge green">활발</span> : null}</div>
-      <p>{club.intro}</p>
+      <div className="ch"><div className="avatar pale">{club.name[0]}</div><div><b>{club.name}</b><span>{club.division}{club.members ? ` · 정회원 ${club.members}명` : ""}</span></div>{recentCount(club) >= 8 ? <span className="badge green">활발</span> : null}</div>
+      {club.intro ? <p>{club.intro}</p> : null}
       <MiniChart club={club} />
       <div className="tags">{club.tags.slice(0, 4).map((tag) => <span key={tag}>{tag}</span>)}</div>
       <div className="foot"><span>근거 {club.docs.length}건</span><span>최근 {club.docs[0].date}</span><span>마지막 활동 {lastActive(club)}</span></div>
@@ -1222,15 +1223,16 @@ function ClubDetail({ club, onBack, onMail, onAsk, onMenu }: { club: Club; onBac
   return (
     <>
       <div className="topbar"><button className="iconbtn mobonly" onClick={onMenu}><Menu size={18} /></button><button className="btn ghost sm" onClick={onBack}>목록</button><div className="who"><div><div className="n">{club.name}</div><div className="s">{club.division}</div></div></div></div>
-      <div className="mp"><div className="mp-in"><div className="cd-head"><div className="avatar">{club.name[0]}</div><div><h1>{club.name}</h1><p>{club.intro}</p></div></div><div className="statline"><div><span>정회원</span><b>{club.members}명</b></div><div><span>12개월 활동</span><b>{totalCount(club)}건</b></div><div><span>활동보고서</span><b>{club.docs.filter((doc) => doc.type === "활동보고서").length}건</b></div><div><span>회의록</span><b>{club.docs.filter((doc) => doc.type === "회의록").length}건</b></div><div><span>마지막 활동</span><b>{lastActive(club)}</b></div></div><div className="cd-grid"><div><div className="box"><h3>최근 12개월 월별 활동 현황</h3><MiniChart club={club} big /></div><div className="box"><h3>근거 자료 {club.docs.length}건</h3>{club.docs.map((doc) => <div className="docrow" key={doc.title}><span className={`badge ${doc.type === "회의록" ? "amber" : "gray"}`}>{doc.type}</span><span>{doc.title}</span><small>{doc.date}</small></div>)}</div></div><div><div className="box"><h3>현재 진행 중인 활동</h3>{club.running.map((item) => <div className="li" key={item}>{item}</div>)}</div><div className="box"><h3>회의록에서 논의 중</h3>{club.talking.map((item) => <div className="li" key={item}>{item}</div>)}</div><div className="box"><h3>연락처</h3><div className="rrow"><span>회장</span>{club.head.name}</div><div className="rrow"><span>이메일</span>{club.head.email}</div><div className="rrow"><span>전화</span>{club.head.phone}</div><button className="btn block" onClick={() => onMail(club.id)}>협업 메일 작성</button></div><div className="box"><h3>활동 분야</h3><div className="tags">{club.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><button className="btn ghost sm wide" onClick={() => onAsk(club.id)}>채팅에서 이 동아리로 물어보기</button></div></div></div>
-      {club.aiSummary ? (
+      <div className="mp"><div className="mp-in"><div className="cd-head"><div className="avatar">{club.name[0]}</div><div><h1>{club.name}</h1>{club.intro ? <p>{club.intro}</p> : null}</div></div><div className="statline">{club.members ? <div><span>정회원</span><b>{club.members}명</b></div> : null}<div><span>12개월 활동</span><b>{totalCount(club)}건</b></div><div><span>활동보고서</span><b>{club.docs.filter((doc) => doc.type === "활동보고서").length}건</b></div><div><span>회의록</span><b>{club.docs.filter((doc) => doc.type === "회의록").length}건</b></div><div><span>마지막 활동</span><b>{lastActive(club)}</b></div></div><div className="cd-grid"><div><div className="box"><h3>최근 12개월 월별 활동 현황</h3><MiniChart club={club} big /></div><div className="box"><h3>근거 자료 {club.docs.length}건</h3>{club.docs.map((doc) => <div className="docrow" key={doc.title}><span className={`badge ${doc.type === "회의록" ? "amber" : "gray"}`}>{doc.type}</span><span>{doc.title}</span><small>{doc.date}</small></div>)}</div></div><div><div className="box"><h3>현재 진행 중인 활동</h3>{club.running.map((item) => <div className="li" key={item}>{item}</div>)}</div><div className="box"><h3>회의록에서 논의 중</h3>{club.talking.map((item) => <div className="li" key={item}>{item}</div>)}</div><div className="box"><h3>연락처</h3><div className="rrow"><span>이메일</span>{club.head?.email ?? "공식 연락처 없음"}</div><button className="btn block" onClick={() => onMail(club.id)}>협업 메일 작성</button></div><div className="box"><h3>활동 분야</h3><div className="tags">{club.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><button className="btn ghost sm wide" onClick={() => onAsk(club.id)}>채팅에서 이 동아리로 물어보기</button></div></div></div>
+      {club.aiSummary || club.fields?.length || club.activityFlow?.length || club.connection ? (
         <div className="cd-extra">
           {club.fields?.length ? <div className="box"><h3>주요 활동 분야</h3><div className="tags">{club.fields.map((field) => <span key={field}>{field}</span>)}</div></div> : null}
           {club.activityFlow?.length ? <div className="box"><h3>최근 활동 흐름</h3><ul className="flow-list">{club.activityFlow.map((flow) => <li key={flow.month}><b>{flow.month}</b>{flow.text}</li>)}</ul></div> : null}
-          <div className="box"><h3>AI 활동 요약</h3><Tag kind="ai" /><p>{club.aiSummary}</p></div>
+          {club.aiSummary ? <div className="box"><h3>AI 활동 요약</h3><Tag kind="ai" /><p>{club.aiSummary}</p>{club.aiSummarySources?.length ? <small className="muted">출처 문서: {club.aiSummarySources.join(", ")}</small> : null}</div> : null}
           <div className="box">
             <h3>창업지원단 연계 가능성</h3>
-            <div className={`connection-badge conn-${club.connection}`}>{club.connection}</div>
+            {club.connection ? <div className={`connection-badge conn-${club.connection}`}>{club.connection}</div> : null}
+            {club.connectionReasons?.length ? <ul className="reason-list">{club.connectionReasons.map((reason) => <li key={reason}>{reason}</li>)}</ul> : null}
             {club.recommendedTypes?.length ? (<><h3>추천 사업 유형</h3><ul className="reason-list">{club.recommendedTypes.map((type) => <li key={type}>{type}</li>)}</ul></>) : null}
           </div>
         </div>
@@ -1269,7 +1271,7 @@ function PlansTab({ plans, clubsById, onDownload, onChat }: { plans: Plan[]; clu
 
 function MailsTab({ mails, clubsById, onCopy }: { mails: MailDraft[]; clubsById: Map<string, Club>; onCopy: (mail: MailDraft) => void }) {
   if (!mails.length) return <div className="mp-empty"><b>작성한 협업 메일이 없습니다</b>동아리 추천 결과에서 “협업 메일 작성”을 누르면 초안이 여기에 저장됩니다.</div>;
-  return mails.map((mail) => { const club = clubsById.get(mail.clubId); return <div className="item" key={mail.id}><div className="ih"><b>{club?.name}</b><span className="badge gray">{mail.purpose}</span><span className="badge">{mail.tone}</span><span>{mail.createdAt}</span></div><p>{mail.subject}</p><div className="facts"><div><span>받는이</span>{club?.head.email}</div><div><span>연락처</span>{club?.head.phone}</div></div><div className="cta"><button className="btn ghost sm" onClick={() => onCopy(mail)}>본문 복사</button></div></div>; });
+  return mails.map((mail) => { const club = clubsById.get(mail.clubId); return <div className="item" key={mail.id}><div className="ih"><b>{club?.name}</b><span className="badge gray">{mail.purpose}</span><span className="badge">{mail.tone}</span><span>{mail.createdAt}</span></div><p>{mail.subject}</p><div className="facts"><div><span>받는이</span>{club?.head?.email ?? "공식 연락처 없음"}</div></div><div className="cta"><button className="btn ghost sm" onClick={() => onCopy(mail)}>본문 복사</button></div></div>; });
 }
 
 function AssetsTab({ assets, onAddAsset }: { assets: Asset[]; onAddAsset: () => void }) {
@@ -1301,5 +1303,5 @@ function BriefsTab() {
 
 function RecentTab({ recent, clubsById, onOpenClub }: { recent: string[]; clubsById: Map<string, Club>; onOpenClub: (id: string) => void }) {
   if (!recent.length) return <div className="mp-empty"><b>최근 조회한 동아리가 없습니다</b>채팅에서 동아리 프로필을 열면 여기에 기록됩니다.</div>;
-  return <div className="grid3">{recent.map((id) => { const club = clubsById.get(id); return club ? <button className="tile" key={id} onClick={() => onOpenClub(id)}><b>{club.name}</b><span>{club.division} · 정회원 {club.members}명</span><span>근거 {club.docs.length}건 · 최근 {club.docs[0].date}</span></button> : null; })}</div>;
+  return <div className="grid3">{recent.map((id) => { const club = clubsById.get(id); return club ? <button className="tile" key={id} onClick={() => onOpenClub(id)}><b>{club.name}</b><span>{club.division}{club.members ? ` · 정회원 ${club.members}명` : ""}</span><span>근거 {club.docs.length}건 · 최근 {club.docs[0].date}</span></button> : null; })}</div>;
 }

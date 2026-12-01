@@ -1,0 +1,967 @@
+{
+ "meta": {
+  "fake": true,
+  "generatedAt": "2026-12-01",
+  "dataEnd": "2026-11",
+  "interpretation": [
+   {
+    "version": "v1",
+    "model": "gemini-3.5-flash-lite",
+    "run_label": "v1-v1-20261201T1917-r3",
+    "targets": 205
+   }
+  ]
+ },
+ "clubs": [
+  {
+   "id": "c1",
+   "name": "딥러닝연구회 뉴런",
+   "division": "학술분과",
+   "intro": null,
+   "head": null,
+   "activity": [
+    0,
+    0,
+    0,
+    6,
+    4,
+    6,
+    3,
+    2,
+    0,
+    7,
+    6,
+    5
+   ],
+   "activityMonths": [
+    "12월",
+    "1월",
+    "2월",
+    "3월",
+    "4월",
+    "5월",
+    "6월",
+    "7월",
+    "8월",
+    "9월",
+    "10월",
+    "11월"
+   ],
+   "running": [
+    "LLM 논문 리딩 세미나"
+   ],
+   "talking": [
+    "사업자등록, 지식재산권 같은 사업화 실무를 물어볼 멘토가 필요함",
+    "GPU 서버 사용료 부담이 계속되어 연합회에 지원을 건의하기로 함",
+    "팀에 디자이너가 없어 수강도우미 화면 개선이 계속 미뤄짐"
+   ],
+   "tags": [
+    "AI·데이터",
+    "웹·앱 개발",
+    "창업",
+    "비기술"
+   ],
+   "docs": [
+    {
+     "type": "활동보고서",
+     "date": "2026.11",
+     "title": "2026년 11월 활동보고서 - 교내 창업경진대회 출전 및 본선 진출, AI 안전성과 평가 방법론 논문 세미나",
+     "file": "club_union/activity_reports/neuron_2026-11.pdf",
+     "aiTags": [
+      "AI·데이터",
+      "창업"
+     ],
+     "aiFinding": "창업 신호: 수익 모델, 창업 대회"
+    },
+    {
+     "type": "회의록",
+     "date": "2026.10",
+     "title": "6차 정기회의 - 교내 창업경진대회 출전 결정",
+     "file": "club_union/meeting_minutes/neuron_2026-10-24.pdf",
+     "aiFinding": "창업 신호: 서비스 출시, 실사용자 확보, 수익 모델 / 애로사항: 멘토링 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.10",
+     "title": "2026년 10월 활동보고서 - 수강도우미 시범 배포 및 반응 조사, 멀티모달 모델 및 모델 경량화 논문 스터디",
+     "file": "club_union/activity_reports/neuron_2026-10.pdf",
+     "aiTags": [
+      "AI·데이터",
+      "웹·앱 개발",
+      "창업"
+     ],
+     "aiFinding": "창업 신호: 서비스 출시, 실사용자 확보"
+    },
+    {
+     "type": "회의록",
+     "date": "2026.09",
+     "title": "5차 정기회의 - GPU 서버 사용료 부담이 계속되어 연합회에 지원을 건의하기로 함",
+     "file": "club_union/meeting_minutes/neuron_2026-09-11.pdf",
+     "aiFinding": "애로사항: 지원금 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.09",
+     "title": "2026년 9월 활동보고서 - 수강도우미 시범 운영 준비, 신입 부원 OT 및 AI 입문 특강",
+     "file": "club_union/activity_reports/neuron_2026-09.pdf",
+     "aiTags": [
+      "AI·데이터",
+      "웹·앱 개발",
+      "비기술"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.07",
+     "title": "2026년 7월 활동보고서 - Kaggle 이미지 분류 대회 참가, 수강도우미 개선 회의",
+     "file": "club_union/activity_reports/neuron_2026-07.pdf",
+     "aiTags": [
+      "AI·데이터",
+      "웹·앱 개발"
+     ]
+    },
+    {
+     "type": "회의록",
+     "date": "2026.06",
+     "title": "4차 정기회의 - 팀에 디자이너가 없어 수강도우미 화면 개선이 계속 미뤄짐",
+     "file": "club_union/meeting_minutes/neuron_2026-06-19.pdf",
+     "aiFinding": "애로사항: 지원금 1건, 인력 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.06",
+     "title": "2026년 6월 활동보고서 - 수강도우미 1차 버전 완성 및 테스트, 딥러닝 기초 스터디 최종 발표",
+     "file": "club_union/activity_reports/neuron_2026-06.pdf",
+     "aiTags": [
+      "AI·데이터",
+      "웹·앱 개발"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.05",
+     "title": "2026년 5월 활동보고서 - 트랜스포머와 어텐션 구조 스터디, 수강도우미 챗봇 프로젝트",
+     "file": "club_union/activity_reports/neuron_2026-05.pdf",
+     "aiTags": [
+      "AI·데이터",
+      "웹·앱 개발"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.04",
+     "title": "2026년 4월 활동보고서 - 합성곱 신경망(CNN)과 순환 신경망(RNN) 학습 및 미니 대회, 딥러닝 기초 스터디 2회차",
+     "file": "club_union/activity_reports/neuron_2026-04.pdf",
+     "aiTags": [
+      "AI·데이터"
+     ]
+    },
+    {
+     "type": "회의록",
+     "date": "2026.03",
+     "title": "1차 정기회의 - 30명 이상 들어가는 세미나실을 구하기 어려워 스터디를 두 반으로 나눠 ",
+     "file": "club_union/meeting_minutes/neuron_2026-03-13.pdf",
+     "aiFinding": "애로사항: 공간 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.03",
+     "title": "2026년 3월 활동보고서 - 1학기 신입 부원 모집, 딥러닝 기초 스터디",
+     "file": "club_union/activity_reports/neuron_2026-03.pdf",
+     "aiTags": [
+      "AI·데이터"
+     ]
+    }
+   ],
+   "fields": [
+    "AI·데이터",
+    "웹·앱 개발",
+    "창업",
+    "비기술"
+   ],
+   "activityFlow": [
+    {
+     "month": "5월",
+     "text": "트랜스포머와 어텐션 구조 스터디, 수강도우미 챗봇 프로젝트, 딥러닝 기초 스터디 2회차"
+    },
+    {
+     "month": "6월",
+     "text": "수강도우미 1차 버전 완성 및 테스트, 딥러닝 기초 스터디 최종 발표, 운영진 정기회의"
+    },
+    {
+     "month": "7월",
+     "text": "Kaggle 이미지 분류 대회 참가, 수강도우미 개선 회의"
+    },
+    {
+     "month": "9월",
+     "text": "수강도우미 시범 운영 준비, 신입 부원 OT 및 AI 입문 특강, LLM 논문 리딩 세미나 시작"
+    },
+    {
+     "month": "10월",
+     "text": "수강도우미 시범 배포 및 반응 조사, 멀티모달 모델 및 모델 경량화 논문 스터디, LLM 논문 리딩 세미나 2회차"
+    },
+    {
+     "month": "11월",
+     "text": "교내 창업경진대회 출전 및 본선 진출, AI 안전성과 평가 방법론 논문 세미나, LLM 논문 리딩 세미나 2회차"
+    }
+   ],
+   "connection": "높음",
+   "connectionReasons": [
+    "창업 신호 4종 (서비스 출시, 실사용자 확보, 수익 모델, 창업 대회)",
+    "최근 3개월 활동 기록 18건",
+    "신호는 LLM 해석이며 검수 전"
+   ],
+   "recommendedTypes": [
+    "[제안] 활동비, 시제품 제작 지원",
+    "[제안] 전문가 멘토링"
+   ]
+  },
+  {
+   "id": "c2",
+   "name": "코드잇다",
+   "division": "학술분과",
+   "intro": null,
+   "head": null,
+   "activity": [
+    0,
+    0,
+    0,
+    5,
+    3,
+    4,
+    2,
+    0,
+    0,
+    6,
+    5,
+    1
+   ],
+   "activityMonths": [
+    "12월",
+    "1월",
+    "2월",
+    "3월",
+    "4월",
+    "5월",
+    "6월",
+    "7월",
+    "8월",
+    "9월",
+    "10월",
+    "11월"
+   ],
+   "running": [],
+   "talking": [
+    "잇다톤 후원사를 구하지 못해 상품·식비 예산이 부족함",
+    "LLM API 비용이 월 10만 원을 넘어 리뷰 봇을 계속 쓰기 어려움",
+    "픽셀하우스에 해커톤 디자인 멘토 요청"
+   ],
+   "tags": [
+    "웹·앱 개발",
+    "AI·데이터",
+    "창업"
+   ],
+   "docs": [
+    {
+     "type": "활동보고서",
+     "date": "2026.11",
+     "title": "2026년 11월 활동보고서 - 리뷰 봇 1차 버전 완성",
+     "file": "club_union/activity_reports/codeitda_2026-11.pdf",
+     "aiTags": [
+      "웹·앱 개발"
+     ]
+    },
+    {
+     "type": "회의록",
+     "date": "2026.10",
+     "title": "6차 정기회의 - 잇다톤 후원사를 구하지 못해 상품·식비 예산이 부족함",
+     "file": "club_union/meeting_minutes/codeitda_2026-10-07.pdf",
+     "aiFinding": "애로사항: 지원금 2건, 멘토링 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.10",
+     "title": "2026년 10월 활동보고서 - 리뷰 봇 적용 및 비용 검토, Kubernetes 기초 스터디",
+     "file": "club_union/activity_reports/codeitda_2026-10.pdf",
+     "aiTags": [
+      "AI·데이터",
+      "웹·앱 개발",
+      "창업"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.09",
+     "title": "2026년 9월 활동보고서 - Docker와 클라우드 배포 기초 스터디, AI 코드리뷰 봇 개발 시작",
+     "file": "club_union/activity_reports/codeitda_2026-09.pdf",
+     "aiTags": [
+      "웹·앱 개발",
+      "AI·데이터"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.06",
+     "title": "2026년 6월 활동보고서 - 내부용 모아 배포, 1학기 활동 결산 및 2학기 계획 논의",
+     "file": "club_union/activity_reports/codeitda_2026-06.pdf",
+     "aiTags": [
+      "웹·앱 개발"
+     ]
+    },
+    {
+     "type": "회의록",
+     "date": "2026.05",
+     "title": "3차 정기회의 - '모아' 배포용 클라우드 서버 비용 지원이 필요해 연합회에 요청하기로 함",
+     "file": "club_union/meeting_minutes/codeitda_2026-05-13.pdf",
+     "aiFinding": "애로사항: 지원금 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.05",
+     "title": "2026년 5월 활동보고서 - 회의실 예약 및 알림 기능 구현, React 스터디 최종 발표회",
+     "file": "edge_cases/codeitda_2026-05_v2.pdf",
+     "aiTags": [
+      "웹·앱 개발"
+     ]
+    },
+    {
+     "type": "회의록",
+     "date": "2026.04",
+     "title": "2차 정기회의 - 프로젝트 회의를 할 공간이 없어 매주 카페를 빌리는 중",
+     "file": "club_union/meeting_minutes/codeitda_2026-04-08.pdf",
+     "aiFinding": "애로사항: 공간 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.04",
+     "title": "2026년 4월 활동보고서 - Next.js와 API 연동 실습, 화면 구현 및 백엔드 개발",
+     "file": "club_union/activity_reports/codeitda_2026-04.pdf",
+     "aiTags": [
+      "웹·앱 개발"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.03",
+     "title": "2026년 3월 활동보고서 - React 기초 스터디 진행, 웹 서비스 '모아' 개발 착수",
+     "file": "club_union/activity_reports/codeitda_2026-03.pdf",
+     "aiTags": [
+      "웹·앱 개발"
+     ]
+    }
+   ],
+   "fields": [
+    "웹·앱 개발",
+    "AI·데이터",
+    "창업"
+   ],
+   "activityFlow": [
+    {
+     "month": "4월",
+     "text": "Next.js와 API 연동 실습, 화면 구현 및 백엔드 개발, 운영진 정기회의"
+    },
+    {
+     "month": "5월",
+     "text": "회의실 예약 및 알림 기능 구현, React 스터디 최종 발표회, 운영진 정기회의"
+    },
+    {
+     "month": "6월",
+     "text": "내부용 모아 배포, 1학기 활동 결산 및 2학기 계획 논의"
+    },
+    {
+     "month": "9월",
+     "text": "Docker와 클라우드 배포 기초 스터디, AI 코드리뷰 봇 개발 시작, Docker·배포 스터디 2회차"
+    },
+    {
+     "month": "10월",
+     "text": "리뷰 봇 적용 및 비용 검토, Kubernetes 기초 스터디, 운영진 정기회의"
+    },
+    {
+     "month": "11월",
+     "text": "리뷰 봇 1차 버전 완성"
+    }
+   ],
+   "connection": "보통",
+   "connectionReasons": [
+    "창업 신호 0종",
+    "최근 3개월 활동 기록 12건",
+    "신호는 LLM 해석이며 검수 전"
+   ],
+   "recommendedTypes": [
+    "[제안] 활동비, 시제품 제작 지원",
+    "[제안] 전문가 멘토링"
+   ]
+  },
+  {
+   "id": "c3",
+   "name": "창업동아리 그로우업",
+   "division": "학술분과",
+   "intro": null,
+   "head": null,
+   "activity": [
+    0,
+    0,
+    0,
+    6,
+    3,
+    2,
+    2,
+    1,
+    2,
+    3,
+    2,
+    3
+   ],
+   "activityMonths": [
+    "12월",
+    "1월",
+    "2월",
+    "3월",
+    "4월",
+    "5월",
+    "6월",
+    "7월",
+    "8월",
+    "9월",
+    "10월",
+    "11월"
+   ],
+   "running": [],
+   "talking": [
+    "세무와 개인정보 처리방침을 상담할 전문가가 필요함",
+    "외부 개발자 계약이 12월에 끝나 이후 유지보수 인력이 없음",
+    "개발 직군 지원자는 없음"
+   ],
+   "tags": [
+    "창업",
+    "웹·앱 개발",
+    "AI·데이터"
+   ],
+   "docs": [
+    {
+     "type": "회의록",
+     "date": "2026.11",
+     "title": "7차 정기회의 - 12월 중 사업자등록을 마치는 것을 목표로 공동대표 2명을 정함",
+     "file": "club_union/meeting_minutes/growup_2026-11-18.pdf",
+     "aiFinding": "창업 신호: 사업자 등록, 실사용자 확보, 수익 모델 / 애로사항: 멘토링 1건, 인력 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.11",
+     "title": "2026년 11월 활동보고서 - 사업자등록 준비 및 확장 검토, 운영진 정기회의",
+     "file": "club_union/activity_reports/growup_2026-11.pdf",
+     "aiTags": [
+      "창업"
+     ],
+     "aiFinding": "창업 신호: 사업자 등록, 창업 대회"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.10",
+     "title": "2026년 10월 활동보고서 - 거래 데이터 기반 중고 가격 추천 AI 기능 실험, 창업지원단 멘토링",
+     "file": "club_union/activity_reports/growup_2026-10.pdf",
+     "aiTags": [
+      "AI·데이터",
+      "웹·앱 개발",
+      "창업"
+     ],
+     "aiFinding": "창업 신호: 실사용자 확보, 수익 모델"
+    },
+    {
+     "type": "회의록",
+     "date": "2026.09",
+     "title": "5차 정기회의 - 출시한 서비스를 유지보수할 개발 인력이 여전히 부족함",
+     "file": "club_union/meeting_minutes/growup_2026-09-16.pdf",
+     "aiFinding": "창업 신호: 서비스 출시 / 애로사항: 인력 2건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.09",
+     "title": "2026년 9월 활동보고서 - 책다리 웹 서비스 정식 출시, 2학기 신입 부원 선발",
+     "file": "club_union/activity_reports/growup_2026-09.pdf",
+     "aiTags": [
+      "웹·앱 개발",
+      "창업"
+     ],
+     "aiFinding": "창업 신호: 서비스 출시, 실사용자 확보"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.08",
+     "title": "2026년 8월 활동보고서 - MVP 개발, 여름 창업캠프 참가",
+     "file": "club_union/activity_reports/growup_2026-08.pdf",
+     "aiTags": [
+      "웹·앱 개발",
+      "창업"
+     ],
+     "aiFinding": "창업 신호: 창업 대회"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.07",
+     "title": "2026년 7월 활동보고서 - 여름방학 고객 인터뷰 집중 주간 운영",
+     "file": "club_union/activity_reports/growup_2026-07.pdf",
+     "aiTags": [
+      "창업"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.06",
+     "title": "2026년 6월 활동보고서 - 개발자 모집 공고, 지역 청년 창업 아이디어 경진대회 참가",
+     "file": "club_union/activity_reports/growup_2026-06.pdf",
+     "aiTags": [
+      "창업"
+     ],
+     "aiFinding": "창업 신호: 창업 대회"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.05",
+     "title": "2026년 5월 활동보고서 - 거래 게시판 시제품 개발, 학생 창업 경험 초청 특강",
+     "file": "club_union/activity_reports/growup_2026-05.pdf",
+     "aiTags": [
+      "웹·앱 개발",
+      "창업"
+     ]
+    },
+    {
+     "type": "회의록",
+     "date": "2026.04",
+     "title": "2차 정기회의 - 수익 모델로 거래 수수료 5%안과 무료 거래 후 광고 수익안을 비교함",
+     "file": "club_union/meeting_minutes/growup_2026-04-22.pdf",
+     "aiFinding": "창업 신호: 수익 모델 / 애로사항: 인력 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.04",
+     "title": "2026년 4월 활동보고서 - 고객 인터뷰 및 수익 모델 논의, MVP 스터디",
+     "file": "club_union/activity_reports/growup_2026-04.pdf",
+     "aiTags": [
+      "창업"
+     ],
+     "aiFinding": "창업 신호: 수익 모델"
+    },
+    {
+     "type": "회의록",
+     "date": "2026.03",
+     "title": "1차 정기회의 - 개발을 맡을 팀원을 동아리 안에서 구하지 못해 개발 동아리와 연결할 방법",
+     "file": "club_union/meeting_minutes/growup_2026-03-18.pdf",
+     "aiFinding": "애로사항: 인력 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.03",
+     "title": "2026년 3월 활동보고서 - 린 스타트업 방법론 공부, 창업 아이템 '책다리' 확정 및 팀 빌딩",
+     "file": "club_union/activity_reports/growup_2026-03.pdf",
+     "aiTags": [
+      "창업",
+      "웹·앱 개발"
+     ]
+    }
+   ],
+   "fields": [
+    "창업",
+    "웹·앱 개발",
+    "AI·데이터"
+   ],
+   "activityFlow": [
+    {
+     "month": "6월",
+     "text": "개발자 모집 공고, 지역 청년 창업 아이디어 경진대회 참가"
+    },
+    {
+     "month": "7월",
+     "text": "여름방학 고객 인터뷰 집중 주간 운영"
+    },
+    {
+     "month": "8월",
+     "text": "MVP 개발, 여름 창업캠프 참가"
+    },
+    {
+     "month": "9월",
+     "text": "책다리 웹 서비스 정식 출시, 2학기 신입 부원 선발, 운영진 정기회의"
+    },
+    {
+     "month": "10월",
+     "text": "거래 데이터 기반 중고 가격 추천 AI 기능 실험, 창업지원단 멘토링"
+    },
+    {
+     "month": "11월",
+     "text": "사업자등록 준비 및 확장 검토, 운영진 정기회의, 창업동아리 데모데이 발표"
+    }
+   ],
+   "connection": "높음",
+   "connectionReasons": [
+    "창업 신호 5종 (사업자 등록, 서비스 출시, 실사용자 확보, 수익 모델, 창업 대회)",
+    "최근 3개월 활동 기록 8건",
+    "신호는 LLM 해석이며 검수 전"
+   ],
+   "recommendedTypes": [
+    "[제안] 팀빌딩, 인력 매칭 프로그램",
+    "[제안] 전문가 멘토링"
+   ]
+  },
+  {
+   "id": "c4",
+   "name": "픽셀하우스",
+   "division": "미분류",
+   "intro": null,
+   "head": null,
+   "activity": [
+    0,
+    0,
+    0,
+    5,
+    2,
+    2,
+    1,
+    0,
+    0,
+    2,
+    7,
+    2
+   ],
+   "activityMonths": [
+    "12월",
+    "1월",
+    "2월",
+    "3월",
+    "4월",
+    "5월",
+    "6월",
+    "7월",
+    "8월",
+    "9월",
+    "10월",
+    "11월"
+   ],
+   "running": [
+    "생성형 AI 디자인 스터디"
+   ],
+   "talking": [
+    "유료 AI 디자인 도구 구독료를 부원이 나눠 내고 있어 부담이 큼",
+    "정기 전시회 장소를 구하기 어려워 학생회관 전시실 대관을 미리 잡아야 함",
+    "개발 동아리와 실제 서비스를 함께 만들 창구가 없음"
+   ],
+   "tags": [
+    "디자인",
+    "AI·데이터"
+   ],
+   "docs": [
+    {
+     "type": "활동보고서",
+     "date": "2026.11",
+     "title": "2026년 11월 활동보고서 - AI 활용 디자인 가이드 제작, 정기 전시회 개최",
+     "file": "club_union/activity_reports/pixel_2026-11.pdf",
+     "aiTags": [
+      "AI·데이터",
+      "디자인"
+     ]
+    },
+    {
+     "type": "회의록",
+     "date": "2026.10",
+     "title": "6차 정기회의 - 유료 AI 디자인 도구 구독료를 부원이 나눠 내고 있어 부담이 큼",
+     "file": "club_union/meeting_minutes/pixel_2026-10-15.pdf",
+     "aiFinding": "애로사항: 지원금 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.10",
+     "title": "2026년 10월 활동보고서 - AI 디자인 스터디 시작, 생성형 AI 디자인 스터디 2회차",
+     "file": "club_union/activity_reports/pixel_2026-10.pdf",
+     "aiTags": [
+      "AI·데이터",
+      "디자인"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.09",
+     "title": "2026년 9월 활동보고서 - 이미지 생성 AI 디자인 도구 워크숍, 인스타그램 활동 홍보",
+     "file": "club_union/activity_reports/pixel_2026-09.pdf",
+     "aiTags": [
+      "AI·데이터",
+      "디자인"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.06",
+     "title": "2026년 6월 활동보고서 - 학교 모바일 앱 리디자인 공모전",
+     "file": "club_union/activity_reports/pixel_2026-06.pdf",
+     "aiTags": [
+      "디자인"
+     ]
+    },
+    {
+     "type": "회의록",
+     "date": "2026.05",
+     "title": "3차 정기회의 - 정기 전시회 장소를 구하기 어려워 학생회관 전시실 대관을 미리 잡아야 함",
+     "file": "club_union/meeting_minutes/pixel_2026-05-20.pdf",
+     "aiFinding": "애로사항: 인력 1건, 공간 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.05",
+     "title": "2026년 5월 활동보고서 - 프로토타이핑과 사용성 테스트 스터디 마무리, 운영진 정기회의",
+     "file": "club_union/activity_reports/pixel_2026-05.pdf",
+     "aiTags": [
+      "디자인"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.04",
+     "title": "2026년 4월 활동보고서 - 사용자 흐름도와 와이어프레임 작성법 학습, 졸업생 초청 포트폴리오 크리틱",
+     "file": "club_union/activity_reports/pixel_2026-04.pdf",
+     "aiTags": [
+      "디자인"
+     ]
+    },
+    {
+     "type": "회의록",
+     "date": "2026.03",
+     "title": "1차 정기회의 - 정기 스터디용 세미나실 예약이 시험 기간이 아닐 때도 어려움",
+     "file": "club_union/meeting_minutes/pixel_2026-03-19.pdf",
+     "aiFinding": "애로사항: 공간 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.03",
+     "title": "2026년 3월 활동보고서 - UI/UX 스터디 시작, Figma UI/UX 스터디 2회차",
+     "file": "club_union/activity_reports/pixel_2026-03.pdf",
+     "aiTags": [
+      "디자인"
+     ]
+    }
+   ],
+   "fields": [
+    "디자인",
+    "AI·데이터"
+   ],
+   "activityFlow": [
+    {
+     "month": "4월",
+     "text": "사용자 흐름도와 와이어프레임 작성법 학습, 졸업생 초청 포트폴리오 크리틱"
+    },
+    {
+     "month": "5월",
+     "text": "프로토타이핑과 사용성 테스트 스터디 마무리, 운영진 정기회의"
+    },
+    {
+     "month": "6월",
+     "text": "학교 모바일 앱 리디자인 공모전"
+    },
+    {
+     "month": "9월",
+     "text": "이미지 생성 AI 디자인 도구 워크숍, 인스타그램 활동 홍보"
+    },
+    {
+     "month": "10월",
+     "text": "AI 디자인 스터디 시작, 생성형 AI 디자인 스터디 2회차, 생성형 AI 디자인 스터디 3회차"
+    },
+    {
+     "month": "11월",
+     "text": "AI 활용 디자인 가이드 제작, 정기 전시회 개최"
+    }
+   ],
+   "connection": "보통",
+   "connectionReasons": [
+    "창업 신호 0종",
+    "최근 3개월 활동 기록 11건",
+    "신호는 LLM 해석이며 검수 전"
+   ],
+   "recommendedTypes": [
+    "[제안] 공간 지원 사업",
+    "[제안] 활동비, 시제품 제작 지원"
+   ]
+  },
+  {
+   "id": "c5",
+   "name": "정보보안연구회 락픽",
+   "division": "학술분과",
+   "intro": null,
+   "head": null,
+   "activity": [
+    1,
+    0,
+    0,
+    5,
+    2,
+    3,
+    2,
+    0,
+    1,
+    6,
+    2,
+    3
+   ],
+   "activityMonths": [
+    "12월",
+    "1월",
+    "2월",
+    "3월",
+    "4월",
+    "5월",
+    "6월",
+    "7월",
+    "8월",
+    "9월",
+    "10월",
+    "11월"
+   ],
+   "running": [
+    "리버싱 스터디"
+   ],
+   "talking": [
+    "오프라인 CTF 참가비와 교통비 지원이 필요함",
+    "보안 분야 현직자 멘토를 만날 기회가 있으면 좋겠다는 의견",
+    "세미나 홍보물 제작"
+   ],
+   "tags": [
+    "보안",
+    "AI·데이터"
+   ],
+   "docs": [
+    {
+     "type": "활동보고서",
+     "date": "2026.11",
+     "title": "2026년 11월 활동보고서 - 리버싱 스터디, LLM 서비스 보안 위협 스터디 신설",
+     "file": "club_union/activity_reports/lockpick_2026-11.pdf",
+     "aiTags": [
+      "보안",
+      "AI·데이터"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.10",
+     "title": "2026년 10월 활동보고서 - 동적 분석과 악성코드 분석 실습, 일상 속 개인정보 보호 보안 세미나 개최",
+     "file": "club_union/activity_reports/lockpick_2026-10.pdf",
+     "aiTags": [
+      "보안"
+     ]
+    },
+    {
+     "type": "회의록",
+     "date": "2026.09",
+     "title": "5차 정기회의 - 오프라인 CTF 참가비와 교통비 지원이 필요함",
+     "file": "club_union/meeting_minutes/lockpick_2026-09-16.pdf",
+     "aiFinding": "애로사항: 지원금 1건, 멘토링 1건, 홍보 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.09",
+     "title": "2026년 9월 활동보고서 - 어셈블리 기초와 정적 분석 도구 실습, 리버싱 스터디 2회차",
+     "file": "club_union/activity_reports/lockpick_2026-09.pdf",
+     "aiTags": [
+      "보안"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.08",
+     "title": "2026년 8월 활동보고서 - 국제 CTF 대회 참가",
+     "file": "club_union/activity_reports/lockpick_2026-08.pdf",
+     "aiTags": [
+      "보안"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.06",
+     "title": "2026년 6월 활동보고서 - 클라우드 서버 이전 및 운영, 1학기 웹 해킹 스터디 종료",
+     "file": "club_union/activity_reports/lockpick_2026-06.pdf",
+     "aiTags": [
+      "보안"
+     ]
+    },
+    {
+     "type": "회의록",
+     "date": "2026.05",
+     "title": "3차 정기회의 - 실습 서버 비용을 회비로 감당하기 어려움",
+     "file": "club_union/meeting_minutes/lockpick_2026-05-27.pdf",
+     "aiFinding": "애로사항: 지원금 1건, 멘토링 1건"
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.05",
+     "title": "2026년 5월 활동보고서 - 인증·세션 취약점 실습, 워게임 실습용 서버 구축",
+     "file": "club_union/activity_reports/lockpick_2026-05.pdf",
+     "aiTags": [
+      "보안"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.04",
+     "title": "2026년 4월 활동보고서 - SQL 인젝션과 XSS 실습, 온라인 CTF 대회 참가",
+     "file": "club_union/activity_reports/lockpick_2026-04.pdf",
+     "aiTags": [
+      "보안"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2026.03",
+     "title": "2026년 3월 활동보고서 - 웹 취약점 스터디 진행, 웹 해킹 스터디 2회차",
+     "file": "club_union/activity_reports/lockpick_2026-03.pdf",
+     "aiTags": [
+      "보안"
+     ]
+    },
+    {
+     "type": "활동보고서",
+     "date": "2025.12",
+     "title": "2025년 12월 활동보고서 - 겨울방학 리버싱 합숙 스터디",
+     "file": "edge_cases/lockpick_2025-12_cross_year.pdf",
+     "aiTags": [
+      "보안"
+     ]
+    }
+   ],
+   "fields": [
+    "보안",
+    "AI·데이터"
+   ],
+   "activityFlow": [
+    {
+     "month": "5월",
+     "text": "인증·세션 취약점 실습, 워게임 실습용 서버 구축, 운영진 정기회의"
+    },
+    {
+     "month": "6월",
+     "text": "클라우드 서버 이전 및 운영, 1학기 웹 해킹 스터디 종료"
+    },
+    {
+     "month": "8월",
+     "text": "국제 CTF 대회 참가"
+    },
+    {
+     "month": "9월",
+     "text": "어셈블리 기초와 정적 분석 도구 실습, 리버싱 스터디 2회차, 리버싱 스터디 3회차"
+    },
+    {
+     "month": "10월",
+     "text": "동적 분석과 악성코드 분석 실습, 일상 속 개인정보 보호 보안 세미나 개최"
+    },
+    {
+     "month": "11월",
+     "text": "리버싱 스터디, LLM 서비스 보안 위협 스터디 신설, 연합 CTF 3위 수상"
+    }
+   ],
+   "connection": "보통",
+   "connectionReasons": [
+    "창업 신호 0종",
+    "최근 3개월 활동 기록 11건",
+    "신호는 LLM 해석이며 검수 전"
+   ],
+   "recommendedTypes": [
+    "[제안] 활동비, 시제품 제작 지원",
+    "[제안] 전문가 멘토링"
+   ]
+  }
+ ]
+}

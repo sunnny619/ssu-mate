@@ -107,7 +107,7 @@ def test_baseline_roundtrip(alembic_cfg, engine):
 
 def test_head_roundtrip(alembic_cfg, engine):
     command.upgrade(alembic_cfg, "head")
-    assert _counts(engine) == (20, 3, 1)       # + survey_responses, participant_stats, llm_runs (0003 은 칸만)
+    assert _counts(engine) == (21, 3, 1)       # + survey_responses, participant_stats, llm_runs, club_summaries (0003, 0008, 0009 는 칸만)
 
     web = "SELECT description FROM topics WHERE code = 'web_app'"
     assert _scalar(engine, web).startswith("웹\u00b7앱 개발을 배우거나")          # 0005
@@ -134,7 +134,7 @@ def test_head_roundtrip(alembic_cfg, engine):
     assert _counts(engine) == (0, 0, 0)
 
     command.upgrade(alembic_cfg, "head")
-    assert _counts(engine) == (20, 3, 1)
+    assert _counts(engine) == (21, 3, 1)
 
 
 # ---------------------------------------------------------------------

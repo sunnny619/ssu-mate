@@ -16,6 +16,7 @@ Backend/
   ingest/           파서 출력 → DB 적재 (LLM 없이, LLM 칸은 NULL). python -m ingest ...
   structuring/     LLM 구조화 (사실 -> 해석), 평가, 프로젝트 묶기 (python -m structuring run | eval | restore | group-projects ...)
   tools/            담당자용 분석: trend_overview, pain_point_stats, startup_watchlist (SQL 로만 계산), report (HTML 한 장)
+                    club_profiles + export_clubs: 동아리 탐색 탭용 프로필을 Frontend/src/data/clubs.generated.json 으로 내보냄 (정적, 1단계)
   reports/          python -m tools.report 가 만든 리포트 (Backend 에서 실행하면 Backend/reports/)
   migrations/       Alembic (versions/0001~, sql/ 는 0001_baseline 이 실행하는 01~04 사본)
   alembic.ini       접속 정보는 .env 의 DATABASE_URL (이 파일은 ASCII 만: Windows 가 cp949 로 읽음)
@@ -81,6 +82,10 @@ python -m structuring rescore --prompt-version v1 --run-label <r1> --run-label <
 
 # 담당자용 탐색, 발굴 리포트 (Backend 에서). 해석 버전이 섞여 있으면 정확도를 싣지 않는다. 가상 데이터에서는 정답과 다른 신호를 *_check.md 로 뺀다
 python -m tools.report --out reports/explore_<날짜>.html [--no-labels]
+
+# 동아리 탐색 탭 데이터 (Backend 에서). DB -> 정적 JSON, Frontend 의 CLUBS 가 이 파일을 읽는다. 바꾸면 Frontend 에서 npm run build 로 확인
+python -m tools.export_clubs --out ../Frontend/src/data/clubs.generated.json
+python -m structuring summarize-clubs [--dry-run] [--redo]   # aiSummary: 구조화 데이터만 입력, club_summaries 에 저장 (LLM 호출, 한도 주의)
 
 # 프로젝트 묶기 (LLM 없이 규칙만, 같은 동아리 안에서 title 의 꼬리를 떼고 비교. 다시 실행해도 같은 결과)
 python -m structuring group-projects [--dry-run]   # 정답 대비 지표와 검수 필요 목록도 출력

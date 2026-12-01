@@ -180,21 +180,36 @@ class Runner:
             prev = conn.execute("SELECT id FROM documents WHERE original_url = %s AND is_current FOR UPDATE",
                                 (d["original_url"],)).fetchone()
         is_current = True
+        review_reason = None
         if prev and d["status"] == "failed":
             is_current = False
             warnings.append(f"같은 URL 의 현재 버전(documents.id={prev[0]})이 있어 실패한 새 파일은 현재 버전으로 올리지 않음")
             prev = None
+        # 같은 동아리, 같은 보고 월의 활동보고서가 다른 URL 로 이미 현재 버전이면 자동으로 대체하지 않는다
+        # (수정본인지 중복 업로드인지 코드로 알 수 없음). 새 문서는 현재 버전이 아니고 검수 필요로 남긴다.
+        if d["doc_type"] == "activity_report" and d["org_id"] and d["report_month"]:
+            same = conn.execute(
+                """SELECT id, original_url FROM documents
+                   WHERE doc_type = 'activity_report' AND org_id = %s AND report_month = %s AND is_current
+                     AND id <> %s AND original_url IS DISTINCT FROM %s ORDER BY id LIMIT 1""",
+                (d["org_id"], d["report_month"], prev[0] if prev else -1, d["original_url"])).fetchone()
+            if same:
+                is_current, prev = False, None
+                review_reason = (f"같은 동아리, 같은 보고 월({str(d['report_month'])[:7]})의 활동보고서 documents.id={same[0]} "
+                                 f"가 이미 현재 버전 (URL 다름): 수정본인지 중복인지 확인 필요, 자동 대체하지 않음")
+                warnings.append("검수 필요: " + review_reason)
         if prev:
             conn.execute("UPDATE documents SET is_current = false WHERE id = %s", (prev[0],))
         doc_id = conn.execute(
             """INSERT INTO documents (source, org_id, org_resolved_by, org_name_raw, doc_type, title, report_month,
                                       original_url, file_path, content_hash, raw_text, pii_masked, parser_version,
                                       extraction_status, extraction_error, extraction_attempts,
-                                      processing_started_at, is_current)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, true, %s, %s, %s, 1, now(), %s) RETURNING id""",
+                                      processing_started_at, is_current, needs_review, review_reason)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, true, %s, %s, %s, 1, now(), %s, %s, %s)
+               RETURNING id""",
             (d["source"], d["org_id"], d["org_resolved_by"], d["org_name_raw"], d["doc_type"], d["title"],
              d["report_month"], d["original_url"], d["file_path"], d["sha"], d["raw_text"], self.parser_version,
-             d["status"], d["error"], is_current)).fetchone()[0]
+             d["status"], d["error"], is_current, review_reason is not None, review_reason)).fetchone()[0]
         if prev:
             conn.execute("UPDATE documents SET superseded_by = %s WHERE id = %s", (doc_id, prev[0]))
             warnings.append(f"새 버전: documents.id={prev[0]} 를 현재 버전에서 내림")

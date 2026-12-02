@@ -1,4 +1,4 @@
-import type { ChatMessage, IdeaBlock, MailDraft, Plan, RichMatchItem, SimilarProgram } from "@/types/ssu-mate";
+import type { IdeaBlock, MailDraft, Plan, RichMatchItem, SimilarProgram } from "@/types/ssu-mate";
 
 export const RICH_MATCH_INTRO = "최근 1년간 활동보고서와 회의록을 분석한 결과, 프로덕트 제작 경험이 확인된 동아리 6곳을 찾았습니다.\n그중 창업지원 프로그램과의 연계 가능성이 높은 조직을 우선적으로 정리했습니다.";
 
@@ -130,13 +130,6 @@ export const SCENARIO_MAIL = {
   usedInfo: ["최근 프로덕트 제작 활동", "기획·디자인·개발 협업 구조", "2026년 활동보고서 3건"],
 };
 
-export const SIDEBAR_HISTORY = [
-  { label: "오늘", titles: ["AI 프로젝트 동아리 탐색", "2027 신규 프로그램 검토"] },
-  { label: "8월 27일", titles: ["UNITHON 운영 결과 분석", "멋쟁이사자처럼 협업 검토"] },
-  { label: "8월 25일", titles: ["최근 IT 동아리 활동 변화", "2025~2026 창업 프로그램 비교"] },
-  { label: "8월 21일", titles: ["Pre-Startup 만족도 분석"] },
-];
-
 export const ARCHIVE_STATS = {
   totalDocs: 2146,
   totalClubs: 77,
@@ -187,105 +180,3 @@ export const SCENARIO_MAIL_RECORD: MailDraft = {
   createdAt: "2026.08.28",
   usedInfo: [...SCENARIO_MAIL.usedInfo],
 };
-
-export const SCENARIO_TRANSCRIPT: ChatMessage[] = [
-  {
-    id: "sc-1",
-    role: "user",
-    time: "오후 08:54",
-    text: "최근 1년 동안 기획자, 디자이너, 개발자가 함께 웹이나 앱 서비스를 만든 동아리를 찾아줘. 창업지원 프로그램과 협업할 만한 곳을 우선적으로 보여줘.",
-    externalSearch: false,
-  },
-  {
-    id: "sc-2",
-    role: "assistant",
-    time: "오후 08:54",
-    text: RICH_MATCH_INTRO,
-    kind: "richMatch",
-    clubIds: RICH_MATCH_ITEMS.map((item) => item.clubId),
-    richMatchItems: RICH_MATCH_ITEMS,
-    chips: [...RICH_MATCH_CHIPS],
-    externalSearch: false,
-  },
-  {
-    id: "sc-3",
-    role: "user",
-    time: "오후 08:55",
-    text: "이런 학생들을 대상으로 AI를 활용한 프로덕트 제작 프로그램을 새로 만들고 싶어. 우리 부서에서 비슷하게 운영했던 사업이 있는지도 찾아줘.",
-    externalSearch: false,
-  },
-  {
-    id: "sc-4",
-    role: "assistant",
-    time: "오후 08:55",
-    text: SIMILAR_PROGRAMS_INTRO,
-    kind: "similarPrograms",
-    similarPrograms: SIMILAR_PROGRAMS,
-    aiJudgment: SIMILAR_PROGRAMS_JUDGMENT,
-    chips: [...SIMILAR_PROGRAMS_CHIPS],
-    externalSearch: false,
-  },
-  {
-    id: "sc-5",
-    role: "user",
-    time: "오후 08:56",
-    text: "좋아. 그럼 내부 데이터만 사용해서 이 프로그램의 필요성을 정리해줘.",
-    externalSearch: false,
-  },
-  {
-    id: "sc-6",
-    role: "assistant",
-    time: "오후 08:56",
-    text: BRIEF_TITLE,
-    kind: "brief",
-    briefSections: BRIEF_SECTIONS,
-    briefProposal: BRIEF_PROPOSAL,
-    briefEvidenceCount: BRIEF_EVIDENCE_COUNT,
-    chips: [...BRIEF_CHIPS],
-    externalSearch: false,
-  },
-  {
-    id: "sc-7",
-    role: "user",
-    time: "오후 08:57",
-    text: "외부 사례까지 참고해서 이 프로그램을 어떻게 차별화하면 좋을지 아이디어를 줘.",
-    externalSearch: true,
-  },
-  {
-    id: "sc-8",
-    role: "assistant",
-    time: "오후 08:57",
-    text: IDEAS_INTRO,
-    kind: "ideas",
-    ideaBlocks: IDEA_BLOCKS,
-    ideaFooter: IDEAS_FOOTER,
-    externalSearch: true,
-  },
-  {
-    id: "sc-9",
-    role: "assistant",
-    time: "오후 08:57",
-    text: `내부 데이터 기반으로 전환하여 초안을 만들었습니다. 근거자료 ${SCENARIO_PLAN.evidenceCount}건을 반영했습니다.`,
-    kind: "plan",
-    planId: "p-scenario",
-    chips: ["참여 동아리에 협업 메일 써줘"],
-    externalSearch: false,
-  },
-  {
-    id: "sc-10",
-    role: "user",
-    time: "오후 08:58",
-    text: "멋쟁이사자처럼에 내년도 프로그램 기획 전에 한번 미팅해보고 싶어. 메일 작성해줘.",
-    externalSearch: false,
-  },
-  {
-    id: "sc-11",
-    role: "assistant",
-    time: "오후 08:58",
-    text: "멋쟁이사자처럼의 최근 활동을 반영해 협업 문의 초안을 작성했습니다.",
-    kind: "mail",
-    mailId: "mail-scenario",
-    chips: ["다른 톤으로 다시 써줘"],
-    externalSearch: false,
-  },
-];

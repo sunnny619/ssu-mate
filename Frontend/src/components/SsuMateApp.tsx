@@ -39,8 +39,6 @@ import {
   SCENARIO_PLAN,
   SCENARIO_PLAN_CONFIRM,
   SCENARIO_PLAN_RECORD,
-  SCENARIO_TRANSCRIPT,
-  SIDEBAR_HISTORY,
   SIMILAR_PROGRAMS,
   SIMILAR_PROGRAMS_CHIPS,
   SIMILAR_PROGRAMS_INTRO,
@@ -75,16 +73,6 @@ const QUICK = [
   { icon: FileText, title: "신규 프로그램 기획", desc: "올해 아이디어 찾기", query: "올해 새로 기획해볼 만한 창업 프로그램이 있을까?" },
   { icon: Bell, title: "유사 사업 비교", desc: "수요와 비교 분석", query: "작년에 운영한 유사 사업과 학생 수요를 함께 비교해줘" },
 ];
-
-const SIDEBAR_PREVIEWS: Record<string, string> = {
-  "AI 프로젝트 동아리 탐색": "AI 프로젝트 활동이 확인된 동아리 목록을 정리했습니다.",
-  "2027 신규 프로그램 검토": "2027년 신규 프로그램 방향을 함께 검토했습니다.",
-  "UNITHON 운영 결과 분석": "UNITHON 운영계획서와 결과보고서를 분석했습니다.",
-  "멋쟁이사자처럼 협업 검토": "멋쟁이사자처럼과의 협업 가능성을 검토했습니다.",
-  "최근 IT 동아리 활동 변화": "최근 IT 계열 동아리의 활동 변화를 정리했습니다.",
-  "2025~2026 창업 프로그램 비교": "2025~2026년 창업 프로그램을 비교했습니다.",
-  "Pre-Startup 만족도 분석": "Pre-Startup 참여자 만족도 조사를 분석했습니다.",
-};
 
 const now = () => new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
 const uid = (prefix: string) => `${prefix}${Date.now()}${Math.random().toString(16).slice(2, 7)}`;
@@ -215,15 +203,8 @@ export function SsuMateApp() {
       duty: "대학혁신지원사업 학부생 대상 창업지원 프로그램 기획·운영",
     };
     const session = createSession();
-    const dummySessions: ChatSession[] = SIDEBAR_HISTORY.flatMap((group) =>
-      group.titles.map((title) =>
-        title === "AI 프로젝트 동아리 탐색"
-          ? { id: "s-scenario", title, date: group.label, messages: SCENARIO_TRANSCRIPT }
-          : { id: uid("s"), title, date: group.label, messages: [{ id: uid("m"), role: "assistant" as const, text: SIDEBAR_PREVIEWS[title] ?? title, time: "오후 3:00" }] },
-      ),
-    );
     setUser(profile);
-    setSessions([session, ...dummySessions]);
+    setSessions([session]);
     setActiveId(session.id);
     setPlans([SCENARIO_PLAN_RECORD]);
     setMails([SCENARIO_MAIL_RECORD]);

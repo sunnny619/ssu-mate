@@ -96,7 +96,7 @@ export type IdeaBlock = {
 };
 
 // /api/chat 응답 (Backend 의 api/format.py 형식)
-export type AnswerTag = "동아리" | "내부" | "메모" | "일반";
+export type AnswerTag = "동아리" | "내부" | "메모" | "제안" | "일반";
 
 export type ChatSource = {
   id: string;

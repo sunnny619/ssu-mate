@@ -644,11 +644,13 @@ textarea {
 .ans-abstain-title { font-weight: 700; color: var(--text); margin-bottom: 6px; font-size: 13px; }
 .ans-sent { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin: 0 0 10px; line-height: 1.6; }
 .ans-sent:last-child { margin-bottom: 0; }
+.ans-sent.proposal { margin-left: 10px; padding-left: 10px; border-left: 2px solid #bfe3d0; }
 .ans-text { flex: 1 1 100%; white-space: pre-wrap; }
 .tagchip { order: -1; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 7px; border: 1px solid transparent; }
 .tagchip.club { background: var(--blue-50); color: var(--blue-ink); border-color: var(--blue-100); }
 .tagchip.internal { background: var(--purple-50); color: var(--purple-ink); border-color: var(--purple-100); }
 .tagchip.note { background: #fff6e0; color: var(--amber); border-color: #f1dcaa; }
+.tagchip.proposal { background: #eaf6f0; color: var(--green); border-color: #bfe3d0; }
 .tagchip.general { background: var(--line2); color: var(--text2); border-color: var(--line); }
 .srcrow { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .srcchip { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--line); background: var(--white); color: var(--text2); border-radius: 99px; padding: 2px 10px; font-size: 11.5px; cursor: pointer; }

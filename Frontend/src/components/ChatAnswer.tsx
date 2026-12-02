@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchSource } from "@/lib/chat-api";
 import type { ChatAnswer as Answer, SourceDetail } from "@/types/ssu-mate";
 
-const TAG_CLASS: Record<string, string> = { 동아리: "club", 내부: "internal", 메모: "note", 일반: "general" };
+const TAG_CLASS: Record<string, string> = { 동아리: "club", 내부: "internal", 메모: "note", 제안: "proposal", 일반: "general" };
 
 export const PENDING_TEXT = "자료를 찾는 중...";
 export const ABSTAIN_TEXT = "자료에 없습니다";
@@ -18,7 +18,7 @@ export function ChatAnswerView({ answer, onSource }: { answer: Answer; onSource:
         {answer.sentences.filter((s) => !(answer.abstained && s.text.trim().replace(/\.$/, "") === ABSTAIN_TEXT)).map((s, i) => { // 제목과 같은 문장은 한 번만
           const more = s.total_sources - s.sources.length;
           return (
-            <div className="ans-sent" key={i}>
+            <div className={s.tag === "제안" ? "ans-sent proposal" : "ans-sent"} key={i}>
               <span className={`tagchip ${TAG_CLASS[s.tag] ?? "general"}`}>{s.tag}</span>
               <span className="ans-text">{s.text}</span>
               {s.sources.length ? (

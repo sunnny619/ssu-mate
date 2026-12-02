@@ -47,6 +47,8 @@ import {
   SIMILAR_PROGRAMS_INTRO,
   SIMILAR_PROGRAMS_JUDGMENT,
 } from "@/data/scenario";
+import { ChatAnswerView, PENDING_TEXT, SourcePanel } from "@/components/ChatAnswer";
+import { askChat, MSG_OTHER } from "@/lib/chat-api";
 import type { Asset, BriefSection, ChatMessage, ChatSession, Club, IdeaBlock, MailDraft, Plan, RichMatchItem, SimilarProgram, UserProfile } from "@/types/ssu-mate";
 
 type View = "chat" | "clubs" | "mypage";
@@ -148,6 +150,10 @@ export function SsuMateApp() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [evidenceDrawer, setEvidenceDrawer] = useState<{ clubId: string; docIndexes: number[] } | null>(null);
   const externalSearchRef = useRef(false);
+  const apiModeRef = useRef<"unknown" | "on" | "off">("unknown"); // /api/chat 이 설정되어 있는지 (501 이면 off: 시나리오로 대체)
+  const busyRef = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [sourceId, setSourceId] = useState<string | null>(null);
 
   const active = sessions.find((session) => session.id === activeId) ?? null;
   const clubsById = useMemo(() => new Map(CLUBS.map((club) => [club.id, club])), []);
@@ -238,7 +244,8 @@ export function SsuMateApp() {
     flash("로그아웃했습니다");
   }
 
-  function addMessage(message: Omit<ChatMessage, "id" | "time">) {
+  function addMessage(message: Omit<ChatMessage, "id" | "time">): string {
+    const messageId = uid("m");
     const externalSearch = message.externalSearch ?? (message.role === "assistant" ? externalSearchRef.current : false);
     setSessions((current) =>
       current.map((session) =>
@@ -247,8 +254,17 @@ export function SsuMateApp() {
           : {
               ...session,
               title: session.title === "새 대화" && message.role === "user" ? message.text.slice(0, 22) : session.title,
-              messages: [...session.messages, { ...message, externalSearch, id: uid("m"), time: now() }],
+              messages: [...session.messages, { ...message, externalSearch, id: messageId, time: now() }],
             },
+      ),
+    );
+    return messageId;
+  }
+
+  function patchMessage(sessionId: string, messageId: string, patch: Partial<ChatMessage>) {
+    setSessions((current) =>
+      current.map((session) =>
+        session.id !== sessionId ? session : { ...session, messages: session.messages.map((m) => (m.id === messageId ? { ...m, ...patch } : m)) },
       ),
     );
   }
@@ -263,12 +279,56 @@ export function SsuMateApp() {
     window.history.replaceState({ ssuMateScreen: { view: "chat", myTab, clubPageId: null } }, "", window.location.href);
   }
 
-  function sendText(text: string, externalSearch = false) {
+  // typed: 키보드로 직접 친 질문 (버튼, 칩, 퀵카드는 false). 진행 중인 플로우의 입력은 항상 시나리오로 보낸다.
+  function sendText(text: string, externalSearch = false, typed = false) {
     const value = text.trim();
     if (!value || !activeId) return;
+    if (busyRef.current) {
+      flash("답변을 기다리는 중입니다");
+      return;
+    }
+    const history = recentHistory();
     externalSearchRef.current = externalSearch;
     addMessage({ role: "user", text: value, externalSearch });
+    if (typed && !flow && apiModeRef.current !== "off") {
+      void askApi(value, history);
+      return;
+    }
     window.setTimeout(() => route(value), 180);
+  }
+
+  // 최근 4턴 (텍스트만). 답변 객체는 문장 텍스트를 이은 값이 text 에 들어 있다.
+  function recentHistory(): { role: "user" | "assistant"; text: string }[] {
+    const messages = sessions.find((session) => session.id === activeId)?.messages ?? [];
+    return messages
+      .filter((m) => !m.pending && !m.isError && m.text.trim())
+      .slice(-4)
+      .map((m) => ({ role: m.role, text: m.text }));
+  }
+
+  async function askApi(question: string, history: { role: "user" | "assistant"; text: string }[]) {
+    const sessionId = activeId;
+    if (!sessionId) return;
+    busyRef.current = true;
+    setBusy(true);
+    const pendingId = addMessage({ role: "assistant", text: PENDING_TEXT, pending: true, externalSearch: false });
+    const result = await askChat(question, history);
+    busyRef.current = false;
+    setBusy(false);
+    if (result.ok) {
+      apiModeRef.current = "on";
+      const a = result.data;
+      const text = a.abstained && !a.sentences.length ? "자료에 없습니다" : a.sentences.map((x) => x.text).join(" ");
+      patchMessage(sessionId, pendingId, { kind: "answer", answer: a, text, pending: false, time: now() });
+      return;
+    }
+    if (result.kind === "not_configured") {
+      apiModeRef.current = "off"; // API 가 없으면 기존 시나리오 응답으로 (데모 유지)
+      setSessions((current) => current.map((session) => (session.id !== sessionId ? session : { ...session, messages: session.messages.filter((m) => m.id !== pendingId) })));
+      window.setTimeout(() => route(question), 0);
+      return;
+    }
+    patchMessage(sessionId, pendingId, { text: result.message || MSG_OTHER, pending: false, isError: true });
   }
 
   function route(text: string) {
@@ -548,6 +608,8 @@ export function SsuMateApp() {
               mailsById={mailsById}
               assets={assets}
               onSend={sendText}
+              onSource={setSourceId}
+              busy={busy}
               onMenu={() => setSideOpen((current) => !current)}
               onClub={(id) => {
                 openClub(id);
@@ -616,6 +678,7 @@ export function SsuMateApp() {
         </main>
       </div>
       <div className={toast ? "toast show" : "toast"}>{toast}</div>
+      {sourceId ? <SourcePanel id={sourceId} onClose={() => setSourceId(null)} /> : null}
       {evidenceDrawer ? (
         <EvidenceDrawer clubId={evidenceDrawer.clubId} docIndexes={evidenceDrawer.docIndexes} clubsById={clubsById} onClose={() => setEvidenceDrawer(null)} onFlash={flash} />
       ) : null}
@@ -766,7 +829,7 @@ function Sidebar({ open, sessions, activeId, user, view, planCount, mailCount, o
   );
 }
 
-function ChatView({ active, user, clubsById, plansById, mailsById, assets, onSend, onMenu, onClub, onMail, onCopy, onDownload, onGoMy, onShowEvidence, onReviewClub, onCreateScenarioPlan, onFlash }: { active: ChatSession; user: UserProfile; clubsById: Map<string, Club>; plansById: Map<string, Plan>; mailsById: Map<string, MailDraft>; assets: Asset[]; onSend: (text: string, externalSearch?: boolean) => void; onMenu: () => void; onClub: (id: string) => void; onMail: (id?: string) => void; onCopy: (mail: MailDraft) => void; onDownload: (plan: Plan) => void; onGoMy: (tab: MyTab) => void; onShowEvidence: (clubId: string, docIndexes: number[]) => void; onReviewClub: (clubId: string) => void; onCreateScenarioPlan: () => void; onFlash: (message: string) => void }) {
+function ChatView({ active, user, clubsById, plansById, mailsById, assets, onSend, onSource, busy, onMenu, onClub, onMail, onCopy, onDownload, onGoMy, onShowEvidence, onReviewClub, onCreateScenarioPlan, onFlash }: { active: ChatSession; user: UserProfile; clubsById: Map<string, Club>; plansById: Map<string, Plan>; mailsById: Map<string, MailDraft>; assets: Asset[]; onSend: (text: string, externalSearch?: boolean, typed?: boolean) => void; onSource: (id: string) => void; busy: boolean; onMenu: () => void; onClub: (id: string) => void; onMail: (id?: string) => void; onCopy: (mail: MailDraft) => void; onDownload: (plan: Plan) => void; onGoMy: (tab: MyTab) => void; onShowEvidence: (clubId: string, docIndexes: number[]) => void; onReviewClub: (clubId: string) => void; onCreateScenarioPlan: () => void; onFlash: (message: string) => void }) {
   const empty = active.messages.length === 0;
   const chatWrapRef = useRef<HTMLDivElement>(null);
   const lastMessageId = active.messages.at(-1)?.id;
@@ -797,10 +860,10 @@ function ChatView({ active, user, clubsById, plansById, mailsById, assets, onSen
         <>
           <div className="chatwrap" ref={chatWrapRef}><div className="msgs">
             {active.messages.map((message) => (
-              <MessageBubble key={message.id} message={message} clubsById={clubsById} plansById={plansById} mailsById={mailsById} onSend={onSend} onClub={onClub} onMail={onMail} onCopy={onCopy} onDownload={onDownload} onGoMy={onGoMy} allowExternalSearch={allowExternalSearch} onShowEvidence={onShowEvidence} onReviewClub={onReviewClub} onIdeaPlanClick={onIdeaPlanClick} />
+              <MessageBubble key={message.id} message={message} clubsById={clubsById} plansById={plansById} mailsById={mailsById} onSend={onSend} onSource={onSource} onClub={onClub} onMail={onMail} onCopy={onCopy} onDownload={onDownload} onGoMy={onGoMy} allowExternalSearch={allowExternalSearch} onShowEvidence={onShowEvidence} onReviewClub={onReviewClub} onIdeaPlanClick={onIdeaPlanClick} />
             ))}
           </div></div>
-          <Composer onSend={onSend} allowExternalSearch={allowExternalSearch} onToggleExternalSearch={toggleExternalSearch} />
+          <Composer busy={busy} onSend={onSend} allowExternalSearch={allowExternalSearch} onToggleExternalSearch={toggleExternalSearch} />
         </>
       )}
     </>
@@ -818,7 +881,7 @@ function Topbar({ title, subtitle, icon, onMenu, actions }: { title: string; sub
   );
 }
 
-function HomeComposer({ user, onSend, assetCount, allowExternalSearch, onToggleExternalSearch }: { user: UserProfile; onSend: (text: string, externalSearch?: boolean) => void; assetCount: number; allowExternalSearch: boolean; onToggleExternalSearch: () => void }) {
+function HomeComposer({ user, onSend, assetCount, allowExternalSearch, onToggleExternalSearch }: { user: UserProfile; onSend: (text: string, externalSearch?: boolean, typed?: boolean) => void; assetCount: number; allowExternalSearch: boolean; onToggleExternalSearch: () => void }) {
   return (
     <div className="home"><div className="home-in">
       <h1 className="hero">안녕하세요, {user.name}님.</h1>
@@ -833,11 +896,11 @@ function HomeComposer({ user, onSend, assetCount, allowExternalSearch, onToggleE
   );
 }
 
-function Composer({ onSend, allowExternalSearch, onToggleExternalSearch }: { onSend: (text: string, externalSearch?: boolean) => void; allowExternalSearch: boolean; onToggleExternalSearch: () => void }) {
-  return <div className="composer"><ComposerFrame onSend={onSend} placeholder="다음에 할 일을 알려주세요" footer="근거 기반 응답" compact allowExternalSearch={allowExternalSearch} onToggleExternalSearch={onToggleExternalSearch} /><div className="hint">답변의 수치는 활동보고서·회의록에서 추출한 값입니다.</div></div>;
+function Composer({ busy, onSend, allowExternalSearch, onToggleExternalSearch }: { busy?: boolean; onSend: (text: string, externalSearch?: boolean, typed?: boolean) => void; allowExternalSearch: boolean; onToggleExternalSearch: () => void }) {
+  return <div className="composer"><ComposerFrame busy={busy} onSend={onSend} placeholder="다음에 할 일을 알려주세요" footer="근거 기반 응답" compact allowExternalSearch={allowExternalSearch} onToggleExternalSearch={onToggleExternalSearch} /><div className="hint">답변의 수치는 활동보고서·회의록에서 추출한 값입니다.</div></div>;
 }
 
-function ComposerFrame({ onSend, placeholder, footer, compact = false, allowExternalSearch, onToggleExternalSearch }: { onSend: (text: string, externalSearch?: boolean) => void; placeholder: string; footer: string; compact?: boolean; allowExternalSearch: boolean; onToggleExternalSearch: () => void }) {
+function ComposerFrame({ busy = false, onSend, placeholder, footer, compact = false, allowExternalSearch, onToggleExternalSearch }: { busy?: boolean; onSend: (text: string, externalSearch?: boolean, typed?: boolean) => void; placeholder: string; footer: string; compact?: boolean; allowExternalSearch: boolean; onToggleExternalSearch: () => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const isComposingRef = useRef(false);
   const lastSubmitRef = useRef({ text: "", at: 0 });
@@ -856,13 +919,13 @@ function ComposerFrame({ onSend, placeholder, footer, compact = false, allowExte
   };
   const submit = () => {
     const text = ref.current?.value.trim() ?? "";
-    if (!text) return;
+    if (!text || busy) return; // 답변을 기다리는 중에는 보내지 않고, 입력한 글은 남겨 둔다
 
     const nowTime = Date.now();
     if (lastSubmitRef.current.text === text && nowTime - lastSubmitRef.current.at < 500) return;
     lastSubmitRef.current = { text, at: nowTime };
 
-    onSend(text, allowExternalSearch);
+    onSend(text, allowExternalSearch, true);
     clearTextarea();
   };
 
@@ -889,7 +952,7 @@ function ComposerFrame({ onSend, placeholder, footer, compact = false, allowExte
           <span className="toggle-track"><span className="toggle-thumb" /></span>
           <span>{allowExternalSearch ? "AI 외부 검색 허용" : "AI 내부 문서 검색"}</span>
         </button>
-        <button type="button" className="sendbtn" aria-label="보내기" onClick={() => {
+        <button type="button" className="sendbtn" aria-label="보내기" disabled={busy} style={busy ? { opacity: 0.45, cursor: "not-allowed" } : undefined} onClick={() => {
           submit();
         }}><Send size={16} /></button>
       </div>
@@ -898,15 +961,15 @@ function ComposerFrame({ onSend, placeholder, footer, compact = false, allowExte
   );
 }
 
-function MessageBubble(props: { message: ChatMessage; clubsById: Map<string, Club>; plansById: Map<string, Plan>; mailsById: Map<string, MailDraft>; onSend: (text: string, externalSearch?: boolean) => void; onClub: (id: string) => void; onMail: (id?: string) => void; onCopy: (mail: MailDraft) => void; onDownload: (plan: Plan) => void; onGoMy: (tab: MyTab) => void; allowExternalSearch: boolean; onShowEvidence: (clubId: string, docIndexes: number[]) => void; onReviewClub: (clubId: string) => void; onIdeaPlanClick: () => void }) {
+function MessageBubble(props: { message: ChatMessage; clubsById: Map<string, Club>; plansById: Map<string, Plan>; mailsById: Map<string, MailDraft>; onSend: (text: string, externalSearch?: boolean, typed?: boolean) => void; onSource: (id: string) => void; onClub: (id: string) => void; onMail: (id?: string) => void; onCopy: (mail: MailDraft) => void; onDownload: (plan: Plan) => void; onGoMy: (tab: MyTab) => void; allowExternalSearch: boolean; onShowEvidence: (clubId: string, docIndexes: number[]) => void; onReviewClub: (clubId: string) => void; onIdeaPlanClick: () => void }) {
   const { message, allowExternalSearch } = props;
   const isUser = message.role === "user";
   return (
     <>
       <div className={`msg ${isUser ? "me" : "ai"}${message.externalSearch ? " external" : ""}`}>
         {!isUser ? <div className="avatar pale">S</div> : null}
-        <div className="bub">
-          <p>{message.text}</p>
+        <div className={`bub${message.isError ? " err" : ""}${message.pending ? " pendingbub" : ""}`} aria-live={message.pending ? "polite" : undefined}>
+          {message.kind === "answer" && message.answer ? <ChatAnswerView answer={message.answer} onSource={props.onSource} /> : <p>{message.text}</p>}
           <MessageAttachment {...props} />
           <span className="time">{message.time}</span>
         </div>

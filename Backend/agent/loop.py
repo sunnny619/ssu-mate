@@ -19,6 +19,7 @@ from . import PROMPT_VERSION, answer as ans
 from . import check, prompts
 from .cache import Cache, key_of
 from .llm import Message
+from .sanitize import sanitize
 from .tools import PLANNABLE, run_tool
 
 MAX_TOOL_CALLS = 3
@@ -189,6 +190,9 @@ class Agent:
             self._abstain(turn, plan["keywords"])
         else:
             self._answer(turn, items, extra)
+        ans.assign_tags(turn.answer.sentences, items)              # 태그는 코드가: 인용한 출처의 문서 종류
+        for s in turn.answer.sentences:                            # 검사가 끝난 최종 문장에만 키보드로 칠 수 있는 문자로 바꾼다
+            s.text = sanitize(s.text)
         turn.sources = _sources(turn.answer, items)
         if ckey:
             self.cache.put(ckey, turn.to_dict())
@@ -222,7 +226,7 @@ class Agent:
                 err = f"- 형식 오류: {e}"
                 continue
             answer = parsed                                    # 마지막으로 읽힌 답을 가진다 (두 번째가 깨져도 첫 답의 통과 문장은 살림)
-            fails = check.check_sentences(answer.sentences, items, turn.rewritten)
+            fails = check.check_sentences(answer.sentences, items, turn.rewritten, need_src(turn, answer))
             if not fails:
                 err = None
                 break
@@ -231,7 +235,7 @@ class Agent:
             self._abstain(turn, [])
             turn.dropped.append({"text": "(답변 전체)", "reason": err or "답변 형식 오류"})
             return
-        fails = dict(check.check_sentences(answer.sentences, items, turn.rewritten))      # 최종 답을 다시 검사해 실패한 문장만 뺀다
+        fails = dict(check.check_sentences(answer.sentences, items, turn.rewritten, need_src(turn, answer)))      # 최종 답을 다시 검사해 실패한 문장만 뺀다
         kept = []
         for i, s in enumerate(answer.sentences):
             if i in fails:
@@ -246,6 +250,11 @@ class Agent:
         turn.answer = ans.Answer(kept, answer.abstained)
 
 
+def need_src(turn, answer) -> bool:
+    """출처가 필요한 답인가: 일반 질문과 abstain 답(자료에 없다는 안내)은 출처 없는 문장을 허용한다."""
+    return turn.qtype != "일반" and not answer.abstained
+
+
 def _sources(answer, items) -> list:
     seen, out = set(), []
     for s in answer.sentences:
@@ -253,5 +262,6 @@ def _sources(answer, items) -> list:
             if sid in items and sid not in seen:
                 seen.add(sid)
                 i = items[sid]
-                out.append({"id": sid, "org": i.org, "when": i.when, "text": i.text, "refs": i.refs[:4]})
+                refs = [{**r, "where": sanitize(r.get("where") or "")} for r in i.refs[:4]]     # 라벨은 바꾸고, 원문 인용(text)은 그대로
+                out.append({"id": sid, "org": sanitize(i.org), "when": i.when, "text": i.text, "refs": refs})
     return out

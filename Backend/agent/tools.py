@@ -35,6 +35,7 @@ MAX_KEYWORD_LEN = 30
 SNIPPET_SENTENCES = 2
 SNIPPET_CHARS = 240
 REFS_PER_SOURCE = 3
+CLUB_DOC_HINTS = ("club_union/", "activity_report", "meeting_minute")      # 동아리 활동보고서, 회의록 경로 조각
 YM_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
 _YM = re.compile(YM_PATTERN)
 
@@ -46,6 +47,21 @@ class Item:
     org: str = ""
     when: str = ""                  # YYYY-MM 또는 날짜
     refs: list = field(default_factory=list)      # [{"doc": 파일, "page": 페이지 또는 None, "where": 설명}]
+
+    @property
+    def kind(self) -> str:
+        """출처 종류 (태그의 근거): 동아리(활동보고서, 회의록) / 내부(창업지원단 문서, 만족도) / 메모.
+        id 로 정해지는 것(act, meet, sig, trend 는 동아리 자료에서 나옴, note 는 메모)을 먼저 보고,
+        그 밖(pain 등)은 근거 문서 경로로 본다: 동아리 문서가 하나라도 있으면 동아리, 다른 문서만 있으면 내부."""
+        head = self.id.split(":", 1)[0]
+        if head == "note":
+            return "메모"
+        if head in ("act", "meet", "sig", "trend"):
+            return "동아리"
+        docs = [r.get("doc") for r in self.refs if r.get("doc")]
+        if any(h in d for d in docs for h in CLUB_DOC_HINTS):
+            return "동아리"
+        return "내부" if docs else "메모"
 
     @property
     def citable(self) -> bool:
@@ -127,14 +143,20 @@ def _t_trend(conn):
         prev, rec = row["by_period"][plabel], row["by_period"][rlabel]
         if not (prev["orgs"] or rec["orgs"]):
             continue
+        is_new = bool(prev_total) and not prev["orgs"]            # 이전 기간 0곳: "늘었다"가 아니라 새로 등장 (증감 숫자 없음)
         for key, label, s, e, b in (("prev", plabel, ps, pe, prev), ("recent", rlabel, rs, re_, rec)):
-            if key == "prev" and not prev_total:
+            if key == "prev" and (not prev_total or is_new):
                 continue
             refs = [{"doc": x["doc"], "page": x["page"], "where": f"{x['org']} {x['month']}"} for x in b["evidence"]]
             items.append(Item(f"trend:{row['code']}:{key}",
                               f"{row['name']} {label}({s}~{e}): 활동 동아리 {b['orgs']}곳({', '.join(b['org_names'])}), "
                               f"활동 기록 {b['pages']}건, 활동 수(추정) {b['activities']}", refs=refs))
-        if prev_total:                                          # 증감은 인접한 두 기간끼리만 (이전 데이터가 있을 때)
+        if is_new:
+            refs = [{"doc": x["doc"], "page": x["page"], "where": f"{x['org']} {x['month']}"} for x in rec["evidence"][:3]]
+            items.append(Item(f"trend:{row['code']}:new",
+                              f"{row['name']}: {rlabel}에 새로 등장한 분야 (활동 동아리 {rec['orgs']}곳, "
+                              f"{plabel}에는 활동 기록 없음, 증감은 계산하지 않음)", refs=refs))
+        elif prev_total:                                        # 증감은 인접한 두 기간끼리만 (이전 데이터가 있을 때)
             refs = [{"doc": x["doc"], "page": x["page"], "where": f"{x['org']} {x['month']}"}
                     for b in (prev, rec) for x in b["evidence"][:2]]
             items.append(Item(f"trend:{row['code']}:change",

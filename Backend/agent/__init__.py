@@ -9,4 +9,4 @@ check(서버 검사), cache(같은 질문, 같은 도구 결과 캐시). structu
 가상 데이터만, LLM 에는 DB 의 마스킹된 값만 보낸다.
 """
 
-PROMPT_VERSION = "chat-v1"      # 프롬프트를 바꾸면 올린다 (캐시 키에 들어감)
+PROMPT_VERSION = "chat-v2"      # 프롬프트를 바꾸면 올린다 (캐시 키에 들어감)

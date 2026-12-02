@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 from google.genai import errors as genai_errors
 
-from agent import check, llm as chat_llm, runs, tools as agent_tools
+from agent import check, llm as chat_llm, runs, sanitize as sanitize_mod, tools as agent_tools
 from agent.answer import Sentence, parse
 from agent.cache import Cache
 from agent.llm import ChatResult, QuotaExceeded
@@ -25,6 +25,12 @@ try:                                                    # 실제 API 테스트�
     LIVE_URL = config.database_url()
 except Exception:                                       # noqa: BLE001
     pass
+
+
+@pytest.fixture(autouse=True)
+def strict_sanitize(monkeypatch):
+    """변환표에 없는 문자가 남으면 테스트가 실패하게 한다 (운영에서는 경고 로그만)."""
+    monkeypatch.setattr(sanitize_mod, "STRICT", True)
 
 
 def res(text=""):
@@ -66,6 +72,11 @@ class Fake:
 
 def agent(conn, fake, tmp_path=None, **kw):  # noqa: F811
     return Agent(conn, fake, cache=Cache(tmp_path, enabled=True) if tmp_path else None, **kw)
+
+
+def chat_llm_schema_props():
+    from agent.answer import SCHEMA
+    return SCHEMA["properties"]["sentences"]["items"]["properties"]
 
 
 def ids_for(conn, kw, n=2):  # noqa: F811
@@ -194,11 +205,11 @@ def test_check_rules(conn):  # noqa: F811
     assert check.check_sentences([ok], by) == []
     assert check.check_sentences([Sentence("출처 없음", "동아리", [])], by)[0][0] == 0
     assert "없는 source_ids" in check.check_sentences([Sentence("가짜 id", "내부", ["act:99999"])], by)[0][1]
-    assert check.check_sentences([Sentence("일반 문장.", "일반", [])], by) == []
-    assert check.check_sentences([Sentence("메모 문장", "메모", [ids[0]])], by)                   # 메모는 note: 만
+    assert check.check_sentences([Sentence("일반 문장.", "", [])], by, require_sources=False) == []   # 일반 질문, 안내는 출처 없이 가능
+    assert check.check_sentences([Sentence("일반 문장.", "", [])], by)                                # 출처가 필요한 답이면 빠진 출처는 실패
     assert check.check_sentences([Sentence("숫자 987654건.", "동아리", [ids[0]])], by)             # 근거에 없는 숫자
-    assert check.check_sentences([Sentence("숫자 987654건.", "일반", [])], by)                     # 일반도 숫자 금지
-    assert check.check_sentences([Sentence("TOP 3 입니다.", "일반", [])], by, "TOP 3 알려줘") == []    # 질문의 숫자는 허용
+    assert check.check_sentences([Sentence("숫자 987654건.", "", [])], by, require_sources=False)      # 출처 없는 문장도 숫자 금지
+    assert check.check_sentences([Sentence("TOP 3 입니다.", "", [])], by, "TOP 3 알려줘", False) == []   # 질문의 숫자는 허용
 
 
 def test_items_without_sources_cannot_be_cited(conn):  # noqa: F811
@@ -209,8 +220,10 @@ def test_items_without_sources_cannot_be_cited(conn):  # noqa: F811
 
 
 def test_parse_answer_format():
-    assert parse({"sentences": [{"text": "가", "tag": "일반", "source_ids": []}], "abstained": False}).sentences[0].tag == "일반"
-    for bad in ({}, {"sentences": [{"text": "가", "tag": "기타", "source_ids": []}]},
+    one = parse({"sentences": [{"text": "가", "tag": "동아리", "source_ids": []}], "abstained": False}).sentences[0]
+    assert one.tag == ""                                                             # LLM 이 보낸 tag 는 무시 (코드가 정한다)
+    assert "tag" not in chat_llm_schema_props()
+    for bad in ({}, {"sentences": [{"text": "가", "source_ids": "x", "tag": "기타"}]},
                 {"sentences": [{"text": "", "tag": "일반", "source_ids": []}]},
                 {"sentences": [{"text": "가", "tag": "일반", "source_ids": "x"}]}):
         with pytest.raises(ValueError):
@@ -344,6 +357,133 @@ def test_external_question_says_it_is_not_supported(conn):  # noqa: F811
     assert t2.answer.sentences[0].text == EXTERNAL_NOTICE and t2.answer.sentences[1].source_ids == [ids[0]]
 
 
+# ── 태그는 코드가 정한다 ──
+def test_tags_come_from_the_kind_of_the_cited_sources_not_from_the_llm(conn):  # noqa: F811
+    good = "AI 분야는 2026년 1학기 앞 3개월 1곳에서 2026년 2학기 3개월 5곳으로 늘었다(변화 +4곳)."
+    wrong = ans_json((good, "내부", ["trend:ai:change"]))                              # LLM 은 [내부] 라고 했지만 동아리 보고서 근거
+    t = agent(conn, Fake(plan=[plan("q", "통계", ["분야"], tools=[tool("trend_overview")])], answer=[wrong])).ask("q")
+    assert t.answer.sentences[0].tag == "동아리"
+    items = {i.id: i for i in agent_tools.run_tool(conn, "pain_point_stats", {}).items}
+    survey_only = [x for x in items.values() if x.refs and all("survey" in (r["doc"] or "") for r in x.refs)]
+    assert survey_only and all(x.kind == "내부" for x in survey_only)                  # 만족도 조사만 근거면 내부
+    notes = agent_tools.run_tool(conn, "search_evidence", {"keywords": ["민원"]}).items
+    assert any(i.kind == "메모" for i in notes if i.id.startswith("note:"))
+
+
+def test_tag_priority_is_club_then_internal_then_note_and_no_sources_is_general():
+    from agent.answer import assign_tags
+    from agent.tools import Item
+    club = Item("act:1", "a", refs=[{"doc": "club_union/activity_reports/x.pdf", "page": 1, "where": "w"}])
+    internal = Item("pain:x", "b", refs=[{"doc": "startup_center/survey_responses.csv", "page": None, "where": "w"}])
+    note = Item("note:1", "c", refs=[{"doc": None, "page": None, "where": "w"}])
+    by = {i.id: i for i in (club, internal, note)}
+    ss = [Sentence("a", "", ["note:1", "pain:x", "act:1"]), Sentence("b", "", ["note:1", "pain:x"]), Sentence("c", "", ["note:1"]),
+          Sentence("d", "", [])]
+    assign_tags(ss, by)
+    assert [s.tag for s in ss] == ["동아리", "내부", "메모", "일반"]
+    meeting = Item("pain:y", "d", refs=[{"doc": "club_union/meeting_minutes/m.pdf", "page": None, "where": "w"}])
+    assert meeting.kind == "동아리"
+
+
+def test_sources_over_three_show_three_and_report_the_total():
+    s = Sentence("가", "동아리", ["a:1", "a:2", "a:3", "a:4", "a:5"]).to_dict()
+    assert s["shown_source_ids"] == ["a:1", "a:2", "a:3"] and s["total_sources"] == 5 and len(s["source_ids"]) == 5
+    assert Sentence("가", "일반", []).to_dict()["total_sources"] == 0
+
+
+def test_new_topic_is_reported_as_new_without_a_change_number(conn, monkeypatch):  # noqa: F811
+    real = agent_tools.trend_overview
+
+    def with_new_topic(c, periods):                                   # 가상 데이터에는 새로 등장한 분야가 없어 결과를 하나 만든다
+        out = real(c, periods)
+        (plabel, *_), (rlabel, *_) = periods
+        row = next(r for r in out["topics"] if r["code"] == "non_tech")
+        row["by_period"][plabel] = {**row["by_period"][plabel], "pages": 2, "orgs": 0, "org_names": [], "activities": 0, "evidence": []}
+        row["by_period"][rlabel] = {**row["by_period"][rlabel], "pages": 1, "orgs": 1, "org_names": ["가나"], "activities": 1,
+                                    "evidence": [{"doc": "club_union/activity_reports/x.pdf", "page": 1, "org": "가나", "month": "2026-09"}]}
+        return out
+    monkeypatch.setattr(agent_tools, "trend_overview", with_new_topic)
+    t = {i.id: i for i in agent_tools.run_tool(conn, "trend_overview", {}).items}
+    new = [i for k, i in t.items() if k.endswith(":new")]
+    assert [i.id for i in new] == ["trend:non_tech:new"] and all("새로 등장" in i.text and "변화" not in i.text and i.citable for i in new)
+    for i in new:
+        code = i.id.split(":")[1]
+        assert f"trend:{code}:change" not in t and f"trend:{code}:prev" not in t         # 0곳 항목, 증감 항목이 없다
+        assert f"trend:{code}:recent" in t
+    assert "trend:ai:change" in t                                                         # 이전 기간이 있던 분야는 그대로
+
+
+# ── 일반 질문 ──
+def test_general_advice_question_is_answered_with_the_general_tag_not_abstained(conn):  # noqa: F811
+    q = "기획안 쓸 때 목표를 어떻게 잡아?"
+    f = Fake(plan=[plan(q, "일반")],
+             answer=[ans_json(("목표는 대상, 기간, 기대 변화를 한 문장으로 먼저 적어 보세요.", "일반", []))])
+    t = agent(conn, f).ask(q)
+    assert not t.answer.abstained and t.tool_log == [] and f.count() == 2
+    assert [s.tag for s in t.answer.sentences] == ["일반"] and t.sources == []
+    sent = json.loads(f.calls[1]["messages"][0].text)
+    assert sent["type"] == "일반" and sent["evidence"] == []
+    assert "일반" in f.calls[0]["system"] and "기획안" in f.calls[0]["system"]            # 계획 프롬프트가 이런 질문을 일반으로 분류하게 안내
+    assert "abstain 하지 말고" in f.calls[1]["system"]                                    # 답변 프롬프트가 기권하지 말라고 안내
+
+
+def test_general_answer_with_invented_numbers_or_sources_is_still_checked(conn):  # noqa: F811
+    bad = ans_json(("보통 87%가 그렇게 합니다.", "일반", []), ("근거 없는 id.", "일반", ["act:1"]), ("숫자 없는 조언.", "일반", []))
+    t = agent(conn, Fake(plan=[plan("목표?", "일반")], answer=[bad, bad])).ask("목표?")
+    assert [s.text for s in t.answer.sentences] == ["숫자 없는 조언."]
+
+
+# ── sanitize: 키보드로 칠 수 있는 문자만 ──
+@pytest.mark.parametrize("raw,want", [
+    ("\u2192 \u21d2 \u27a1", "-> -> ->"), ("\u2190 \u21d0", "<- <-"), ("\u2194 \u21d4", "<-> <->"),
+    ("AI\u00b7데이터", "AI/데이터"), ("AI\u318d데이터", "AI/데이터"), ("가\u2027나\u2219다\u2022라", "가/나/다/라"),
+    ("AI \u00b7 데이터", "AI, 데이터"),
+    ("가\u2014나", "가 - 나"), ("가 \u2013 나", "가 - 나"), ("가\u2015나", "가 - 나"),
+    ("\u2018가\u2019", "'가'"), ("\u201c가\u201d", '"가"'), ("가\u2026", "가..."), ("3\u00d74", "3x4"), ("\u203b참고", "*참고"),
+    ("\u2460 가 \u2461 나", "1. 가 2. 나"), ("가\u00a0나", "가 나"), ("가\u200b나", "가나"),
+])
+def test_sanitize_rules(raw, want):
+    assert sanitize_mod.sanitize(raw) == want
+
+
+def test_sanitize_real_sentence_and_leftovers(caplog, monkeypatch):
+    real = "AI\u00b7데이터 분야는 1곳 \u2192 5곳으로 늘었습니다(변화 +4곳)."
+    assert sanitize_mod.sanitize(real) == "AI/데이터 분야는 1곳 -> 5곳으로 늘었습니다(변화 +4곳)."
+    assert sanitize_mod.leftovers(sanitize_mod.convert(real)) == []
+    with pytest.raises(ValueError):                                   # 테스트에서는 STRICT: 변환표에 없는 문자가 남으면 실패
+        sanitize_mod.sanitize("\u2605 별")
+    monkeypatch.setattr(sanitize_mod, "STRICT", False)
+    monkeypatch.setattr(sanitize_mod.log, "disabled", False)        # alembic fileConfig 가 기존 로거를 꺼 둘 수 있다
+    with caplog.at_level("WARNING", logger="agent.sanitize"):
+        assert sanitize_mod.sanitize("\u2605 별") == "\u2605 별"          # 운영에서는 그대로 두고 경고만
+    assert "U+2605" in caplog.text
+
+
+def test_checks_use_the_original_sentence_and_sanitize_runs_after(conn):  # noqa: F811
+    good = "AI\u00b7데이터: 활동 동아리 2026년 1학기 앞 3개월 1곳 \u2192 2026년 2학기 3개월 5곳 (변화 +4곳)."
+    wrong = "AI\u00b7데이터 분야는 1곳 \u2192 6곳."                                   # 6곳은 근거에 없음: 원래 문장 기준 검사에서 걸려야 함
+    f = Fake(plan=[plan("q", "통계", ["분야"], tools=[tool("trend_overview")])],
+             answer=[ans_json((good, "내부", ["trend:ai:change"]), (wrong, "내부", ["trend:ai:change"]))] * 2)
+    t = agent(conn, f).ask("q")
+    assert [s.text for s in t.answer.sentences] == [sanitize_mod.convert(good)]
+    assert "/" in t.answer.sentences[0].text and "->" in t.answer.sentences[0].text
+    assert t.dropped and t.dropped[0]["text"] == wrong and "6" in t.dropped[0]["reason"]     # dropped 에는 바꾸기 전 문장
+    src = t.sources[0]                                                                       # 근거 문장(text)은 원문 그대로
+    assert src["text"] == next(i.text for i in agent_tools.run_tool(conn, "trend_overview", {}).items if i.id == "trend:ai:change")
+    assert all(sanitize_mod.leftovers(r["where"]) == [] for r in src["refs"])
+
+
+def test_notices_and_labels_are_sanitized_and_quotes_are_not(conn):  # noqa: F811
+    assert sanitize_mod.leftovers(EXTERNAL_NOTICE + ABSTAIN_HEAD) == []
+    t = agent(conn, Fake(plan=[plan("학교 근처 맛집 알려줘", "외부", ["맛집xyz"])])).ask("q")
+    assert all(sanitize_mod.leftovers(s.text) == [] for s in t.answer.sentences)
+    item = agent_tools.Item("act:1", "원문\u00b7인용 \u2192 그대로", org="A\u00b7B", refs=[{"doc": "d", "page": 1, "where": "w\u2014x"}])
+    from agent.loop import _sources
+    from agent.answer import Answer
+    out = _sources(Answer([Sentence("가", "동아리", ["act:1"])]), {"act:1": item})[0]
+    assert out["text"] == "원문\u00b7인용 \u2192 그대로" and out["org"] == "A/B" and out["refs"][0]["where"] == "w - x"
+
+
 # ── 루프: 검사 ──
 def test_sentences_without_valid_sources_are_removed(conn):  # noqa: F811
     ids, _ = ids_for(conn, "딥러닝")
@@ -382,7 +522,7 @@ def test_malformed_answer_json_is_retried_once(conn):  # noqa: F811
 
 
 def test_history_is_sent_to_the_plan_call(conn):  # noqa: F811
-    f = Fake(plan=[plan("그 동아리의 서버 문제는?", "내부", [])], answer=[ans_json(("서버 이야기.", "일반", []))])
+    f = Fake(plan=[plan("그 동아리의 서버 문제는?", "내부", [])], answer=[ans_json(("서버 이야기.", "일반", []), abstained=True)])
     t = agent(conn, f).ask("그건?", history=[{"role": "user", "text": "락픽 알려줘"}])
     sent = json.loads(f.calls[0]["messages"][0].text)
     assert sent["history"][0]["text"] == "락픽 알려줘" and sent["question"] == "그건?" and sent["data_range"]["last"] == "2026-11"

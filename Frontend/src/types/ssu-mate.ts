@@ -46,8 +46,8 @@ export type Club = {
 
 export type Asset = {
   id: string;
-  type: "기획안" | "운영안" | "결과보고서";
-  year: number;
+  type: string;
+  year: number | null;
   event: string;
   file: string;
   gist: string;
@@ -59,40 +59,6 @@ export type UserProfile = {
   rank: string;
   department: string;
   duty?: string;
-};
-
-export type RichMatchItem = {
-  clubId: string;
-  fit: number;
-  reasons: string[];
-  docIndexes: number[];
-};
-
-export type SimilarProgram = {
-  id: string;
-  title: string;
-  similarity: number;
-  target?: string;
-  purpose: string;
-  method?: string;
-  period?: string;
-  size?: string;
-  satisfaction?: string;
-  improvements?: string[];
-  components?: string[];
-  sources?: string[];
-};
-
-export type BriefSection = {
-  title: string;
-  body: string;
-};
-
-export type IdeaBlock = {
-  title: string;
-  body: string;
-  internal: string;
-  external?: string;
 };
 
 // /api/chat 응답 (Backend 의 api/format.py 형식)
@@ -130,23 +96,10 @@ export type ChatMessage = {
   role: "user" | "assistant";
   text: string;
   time: string;
-  chips?: string[];
-  kind?: "match" | "profile" | "plan" | "mail" | "richMatch" | "similarPrograms" | "brief" | "ideas" | "answer";
+  kind?: "answer";
   answer?: ChatAnswer;
   pending?: boolean;
   isError?: boolean;
-  clubIds?: string[];
-  planId?: string;
-  mailId?: string;
-  externalSearch?: boolean;
-  richMatchItems?: RichMatchItem[];
-  similarPrograms?: SimilarProgram[];
-  aiJudgment?: string;
-  briefSections?: BriefSection[];
-  briefProposal?: string;
-  briefEvidenceCount?: number;
-  ideaBlocks?: IdeaBlock[];
-  ideaFooter?: string;
 };
 
 export type ChatSession = {
@@ -154,40 +107,6 @@ export type ChatSession = {
   title: string;
   date: string;
   messages: ChatMessage[];
-};
-
-export type Plan = {
-  id: string;
-  title: string;
-  topic: string;
-  target: string;
-  period: string;
-  budget: string;
-  clubIds: string[];
-  assetIds: string[];
-  createdAt: string;
-  status?: string;
-  purpose?: string;
-  necessity?: string;
-  necessityEvidenceIndexes?: number[];
-  targetList?: string[];
-  expectedSize?: string;
-  expectedSizeIsSuggestion?: boolean;
-  steps?: string[];
-  internalSources?: string[];
-  evidenceCount?: number;
-  externalUsed?: boolean;
-};
-
-export type MailDraft = {
-  id: string;
-  clubId: string;
-  purpose: string;
-  tone: string;
-  subject: string;
-  body: string;
-  createdAt: string;
-  usedInfo?: string[];
 };
 
 export type Brief = {

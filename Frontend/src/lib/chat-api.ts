@@ -5,7 +5,7 @@ export type ApiFailKind = "not_configured" | "daily_quota" | "unauthorized" | "u
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; kind: ApiFailKind; message: string };
 
 export const MSG_UNAUTHORIZED = "접근 권한이 없습니다.";
-export const MSG_UNREACHABLE = "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.";
+export const MSG_DISCONNECTED = "채팅 서버가 연결되지 않았습니다. 잠시 후 다시 시도해 주세요.";
 export const MSG_OTHER = "답변을 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
 async function call<T>(url: string, init?: RequestInit): Promise<ApiResult<T>> {
@@ -13,7 +13,7 @@ async function call<T>(url: string, init?: RequestInit): Promise<ApiResult<T>> {
   try {
     res = await fetch(url, init);
   } catch {
-    return { ok: false, kind: "unreachable", message: MSG_UNREACHABLE };
+    return { ok: false, kind: "unreachable", message: MSG_DISCONNECTED };
   }
   let body: unknown = null;
   try {
@@ -23,10 +23,10 @@ async function call<T>(url: string, init?: RequestInit): Promise<ApiResult<T>> {
   }
   if (res.ok && body) return { ok: true, data: body as T };
   const err = (body ?? {}) as { error?: string; message?: string };
-  if (res.status === 501 && err.error === "api_not_configured") return { ok: false, kind: "not_configured", message: "" };
+  if (res.status === 501 && err.error === "api_not_configured") return { ok: false, kind: "not_configured", message: MSG_DISCONNECTED };
   if (res.status === 401) return { ok: false, kind: "unauthorized", message: MSG_UNAUTHORIZED };
   if (err.error === "daily_quota" && typeof err.message === "string") return { ok: false, kind: "daily_quota", message: err.message };
-  if (err.error === "unreachable") return { ok: false, kind: "unreachable", message: MSG_UNREACHABLE };
+  if (err.error === "unreachable") return { ok: false, kind: "unreachable", message: MSG_DISCONNECTED };
   // 서버가 준 message 는 사용자용 한국어 문장이다. 그 밖의 내용(스택트레이스, 원시 오류)은 화면에 내지 않는다.
   const safe = typeof err.message === "string" && err.message.length <= 200 ? err.message : MSG_OTHER;
   return { ok: false, kind: "other", message: safe };

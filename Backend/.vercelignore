@@ -1,0 +1,10 @@
+tests
+samples
+storage
+reports
+migrations
+agent/runs
+agent/.cache
+.pytest_cache
+__pycache__
+.env

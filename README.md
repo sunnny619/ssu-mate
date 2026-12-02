@@ -22,6 +22,11 @@ curl -s -X POST localhost:8000/api/chat -H "Content-Type: application/json" -H "
 curl -s "localhost:8000/api/sources/trend:ai:change" -H "X-SSU-MATE-TOKEN: $API_TOKEN"
 ```
 
+- `GET /api/stats` (읽기 전용, 토큰 검사는 같음): 동아리 수, 문서 수, 데이터 기간(월 범위), 창업지원단 자료 목록(파일명만), 최근 활동 브리핑, 추천 질문 4개.
+  프론트의 홈과 마이페이지가 쓴다. 숫자는 모두 SQL 로 센다.
+- 고정 질문(추천 질문 칩, 퀵카드)은 완성된 답변을 캐시한다: 키는 원문 질문 + 데이터 지문 + 모델 + 프롬프트 버전이라 같은 질문이면 LLM 을 부르지 않고(`usage.llm_calls: 0, cache_hit: true`),
+  데이터가 바뀌면 새로 만든다. 저장 위치는 챗봇 캐시와 같다 (배포에서는 `/tmp`, 인스턴스마다 따로). 질문 목록은 `Backend/api/fixed.py` 한 곳에 있다.
+
 오류는 `{"error": 코드, "message": 설명}`: 401 unauthorized, 422 invalid_request, 404 not_found, 500 db_error / internal,
 502 llm_error, 503 daily_quota (하루 한도). DB 연결은 읽기 전용 풀이다.
 

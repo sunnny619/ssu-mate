@@ -48,3 +48,4 @@ pnpm-debug.log*
 .vscode
 *.swp
 .env*
+!.env.example

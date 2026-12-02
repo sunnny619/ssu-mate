@@ -1,4 +1,4 @@
-import type { IdeaBlock, MailDraft, Plan, RichMatchItem, SimilarProgram } from "@/types/ssu-mate";
+import type { IdeaBlock, RichMatchItem, SimilarProgram } from "@/types/ssu-mate";
 
 export const RICH_MATCH_INTRO = "최근 1년간 활동보고서와 회의록을 분석한 결과, 프로덕트 제작 경험이 확인된 동아리 6곳을 찾았습니다.\n그중 창업지원 프로그램과의 연계 가능성이 높은 조직을 우선적으로 정리했습니다.";
 
@@ -128,55 +128,4 @@ export const SCENARIO_MAIL = {
   subject: "[숭실대학교 창업지원단] 2027년 창업 프로그램 기획 관련 미팅 제안",
   body: "안녕하세요. 숭실대학교 창업지원단입니다.\n\n동아리연합회 활동자료를 통해 멋쟁이사자처럼에서 기획·디자인·개발 직군이 함께 웹·앱 프로덕트를 제작하는 프로젝트를 지속적으로 운영하고 있는 것으로 확인하여 연락드립니다.\n\n창업지원단에서도 학생들의 아이디어를 실제 프로덕트로 발전시키는 프로그램을 운영하고 있으며, 차년도 프로그램을 기획하는 과정에서 멋쟁이사자처럼의 활동 경험과 학생들의 수요를 직접 들어보고 싶어 미팅을 제안드립니다.\n\n미팅에서는 현재 진행 중인 프로젝트와 활동 과정에서 필요한 지원, 창업지원단과 함께 검토할 수 있는 협업 방향 등을 가볍게 논의하고자 합니다.\n\n가능하신 일정이 있으시면 회신 부탁드립니다.\n\n감사합니다.\n숭실대학교 창업지원단",
   usedInfo: ["최근 프로덕트 제작 활동", "기획·디자인·개발 협업 구조", "2026년 활동보고서 3건"],
-};
-
-export const ARCHIVE_STATS = {
-  totalDocs: 2146,
-  totalClubs: 77,
-  newThisMonth: 83,
-  updatedAt: "2026.08.27",
-};
-
-export const ARCHIVE_ROWS = [
-  { name: "2026 UNITHON 운영계획서", type: "운영계획", year: "2026", status: "분석 완료" },
-  { name: "2026 UNITHON 결과보고서", type: "결과보고서", year: "2026", status: "분석 완료" },
-  { name: "2026 Pre-Startup 운영안", type: "운영안", year: "2026", status: "분석 완료" },
-  { name: "2025 창업지원 프로그램 만족도", type: "만족도조사", year: "2025", status: "분석 완료" },
-  { name: "2025 대학혁신지원사업 사업계획서", type: "사업계획서", year: "2025", status: "분석 완료" },
-  { name: "중앙동아리 2026년 8월 활동보고서", type: "학생 활동", year: "2026", status: "최신" },
-  { name: "중앙동아리 2026년 8월 회의록", type: "학생 활동", year: "2026", status: "최신" },
-];
-
-export const SCENARIO_PLAN_RECORD: Plan = {
-  id: "p-scenario",
-  title: SCENARIO_PLAN.title,
-  topic: SCENARIO_PLAN.topic,
-  target: SCENARIO_PLAN.targetList.join(", "),
-  period: SCENARIO_PLAN.period,
-  budget: SCENARIO_PLAN.budget,
-  clubIds: ["lion"],
-  assetIds: [],
-  createdAt: "2026.08.28",
-  status: SCENARIO_PLAN.status,
-  purpose: SCENARIO_PLAN.purpose,
-  necessity: SCENARIO_PLAN.necessity,
-  necessityEvidenceIndexes: [0, 1, 2],
-  targetList: [...SCENARIO_PLAN.targetList],
-  expectedSize: SCENARIO_PLAN.expectedSize,
-  expectedSizeIsSuggestion: true,
-  steps: [...SCENARIO_PLAN.steps],
-  internalSources: [...SCENARIO_PLAN.internalSources],
-  evidenceCount: SCENARIO_PLAN.evidenceCount,
-  externalUsed: false,
-};
-
-export const SCENARIO_MAIL_RECORD: MailDraft = {
-  id: "mail-scenario",
-  clubId: "lion",
-  purpose: "미팅 제안",
-  tone: "공손하게",
-  subject: SCENARIO_MAIL.subject,
-  body: SCENARIO_MAIL.body,
-  createdAt: "2026.08.28",
-  usedInfo: [...SCENARIO_MAIL.usedInfo],
 };

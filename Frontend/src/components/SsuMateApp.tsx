@@ -18,10 +18,8 @@ import {
   Settings,
   UsersRound,
 } from "lucide-react";
-import { CLUBS, CLUBS_META, DIVISIONS, INITIAL_ASSETS, INITIAL_BRIEFS, MONTHS } from "@/data/ssu-mate";
+import { CLUBS, CLUBS_META, DIVISIONS, MONTHS } from "@/data/ssu-mate";
 import {
-  ARCHIVE_ROWS,
-  ARCHIVE_STATS,
   BRIEF_CHIPS,
   BRIEF_EVIDENCE_COUNT,
   BRIEF_PROPOSAL,
@@ -35,10 +33,8 @@ import {
   RICH_MATCH_INTRO,
   RICH_MATCH_ITEMS,
   SCENARIO_MAIL,
-  SCENARIO_MAIL_RECORD,
   SCENARIO_PLAN,
   SCENARIO_PLAN_CONFIRM,
-  SCENARIO_PLAN_RECORD,
   SIMILAR_PROGRAMS,
   SIMILAR_PROGRAMS_CHIPS,
   SIMILAR_PROGRAMS_INTRO,
@@ -124,7 +120,7 @@ export function SsuMateApp() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [mails, setMails] = useState<MailDraft[]>([]);
-  const [assets, setAssets] = useState<Asset[]>(INITIAL_ASSETS);
+  const [assets, setAssets] = useState<Asset[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const [flow, setFlow] = useState<Flow | null>(null);
   const [lastMatch, setLastMatch] = useState<string[]>([]);
@@ -206,8 +202,6 @@ export function SsuMateApp() {
     setUser(profile);
     setSessions([session]);
     setActiveId(session.id);
-    setPlans([SCENARIO_PLAN_RECORD]);
-    setMails([SCENARIO_MAIL_RECORD]);
   }
 
   function logout() {
@@ -1277,7 +1271,7 @@ function MyPageView({ user, tab, setTab, plans, mails, assets, recent, clubsById
     { key: "plans", label: "내 기획안", count: plans.length },
     { key: "mails", label: "협업 메일 이력", count: mails.length },
     { key: "assets", label: "창업지원단 자료", count: assets.length },
-    { key: "briefs", label: "활동 브리핑", count: INITIAL_BRIEFS.length },
+    { key: "briefs", label: "활동 브리핑", count: 0 },
     { key: "recent", label: "최근 조회한 동아리", count: recent.length },
   ];
   return (
@@ -1307,28 +1301,14 @@ function MailsTab({ mails, clubsById, onCopy }: { mails: MailDraft[]; clubsById:
 function AssetsTab({ assets, onAddAsset }: { assets: Asset[]; onAddAsset: () => void }) {
   return (
     <>
-      <div className="archive-stats">
-        <div><b>{ARCHIVE_STATS.totalDocs.toLocaleString()}건</b><span>교내 문서</span></div>
-        <div><b>{ARCHIVE_STATS.totalClubs}개</b><span>중앙동아리</span></div>
-        <div><b>{ARCHIVE_STATS.newThisMonth}건</b><span>이번 달 신규 문서</span></div>
-        <div><b>{ARCHIVE_STATS.updatedAt}</b><span>최근 업데이트</span></div>
-      </div>
       <div className="upzone"><p>기획안·운영안·결과보고서·만족도조사를 등록하세요</p><small>등록한 자료는 기획안 생성 시 과거 사례 근거로 사용됩니다. HWPX · DOCX · PDF</small><button className="btn" onClick={onAddAsset}>자료 등록</button></div>
       {assets.map((asset) => <div className="item" key={asset.id}><div className="ih"><b>{asset.event}</b><span className="badge gray">{asset.type}</span><span>{asset.year}</span></div><p>{asset.gist}</p><div className="facts"><div><span>파일</span>{asset.file}</div></div></div>)}
-      <div className="chart-title">최근 자료</div>
-      {ARCHIVE_ROWS.map((row) => (
-        <div className="docrow" key={row.name}>
-          <span className={`badge ${row.status === "최신" ? "green" : "gray"}`}>{row.status}</span>
-          <span>{row.name}</span>
-          <small>{row.type} · {row.year}</small>
-        </div>
-      ))}
     </>
   );
 }
 
 function BriefsTab() {
-  return <>{INITIAL_BRIEFS.map((brief) => <div className="brief" key={brief.club}><b>{brief.club}</b><span>{brief.when}</span><div>{brief.what}</div><small>매칭 근거 {brief.from}건 → {brief.to}건으로 증가</small></div>)}<p className="muted">2차 확장에서 월 1회 자동 수집이 붙으면 이 목록이 자동으로 갱신됩니다.</p></>;
+  return <div className="mp-empty"><b>아직 활동 브리핑이 없습니다</b>2차 확장에서 월 1회 자동 수집이 붙으면 동아리 활동 변화가 여기에 쌓입니다.</div>;
 }
 
 function RecentTab({ recent, clubsById, onOpenClub }: { recent: string[]; clubsById: Map<string, Club>; onOpenClub: (id: string) => void }) {

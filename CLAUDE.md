@@ -19,6 +19,7 @@ Backend/
                     club_profiles + export_clubs: 동아리 탐색 탭용 프로필을 Frontend/src/data/clubs.generated.json 으로 내보냄 (정적, 1단계)
   agent/            챗봇 에이전트 코어 (프레임워크 없이): tools(도구 레지스트리, 인자 검증, 출처 id), llm(Gemini JSON 출력, CHAT_MODEL, 생각 수준),
                     loop(계획 1회 + 답변 1회, 검색 강제, 도구 3회 제한, abstain), answer, check(출처, 숫자 검사), cache, runs(질문 여러 개)
+  api/              챗봇 HTTP API (FastAPI): agent/ 를 감싸기만 함. uvicorn api.main:app --reload (Backend 에서). 설정은 .env 의 ALLOWED_ORIGINS, API_TOKEN
   reports/          python -m tools.report 가 만든 리포트 (Backend 에서 실행하면 Backend/reports/)
   migrations/       Alembic (versions/0001~, sql/ 는 0001_baseline 이 실행하는 01~04 사본)
   alembic.ini       접속 정보는 .env 의 DATABASE_URL (이 파일은 ASCII 만: Windows 가 cp949 로 읽음)

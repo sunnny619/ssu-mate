@@ -3,7 +3,7 @@
 이유: 복사·도구를 거치며 둥근 따옴표가 곧은 따옴표로 바뀌거나(파서가 조용히 틀림),
 반대로 이스케이프가 실제 문자로 바뀐 사고가 여러 번 있었다. 문자열 안에서는 이스케이프(백슬래시 u + 코드)로 쓴다.
 
-검사 대상: Backend 의 parsers/, ingest/, structuring/ 아래 .py
+검사 대상: Backend 의 parsers/, ingest/, structuring/, agent/ 아래 .py
   - 문자열 리터럴(일반 문자열, f-string 조각)만 본다. 주석과 docstring 은 사람이 읽는 설명이라 제외한다.
   - 이 파일은 같은 사고를 피하려고 특수문자를 chr(코드값) 으로만 만든다 (실제 문자도, 이스케이프도 쓰지 않음).
 예외가 필요하면 ALLOW 에 (파일, 줄): 이유 로 적는다.
@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 BACKEND = Path(__file__).resolve().parents[1]
-DIRS = ("parsers", "ingest", "structuring")
+DIRS = ("parsers", "ingest", "structuring", "agent")
 
 # 막을 문자: 코드값 → 이름
 BANNED = {

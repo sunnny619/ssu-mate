@@ -12,8 +12,11 @@ search_evidence 는 새로 작성: 활동(제목, 본문), 회의록 안건, 담
 
 출처 id 형식
   act:<활동 id>            활동보고서 1페이지         meet:<회의 id>:<안건 이름>   회의록 안건
-  note:<메모 id>           담당자 메모                trend:<분야 코드>:prev|recent|change, trend:note, trend:no-prev
-  pain:total, pain:<분류>, pain:<분류>:q<n>           sig:<동아리>, sig:<동아리>:<n>
+  note:<메모 id>           담당자 메모
+계산한 항목의 id 는 끝에 계산 인자를 붙여 (@), 서버를 다시 띄워도 /api/sources 가 같은 결과를 다시 만든다. 기본값도 명시한다.
+  trend:<분야 코드>:prev|recent|change|new@<데이터 마지막 달 YYYY-MM>   (설명용 trend:note, trend:no-prev 는 인용 불가라 인자 없음)
+  pain:total@<기간>, pain:<분류>@<기간>, pain:<분류>:q<n>@<기간>   기간: all (전체) | <시작>_<끝> (YYYY-MM, 한쪽만이면 다른 쪽 비움: 2026-03_)
+  sig:<동아리>@all, sig:<동아리>:<n>@all
 LLM 에 보내는 텍스트는 마스킹된 DB 값만이다 (pii_masked=false 인 문서와 메모는 검색하지 않는다).
 """
 import re
@@ -47,6 +50,7 @@ class Item:
     org: str = ""
     when: str = ""                  # YYYY-MM 또는 날짜
     refs: list = field(default_factory=list)      # [{"doc": 파일, "page": 페이지 또는 None, "where": 설명}]
+    docs: list | None = None                      # 이 항목이 모은 전체 근거 문서 (종류 판단용). 없으면 refs 의 문서
 
     @property
     def kind(self) -> str:
@@ -58,7 +62,7 @@ class Item:
             return "메모"
         if head in ("act", "meet", "sig", "trend"):
             return "동아리"
-        docs = [r.get("doc") for r in self.refs if r.get("doc")]
+        docs = [d for d in (self.docs if self.docs is not None else [r.get("doc") for r in self.refs]) if d]
         if any(h in d for d in docs for h in CLUB_DOC_HINTS):
             return "동아리"
         return "내부" if docs else "메모"
@@ -126,10 +130,12 @@ def compare_periods(last: date):
 
 
 # ── 도구 1~3: 기존 함수를 감싸기만 ──
-def _t_trend(conn):
-    last = data_end_month(conn)
+def _t_trend(conn, _end=None):
+    """_end: 내부 전용 (YYYY-MM). /api/sources 가 id 의 @인자로 같은 기간을 다시 계산할 때만 쓴다 (모델은 줄 수 없다)."""
+    last = month_start(_end) if _end else data_end_month(conn)
     if last is None:
         return []
+    at = f"@{last:%Y-%m}"
     periods = compare_periods(last)
     res = trend_overview(conn, periods)
     (plabel, ps, pe), (rlabel, rs, re_) = periods
@@ -148,18 +154,18 @@ def _t_trend(conn):
             if key == "prev" and (not prev_total or is_new):
                 continue
             refs = [{"doc": x["doc"], "page": x["page"], "where": f"{x['org']} {x['month']}"} for x in b["evidence"]]
-            items.append(Item(f"trend:{row['code']}:{key}",
+            items.append(Item(f"trend:{row['code']}:{key}{at}",
                               f"{row['name']} {label}({s}~{e}): 활동 동아리 {b['orgs']}곳({', '.join(b['org_names'])}), "
                               f"활동 기록 {b['pages']}건, 활동 수(추정) {b['activities']}", refs=refs))
         if is_new:
             refs = [{"doc": x["doc"], "page": x["page"], "where": f"{x['org']} {x['month']}"} for x in rec["evidence"][:3]]
-            items.append(Item(f"trend:{row['code']}:new",
+            items.append(Item(f"trend:{row['code']}:new{at}",
                               f"{row['name']}: {rlabel}에 새로 등장한 분야 (활동 동아리 {rec['orgs']}곳, "
                               f"{plabel}에는 활동 기록 없음, 증감은 계산하지 않음)", refs=refs))
         elif prev_total:                                        # 증감은 인접한 두 기간끼리만 (이전 데이터가 있을 때)
             refs = [{"doc": x["doc"], "page": x["page"], "where": f"{x['org']} {x['month']}"}
                     for b in (prev, rec) for x in b["evidence"][:2]]
-            items.append(Item(f"trend:{row['code']}:change",
+            items.append(Item(f"trend:{row['code']}:change{at}",
                               f"{row['name']}: 활동 동아리 {plabel} {prev['orgs']}곳, {rlabel} {rec['orgs']}곳 "
                               f"(변화 {rec['orgs'] - prev['orgs']:+d}곳)", refs=refs))
     return items
@@ -173,15 +179,17 @@ def _t_pain(conn, start=None, end=None):
     res = pain_point_stats(conn, start, end)
     if not res["total"]:
         return []                                            # 0건짜리 요약 항목만 남기면 abstain 판단이 흐려진다
-    items = [Item("pain:total", f"전체 애로사항 {res['total']}건 (회의록 {res['by_source']['meeting']}건, "
+    at = "@all" if not (start or end) else f"@{start or ''}_{end or ''}"
+    items = [Item(f"pain:total{at}", f"전체 애로사항 {res['total']}건 (회의록 {res['by_source']['meeting']}건, "
                                 f"만족도 {res['by_source']['survey']}건, 메모 {res['by_source']['note']}건)")]
     for rank, c in enumerate(res["categories"], 1):
         src = ", ".join(f"{SOURCE_NAMES[s]} {n}건" for s, n in c["by_source"].items() if n)
         name = PAIN_NAMES.get(c["category"], c["category"])
-        items.append(Item(f"pain:{c['category']}", f"{rank}위 {name} {c['count']}건 (출처별: {src}; 동아리가 특정된 건의 "
-                                                   f"동아리 수 {c['orgs']}곳)", refs=_quote_refs(c["all"])))
+        items.append(Item(f"pain:{c['category']}{at}", f"{rank}위 {name} {c['count']}건 (출처별: {src}; 동아리가 특정된 건의 "
+                                                   f"동아리 수 {c['orgs']}곳)", refs=_quote_refs(c["all"]),
+                          docs=[q["doc"] for q in c["all"]]))               # 태그는 대표 3개가 아니라 전체 근거의 문서 종류로
         for n, q in enumerate(c["quotes"], 1):
-            items.append(Item(f"pain:{c['category']}:q{n}", q["quote"], org=q["org"], when=q["month"],
+            items.append(Item(f"pain:{c['category']}:q{n}{at}", q["quote"], org=q["org"], when=q["month"],
                               refs=[{"doc": q["doc"], "page": None, "where": q["where"]}]))
     return items
 
@@ -191,10 +199,10 @@ def _t_watch(conn):
     for x in startup_watchlist(conn):
         types = ", ".join(SIGNAL_NAMES[t] for t in x["signal_types"])
         refs = [{"doc": s["doc"], "page": s["page"], "where": s["month"]} for s in x["signals"][:REFS_PER_SOURCE]]
-        items.append(Item(f"sig:{x['org']}", f"{x['org']}: 창업 신호 {len(x['signal_types'])}종({types}), "
+        items.append(Item(f"sig:{x['org']}@all", f"{x['org']}: 창업 신호 {len(x['signal_types'])}종({types}), "
                                              f"신호 {len(x['signals'])}건 (LLM 해석, 검수 전)", org=x["org"], refs=refs))
         for n, s in enumerate(x["signals"], 1):
-            items.append(Item(f"sig:{x['org']}:{n}", f"{SIGNAL_NAMES[s['type']]}: {s['quote']}", org=x["org"],
+            items.append(Item(f"sig:{x['org']}:{n}@all", f"{SIGNAL_NAMES[s['type']]}: {s['quote']}", org=x["org"],
                               when=s["month"], refs=[{"doc": s["doc"], "page": s["page"], "where": s["month"]}]))
     return items
 

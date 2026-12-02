@@ -161,13 +161,13 @@ def test_compare_periods_same_length_and_adjacent():
 def test_trend_wrapper_compares_recent_semester_with_the_previous_one(conn):  # noqa: F811
     t = agent_tools.run_tool(conn, "trend_overview", {})
     by = {i.id: i for i in t.items}
-    assert "trend:ai:change" in by and "+4곳" in by["trend:ai:change"].text                          # 1곳 -> 5곳, 증감은 코드가 계산
-    assert "2026년 1학기 앞 3개월 1곳" in by["trend:ai:change"].text and "2026년 2학기 3개월 5곳" in by["trend:ai:change"].text
-    assert by["trend:ai:prev"].refs and by["trend:ai:recent"].refs
-    docs = {r["doc"] for r in by["trend:ai:change"].refs}                                           # 두 기간의 근거 문서가 모두 붙는다
+    assert "trend:ai:change@2026-11" in by and "+4곳" in by["trend:ai:change@2026-11"].text                          # 1곳 -> 5곳, 증감은 코드가 계산
+    assert "2026년 1학기 앞 3개월 1곳" in by["trend:ai:change@2026-11"].text and "2026년 2학기 3개월 5곳" in by["trend:ai:change@2026-11"].text
+    assert by["trend:ai:prev@2026-11"].refs and by["trend:ai:recent@2026-11"].refs
+    docs = {r["doc"] for r in by["trend:ai:change@2026-11"].refs}                                           # 두 기간의 근거 문서가 모두 붙는다
     assert any(d.endswith(("03.pdf", "04.pdf", "05.pdf")) for d in docs)
     assert any(d.endswith(("09.pdf", "10.pdf", "11.pdf")) for d in docs)
-    assert not by["trend:note"].citable and by["trend:ai:change"].citable                           # 설명 항목은 인용 불가
+    assert not by["trend:note"].citable and by["trend:ai:change@2026-11"].citable                           # 설명 항목은 인용 불가
     assert agent_tools.run_tool(conn, "trend_overview", {"periods": []}).invalid                    # 모델이 기간을 줄 수 없다
 
 
@@ -175,8 +175,8 @@ def test_trend_without_previous_data_says_so_and_makes_no_change(conn, monkeypat
     monkeypatch.setattr(agent_tools, "data_end_month", lambda c: date(2026, 4, 1))              # 최근 2026-03~04, 이전 2025-09~10 (자료 없음)
     t = agent_tools.run_tool(conn, "trend_overview", {})
     ids = {i.id for i in t.items}
-    assert "trend:no-prev" in ids and not any(i.endswith(":change") or i.endswith(":prev") for i in ids)
-    assert any(i.endswith(":recent") for i in ids)
+    assert "trend:no-prev" in ids and not any(":change@" in i or ":prev@" in i for i in ids)
+    assert any(":recent@2026-04" in i for i in ids)
     assert "데이터 없음" in next(i for i in t.items if i.id == "trend:no-prev").text
 
 
@@ -187,8 +187,8 @@ def test_trend_with_no_data_at_all_is_empty(conn, monkeypatch):  # noqa: F811
 
 def test_pain_and_watch_items_have_sources_except_the_total(conn):  # noqa: F811
     p = {i.id: i for i in agent_tools.run_tool(conn, "pain_point_stats", {}).items}
-    assert p["pain:people"].text.startswith("1위 인력 21건") and p["pain:people"].refs and p["pain:people:q1"].refs
-    assert not p["pain:total"].citable
+    assert p["pain:people@all"].text.startswith("1위 인력 21건") and p["pain:people@all"].refs and p["pain:people:q1@all"].refs
+    assert not p["pain:total@all"].citable
     w = agent_tools.run_tool(conn, "startup_watchlist", {}).items
     assert any(i.id.startswith("sig:") and "5종" in i.text and i.citable for i in w)
 
@@ -214,9 +214,9 @@ def test_check_rules(conn):  # noqa: F811
 
 def test_items_without_sources_cannot_be_cited(conn):  # noqa: F811
     p = {i.id: i for i in agent_tools.run_tool(conn, "pain_point_stats", {}).items}
-    fails = check.check_sentences([Sentence("전체 애로사항이 있다.", "내부", ["pain:total"])], p)
-    assert fails and "출처" in fails[0][1] and "pain:total" in fails[0][1]
-    assert check.check_sentences([Sentence("인력이 가장 많다.", "내부", ["pain:people"])], p) == []
+    fails = check.check_sentences([Sentence("전체 애로사항이 있다.", "내부", ["pain:total@all"])], p)
+    assert fails and "출처" in fails[0][1] and "pain:total@all" in fails[0][1]
+    assert check.check_sentences([Sentence("인력이 가장 많다.", "내부", ["pain:people@all"])], p) == []
 
 
 def test_parse_answer_format():
@@ -315,7 +315,7 @@ def test_invalid_arguments_do_not_count_toward_the_limit_and_retry_once_at_most(
 
 def test_arguments_repaired_by_code_run_normally(conn):  # noqa: F811
     f = Fake(plan=[plan("q", "통계", ["반복되는xyz"], tools=[tool("pain_point_stats", "2026-06-08", "2026-11-30")])],
-             answer=[ans_json(("가장 많이 언급된 것은 인력이다.", "내부", ["pain:people"]))])
+             answer=[ans_json(("가장 많이 언급된 것은 인력이다.", "내부", ["pain:people@2026-06_2026-11"]))])     # 기간이 id 에 들어간다
     t = agent(conn, f).ask("q")
     c = t.tool_log[1]
     assert c["repaired"] and c["counted"] and c["args"] == {"start": "2026-06", "end": "2026-11"} and not c["error"]
@@ -333,11 +333,11 @@ def test_abstains_without_calling_the_answer_model_when_there_is_no_evidence(con
 
 def test_abstain_looks_at_search_and_sql_tool_results_together(conn):  # noqa: F811
     f = Fake(plan=[plan("반복되는 애로사항 TOP 3", "통계", ["반복되는xyz"], tools=[tool("pain_point_stats")])],
-             answer=[ans_json(("가장 많이 언급된 것은 인력 21건이다.", "내부", ["pain:people"]))])
+             answer=[ans_json(("가장 많이 언급된 것은 인력 21건이다.", "내부", ["pain:people@all"]))])
     t = agent(conn, f).ask("반복되는 애로사항 TOP 3")
     assert t.tool_log[0]["name"] == "search_evidence" and t.tool_log[0]["items"] == 0          # 강제 검색은 비었다
     assert not t.answer.abstained and f.count("answer") == 1                                   # 그래도 SQL 도구 결과로 답함
-    assert t.answer.sentences[0].source_ids == ["pain:people"] and not t.dropped
+    assert t.answer.sentences[0].source_ids == ["pain:people@all"] and not t.dropped
     empty_pain = [tool("pain_point_stats", "2030-01", "2030-02")]
     t2 = agent(conn, Fake(plan=[plan("2030년 애로사항", "통계", ["반복되는xyz"], tools=empty_pain)])).ask("q")
     assert t2.answer.abstained                                                                 # 강제 검색도 SQL 도구도 비면 abstain
@@ -360,12 +360,15 @@ def test_external_question_says_it_is_not_supported(conn):  # noqa: F811
 # ── 태그는 코드가 정한다 ──
 def test_tags_come_from_the_kind_of_the_cited_sources_not_from_the_llm(conn):  # noqa: F811
     good = "AI 분야는 2026년 1학기 앞 3개월 1곳에서 2026년 2학기 3개월 5곳으로 늘었다(변화 +4곳)."
-    wrong = ans_json((good, "내부", ["trend:ai:change"]))                              # LLM 은 [내부] 라고 했지만 동아리 보고서 근거
+    wrong = ans_json((good, "내부", ["trend:ai:change@2026-11"]))                              # LLM 은 [내부] 라고 했지만 동아리 보고서 근거
     t = agent(conn, Fake(plan=[plan("q", "통계", ["분야"], tools=[tool("trend_overview")])], answer=[wrong])).ask("q")
     assert t.answer.sentences[0].tag == "동아리"
     items = {i.id: i for i in agent_tools.run_tool(conn, "pain_point_stats", {}).items}
     survey_only = [x for x in items.values() if x.refs and all("survey" in (r["doc"] or "") for r in x.refs)]
-    assert survey_only and all(x.kind == "내부" for x in survey_only)                  # 만족도 조사만 근거면 내부
+    assert survey_only and all(x.kind == "내부" for x in survey_only if x.docs is None)       # 만족도 조사만 근거면 내부
+    people = items["pain:people@all"]
+    assert all("survey" in r["doc"] for r in people.refs)                                   # 대표 3개는 모두 만족도 응답인데
+    assert any("meeting_minutes" in d for d in people.docs) and people.kind == "동아리"      # 전체 근거에 회의록이 있으면 동아리
     notes = agent_tools.run_tool(conn, "search_evidence", {"keywords": ["민원"]}).items
     assert any(i.kind == "메모" for i in notes if i.id.startswith("note:"))
 
@@ -404,13 +407,13 @@ def test_new_topic_is_reported_as_new_without_a_change_number(conn, monkeypatch)
         return out
     monkeypatch.setattr(agent_tools, "trend_overview", with_new_topic)
     t = {i.id: i for i in agent_tools.run_tool(conn, "trend_overview", {}).items}
-    new = [i for k, i in t.items() if k.endswith(":new")]
-    assert [i.id for i in new] == ["trend:non_tech:new"] and all("새로 등장" in i.text and "변화" not in i.text and i.citable for i in new)
+    new = [i for k, i in t.items() if ":new@" in k]
+    assert [i.id for i in new] == ["trend:non_tech:new@2026-11"] and all("새로 등장" in i.text and "변화" not in i.text and i.citable for i in new)
     for i in new:
         code = i.id.split(":")[1]
-        assert f"trend:{code}:change" not in t and f"trend:{code}:prev" not in t         # 0곳 항목, 증감 항목이 없다
-        assert f"trend:{code}:recent" in t
-    assert "trend:ai:change" in t                                                         # 이전 기간이 있던 분야는 그대로
+        assert f"trend:{code}:change@2026-11" not in t and f"trend:{code}:prev@2026-11" not in t         # 0곳 항목, 증감 항목이 없다
+        assert f"trend:{code}:recent@2026-11" in t
+    assert "trend:ai:change@2026-11" in t                                                         # 이전 기간이 있던 분야는 그대로
 
 
 # ── 일반 질문 ──
@@ -463,13 +466,13 @@ def test_checks_use_the_original_sentence_and_sanitize_runs_after(conn):  # noqa
     good = "AI\u00b7데이터: 활동 동아리 2026년 1학기 앞 3개월 1곳 \u2192 2026년 2학기 3개월 5곳 (변화 +4곳)."
     wrong = "AI\u00b7데이터 분야는 1곳 \u2192 6곳."                                   # 6곳은 근거에 없음: 원래 문장 기준 검사에서 걸려야 함
     f = Fake(plan=[plan("q", "통계", ["분야"], tools=[tool("trend_overview")])],
-             answer=[ans_json((good, "내부", ["trend:ai:change"]), (wrong, "내부", ["trend:ai:change"]))] * 2)
+             answer=[ans_json((good, "내부", ["trend:ai:change@2026-11"]), (wrong, "내부", ["trend:ai:change@2026-11"]))] * 2)
     t = agent(conn, f).ask("q")
     assert [s.text for s in t.answer.sentences] == [sanitize_mod.convert(good)]
     assert "/" in t.answer.sentences[0].text and "->" in t.answer.sentences[0].text
     assert t.dropped and t.dropped[0]["text"] == wrong and "6" in t.dropped[0]["reason"]     # dropped 에는 바꾸기 전 문장
     src = t.sources[0]                                                                       # 근거 문장(text)은 원문 그대로
-    assert src["text"] == next(i.text for i in agent_tools.run_tool(conn, "trend_overview", {}).items if i.id == "trend:ai:change")
+    assert src["text"] == next(i.text for i in agent_tools.run_tool(conn, "trend_overview", {}).items if i.id == "trend:ai:change@2026-11")
     assert all(sanitize_mod.leftovers(r["where"]) == [] for r in src["refs"])
 
 
@@ -498,12 +501,12 @@ def test_sentences_without_valid_sources_are_removed(conn):  # noqa: F811
 
 def test_change_items_carry_sources_so_the_sentence_survives_the_check(conn):  # noqa: F811
     good = "AI 분야는 2026년 1학기 앞 3개월 1곳에서 2026년 2학기 3개월 5곳으로 늘었다(변화 +4곳)."
-    ans = ans_json((good, "내부", ["trend:ai:change"]), ("설명만 있는 항목을 인용한 문장.", "내부", ["trend:note"]))
+    ans = ans_json((good, "내부", ["trend:ai:change@2026-11"]), ("설명만 있는 항목을 인용한 문장.", "내부", ["trend:note"]))
     f = Fake(plan=[plan("관심이 늘어난 분야", "통계", ["분야"], tools=[tool("trend_overview")])], answer=[ans, ans])
     t = agent(conn, f).ask("관심이 늘어난 분야는?")
     kept = [s.text for s in t.answer.sentences]
     assert kept == [good]
-    assert t.sources and t.sources[0]["id"] == "trend:ai:change" and t.sources[0]["refs"]       # 출처 목록이 비지 않는다
+    assert t.sources and t.sources[0]["id"] == "trend:ai:change@2026-11" and t.sources[0]["refs"]       # 출처 목록이 비지 않는다
     assert any("출처" in d["reason"] for d in t.dropped)
 
 

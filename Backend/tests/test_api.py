@@ -261,14 +261,16 @@ def test_source_detail_for_activity_meeting_note_and_derived(conn):  # noqa: F81
     note_id = next(i.id for i in tools.run_tool(conn, "search_evidence", {"keywords": ["민원"]}).items if i.id.startswith("note:"))
     note = c.get("/api/sources/" + note_id).json()
     assert note["file"] is None and "담당자 메모" in note["label"] and note["text"]
-    ai = c.get("/api/sources/trend:ai:change").json()
+    ai = c.get("/api/sources/trend:ai:change@2026-11").json()
     assert "+4곳" in ai["text"] and ai["refs"] and all("/" not in r["file"] for r in ai["refs"])
-    assert c.get("/api/sources/sig:창업동아리 그로우업").status_code == 200
+    assert c.get("/api/sources/sig:창업동아리 그로우업@all").status_code == 200
 
 
 def test_source_detail_not_found_and_unmasked_documents_are_hidden(conn):  # noqa: F811
     c = make(conn, FakeLLM())
-    for sid in ("act:99999999", "meet:1:없는안건", "note:99999999", "zzz:1", "trend:nope:change", "act:abc"):
+    for sid in ("act:99999999", "meet:1:없는안건", "note:99999999", "zzz:1", "trend:nope:change@2026-11", "act:abc", "trend:ai:change", "pain:people",
+                "pain:people@_", "pain:people@2026-13_", "pain:people@2026-03", "sig:창업동아리 그로우업", "sig:없는곳@all",
+                "trend:ai:change@2026-13", "trend:ai:change@x"):
         r = c.get("/api/sources/" + sid)
         assert r.status_code == 404 and r.json()["error"] == "not_found", sid
     aid = first_ids(conn, "딥러닝")[0]
@@ -279,14 +281,36 @@ def test_source_detail_not_found_and_unmasked_documents_are_hidden(conn):  # noq
         conn.execute("UPDATE documents SET pii_masked = true")
 
 
-def test_source_detail_prefers_what_the_chat_just_cited(conn):  # noqa: F811
+def test_calculated_source_ids_carry_their_arguments_and_survive_a_restart(conn):  # noqa: F811
+    from agent import tools
+    default = {i.id for i in tools.run_tool(conn, "pain_point_stats", {}).items}
+    period = {i.id: i for i in tools.run_tool(conn, "pain_point_stats", {"start": "2026-03", "end": "2026-11"}).items}
+    assert "pain:people@all" in default and "pain:people@2026-03_2026-11" in period          # 기본값도 id 에 명시
+    assert {i.id for i in tools.run_tool(conn, "pain_point_stats", {"start": "2026-03"}).items} >= {"pain:people@2026-03_"}
+    assert any(i.id.startswith("sig:") and i.id.endswith("@all") for i in tools.run_tool(conn, "startup_watchlist", {}).items)
+    assert all(i.id.endswith("@2026-11") for i in tools.run_tool(conn, "trend_overview", {}).items if i.citable)
     llm = FakeLLM([plan("애로사항", "통계", ["애로사항xyz"], ["pain_point_stats"])],
-                  [answer(("인력이 가장 많이 언급되었습니다.", ["pain:people"]))])
-    c = make(conn, llm)
-    b = c.post("/api/chat", json={"question": "애로사항?"}).json()
-    assert b["sentences"][0]["tag"] in ("동아리", "내부")
-    got = c.get("/api/sources/pain:people").json()
-    assert got["text"].startswith("1위 인력") and got["refs"]
+                  [answer(("인력이 가장 많이 언급되었습니다.", ["pain:people@all"]))])
+    first = make(conn, llm)
+    cited = first.post("/api/chat", json={"question": "애로사항?"}).json()["sentences"][0]["sources"][0]["id"]
+    assert cited == "pain:people@all"
+    restarted = make(conn, FakeLLM())                                                       # 서버를 다시 띄운 것과 같다: 기억하는 상태가 없다
+    for sid in (cited, "pain:people@2026-03_2026-11", "pain:people:q1@all", "trend:ai:change@2026-11",
+                "sig:창업동아리 그로우업@all", "sig:창업동아리 그로우업:1@all"):
+        a, b = first.get("/api/sources/" + sid), restarted.get("/api/sources/" + sid)
+        assert a.status_code == 200 and a.json() == b.json(), sid
+    assert restarted.get("/api/sources/pain:people@all").json()["text"].startswith("1위 인력")
+    assert restarted.get("/api/sources/pain:people@2026-03_2026-11").json()["id"] == "pain:people@2026-03_2026-11"
+    assert restarted.get("/api/sources/pain:people@2030-01_2030-02").status_code == 404      # 그 기간에 자료가 없으면 항목도 없다
+
+
+def test_trend_source_uses_the_month_in_its_id_not_the_current_data_end(conn):  # noqa: F811
+    c = make(conn, FakeLLM())
+    old = c.get("/api/sources/trend:ai:change@2026-05")                                      # 데이터 마지막 달이 2026-05 였을 때의 비교
+    assert old.status_code in (200, 404)
+    if old.status_code == 200:
+        assert "2025년 2학기" in old.json()["text"] or "2026년 1학기" in old.json()["text"]
+    assert "2026년 2학기 3개월" in c.get("/api/sources/trend:ai:change@2026-11").json()["text"]
 
 
 # ── 읽기 전용 풀 ──

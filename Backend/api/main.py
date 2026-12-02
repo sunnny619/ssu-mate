@@ -8,7 +8,6 @@
 import hmac
 import logging
 import threading
-from collections import OrderedDict
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -32,7 +31,6 @@ from .settings import TOKEN_HEADER, Settings
 
 log = logging.getLogger("api")
 QUOTA_MESSAGE = "오늘 LLM 사용 한도를 다 썼습니다. 17:00 이후 다시 시도해 주세요."
-SEEN_SOURCES_MAX = 500          # /api/sources 가 기억하는 최근 출처 수
 DB_WAIT_S = 5
 
 
@@ -68,7 +66,7 @@ def _error(status, error, message):
 def create_app(settings: Settings | None = None, pool=None, client_factory=None) -> FastAPI:
     """pool, client_factory 는 테스트가 가짜를 넣는 자리 (pool.connection(timeout=) 만 쓴다)."""
     settings = settings or Settings.from_env()
-    state = {"pool": pool, "client": None, "lock": threading.Lock(), "seen": OrderedDict(), "owns_pool": pool is None}
+    state = {"pool": pool, "client": None, "lock": threading.Lock(), "owns_pool": pool is None}
 
     @asynccontextmanager
     async def lifespan(app):
@@ -140,14 +138,6 @@ def create_app(settings: Settings | None = None, pool=None, client_factory=None)
                     raise LLMUnavailable(str(e)) from None
             return state["client"]
 
-    def remember(turn):
-        seen = state["seen"]
-        for s in turn.sources:
-            seen[s["id"]] = s
-            seen.move_to_end(s["id"])
-        while len(seen) > SEEN_SOURCES_MAX:
-            seen.popitem(last=False)
-
     # ── 엔드포인트 (동기 함수: FastAPI 가 스레드풀에서 돌린다) ──
     @app.post("/api/chat", dependencies=[Depends(check_token)])
     def chat(body: ChatRequest):
@@ -157,13 +147,12 @@ def create_app(settings: Settings | None = None, pool=None, client_factory=None)
         llm = client()
         with state["pool"].connection(timeout=DB_WAIT_S) as conn:
             turn = Agent(conn, llm, cache=Cache()).ask(question, clean_history(body.history))
-        remember(turn)
         return format_turn(turn)
 
     @app.get("/api/sources/{source_id}", dependencies=[Depends(check_token)])
     def get_source(source_id: str):
         with state["pool"].connection(timeout=DB_WAIT_S) as conn:
-            found = source_lookup.find(conn, source_id, state["seen"])
+            found = source_lookup.find(conn, source_id)
         if found is None:
             raise ApiError(404, "not_found", "해당 출처를 찾을 수 없습니다.")
         return found

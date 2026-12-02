@@ -1,7 +1,8 @@
 """GET /api/sources/{source_id}: 출처 id 하나의 상세 (원문 문장, 문서 파일명, 페이지/회의일). 원본 파일은 내보내지 않는다.
 
-act:, meet:, note: 는 DB 에서 바로 찾는다 (마스킹된 문서만). trend:, pain:, sig: 는 도구가 계산한 항목이라
-최근 /api/chat 응답에서 본 것을 먼저 쓰고 (기간 인자가 같은 결과), 없으면 기본 인자로 다시 계산한다.
+act:, meet:, note: 는 DB 에서 바로 찾는다 (마스킹된 문서만). trend:, pain:, sig: 는 도구가 계산한 항목이고,
+id 끝의 @인자 (trend: 데이터 마지막 달, pain: 기간 또는 all, sig: all) 로 같은 계산을 다시 해서 항목을 찾는다.
+그래서 서버를 다시 띄워도, 어느 서버에서 불러도 같은 결과가 나온다 (기억하는 상태 없음).
 """
 import re
 
@@ -12,7 +13,8 @@ from .format import basename, detail_source
 
 MAX_TEXT = 1500
 _SECTION_COLS = {name: col for name, col in agent_tools.MEETING_SECTIONS}
-_DERIVED = {"trend": "trend_overview", "pain": "pain_point_stats", "sig": "startup_watchlist"}
+_YM = r"\d{4}-(?:0[1-9]|1[0-2])"
+_PERIOD = re.compile(rf"({_YM})?_({_YM})?")
 
 
 def _cut(text):
@@ -25,9 +27,8 @@ def _out(sid, org, file, page_or_date, text):
             "page_or_date": page_or_date, "text": _cut(text), "refs": []}
 
 
-def find(conn, sid: str, seen: dict):
-    """-> 상세 dict 또는 None. seen: 최근 챗봇 응답에서 본 출처 {id: turn.sources 항목}."""
-    kind = sid.split(":", 1)[0]
+def find(conn, sid: str):
+    """-> 상세 dict 또는 None."""
     m = re.fullmatch(r"act:(\d{1,9})", sid)
     if m:
         row = conn.execute("""SELECT o.name, a.activity_month, a.title, a.body, d.file_path, a.source_page
@@ -56,10 +57,28 @@ def find(conn, sid: str, seen: dict):
             out["label"] = f"담당자 메모 {row[1]} ({row[2]})"
             return out
         return None
-    if sid in seen:
-        return detail_source(seen[sid])
-    if kind in _DERIVED:
-        for i in agent_tools.run_tool(conn, _DERIVED[kind], {}).items:
-            if i.id == sid and i.citable:
-                return detail_source({"id": i.id, "org": i.org, "when": i.when, "text": i.text, "refs": i.refs})
+    return _derived(conn, sid)
+
+
+def _derived(conn, sid):
+    base, at, arg = sid.rpartition("@")
+    kind = base.split(":", 1)[0]
+    if not at:
+        return None
+    if kind == "trend" and re.fullmatch(_YM, arg):
+        items = agent_tools.REGISTRY["trend_overview"].fn(conn, _end=arg)
+    elif kind == "pain":
+        m = _PERIOD.fullmatch(arg)
+        if arg != "all" and not (m and (m.group(1) or m.group(2))):
+            return None
+        args = {} if arg == "all" else {k: v for k, v in (("start", m.group(1)), ("end", m.group(2))) if v}
+        r = agent_tools.run_tool(conn, "pain_point_stats", args)
+        items = [] if r.error else r.items
+    elif kind == "sig" and arg == "all":
+        items = agent_tools.REGISTRY["startup_watchlist"].fn(conn)
+    else:
+        return None
+    for i in items:
+        if i.id == sid and i.citable:                      # 만든 id 와 글자까지 같을 때만 (다른 표기는 찾지 못함)
+            return detail_source({"id": i.id, "org": i.org, "when": i.when, "text": i.text, "refs": i.refs})
     return None

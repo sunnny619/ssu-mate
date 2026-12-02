@@ -48,8 +48,13 @@ def tool(name, start=None, end=None):
 
 
 def ans_json(*sents, abstained=False):
-    return res(json.dumps({"sentences": [{"text": t, "tag": g, "source_ids": ids} for t, g, ids in sents],
-                           "abstained": abstained}, ensure_ascii=False))
+    out = []
+    for t, g, ids, *rest in sents:                                  # (문장, 태그(무시됨), 출처 id, [제안 여부])
+        d = {"text": t, "tag": g, "source_ids": ids}
+        if rest:
+            d["proposal"] = rest[0]
+        out.append(d)
+    return res(json.dumps({"sentences": out, "abstained": abstained}, ensure_ascii=False))
 
 
 class Fake:
@@ -414,6 +419,98 @@ def test_new_topic_is_reported_as_new_without_a_change_number(conn, monkeypatch)
         assert f"trend:{code}:change@2026-11" not in t and f"trend:{code}:prev@2026-11" not in t         # 0곳 항목, 증감 항목이 없다
         assert f"trend:{code}:recent@2026-11" in t
     assert "trend:ai:change@2026-11" in t                                                         # 이전 기간이 있던 분야는 그대로
+
+
+# ── 추천 유형: 코드가 정한 도구 3개, [제안] 태그 ──
+REC_TOOLS = ["trend_overview", "pain_point_stats", "startup_watchlist"]
+EV_AI = "AI 분야는 2026년 1학기 앞 3개월 1곳에서 2026년 2학기 3개월 5곳으로 늘었다(변화 +4곳)."
+PAIN = "pain:people@all"
+TREND = "trend:ai:change@2026-11"
+SIG = "sig:창업동아리 그로우업@all"
+
+
+def rec_fake(*sents):
+    return Fake(plan=[plan("이번 학기에 기획할 프로그램을 추천해 달라", "추천", [], tools=[tool("pain_point_stats", "2030-01", "2030-02")])],
+                answer=[ans_json(*sents)] * 2)
+
+
+def test_recommend_runs_the_three_fixed_tools_whatever_the_model_planned(conn):  # noqa: F811
+    f = rec_fake((EV_AI, "x", [TREND]), ("인력 연결 프로그램을 창업 동아리 학생에게 제안합니다.", "x", [PAIN, TREND], True))
+    t = agent(conn, f).ask("기획 추천해줘")
+    assert [c["name"] for c in t.tool_log] == REC_TOOLS                  # 모델이 고른 기간 인자와 상관없이 고정 계획, 검색 없음
+    assert all(c["counted"] and not c["error"] and c["args"] == {} for c in t.tool_log)
+    assert sum(1 for c in t.tool_log if c["counted"]) <= 3
+    assert f.count() == 2 and not t.answer.abstained and not t.dropped
+    assert [s.tag for s in t.answer.sentences] == ["동아리", "제안"]
+    assert t.answer.sentences[1].source_ids == [PAIN, TREND]               # 제안의 출처는 근거 항목
+
+
+def test_recommend_answer_format_reaches_the_llm_with_all_three_kinds_of_evidence(conn):  # noqa: F811
+    f = rec_fake((EV_AI, "x", [TREND]), ("멘토 연결 프로그램을 제안합니다.", "x", [PAIN], True))
+    agent(conn, f).ask("아이디어를 추천해줘")
+    sent = json.loads(f.calls[1]["messages"][0].text)
+    assert sent["type"] == "추천"
+    prefixes = {i["id"].split(":")[0] for i in sent["evidence"]}
+    assert {"trend", "pain", "sig"} <= prefixes
+    system = f.calls[1]["system"]
+    assert "proposal" in system and "무엇을" in system and "누구에게" in system and "어떤 근거로" in system and "창업지원단 담당자" in system
+
+
+def test_proposal_without_evidence_ids_is_removed(conn):  # noqa: F811
+    f = rec_fake((EV_AI, "x", [TREND]), ("근거 없는 제안입니다.", "x", [], True), ("없는 id 를 인용한 제안입니다.", "x", ["act:99999"], True),
+                 ("근거 있는 제안입니다.", "x", [SIG], True))
+    t = agent(conn, f).ask("기획 추천해줘")
+    assert [s.text for s in t.answer.sentences] == [EV_AI, "근거 있는 제안입니다."]
+    assert t.answer.sentences[1].tag == "제안"
+    assert len(t.dropped) == 2 and any("근거 id" in d["reason"] for d in t.dropped)
+
+
+def test_proposal_with_a_new_number_is_removed(conn):  # noqa: F811
+    f = rec_fake((EV_AI, "x", [TREND]), ("신청 학생 77명을 대상으로 인력 연결을 제안합니다.", "x", [PAIN], True), ("인력 연결 프로그램을 제안합니다.", "x", [PAIN], True))
+    t = agent(conn, f).ask("기획 추천해줘")
+    assert [s.text for s in t.answer.sentences] == [EV_AI, "인력 연결 프로그램을 제안합니다."]
+    assert any("77" in d["reason"] for d in t.dropped)
+    # 질문에 있던 숫자도 제안에는 쓸 수 없다 (근거 문장과 달리)
+    from agent.check import check_sentences
+    by = {i.id: i for i in agent_tools.run_tool(conn, "pain_point_stats", {}).items}
+    prop = Sentence("프로그램 77개를 제안합니다.", "", [PAIN], True)
+    assert check_sentences([prop], by, "77개 추천해줘")
+    assert check_sentences([Sentence("프로그램 77개입니다.", "", [PAIN], False)], by, "77개 추천해줘") == []
+
+
+def test_proposal_flag_is_ignored_outside_the_recommend_type(conn):  # noqa: F811
+    ids, _ = ids_for(conn, "딥러닝")
+    f = Fake(plan=[plan("q", "내부", ["딥러닝"])], answer=[ans_json(("딥러닝 기록이 있다.", "x", [ids[0]], True))])
+    t = agent(conn, f).ask("q")
+    assert t.answer.sentences[0].tag == "동아리" and not t.answer.sentences[0].proposal
+
+
+def test_recommend_turn_survives_the_cache(conn, tmp_path):  # noqa: F811
+    f = rec_fake((EV_AI, "x", [TREND]), ("인력 연결 프로그램을 제안합니다.", "x", [PAIN], True))
+    a = agent(conn, f, tmp_path)
+    t1, n = a.ask("기획 추천해줘"), f.count()
+    t2 = a.ask("기획 추천해줘")
+    assert f.count() == n and t2.cached and [s.tag for s in t2.answer.sentences] == ["동아리", "제안"] and t2.answer.sentences[1].proposal
+
+
+def test_recommend_abstains_when_all_three_tools_are_empty(conn, monkeypatch):  # noqa: F811
+    for name in REC_TOOLS:
+        monkeypatch.setattr(agent_tools.REGISTRY[name], "fn", lambda c, **k: [])
+    f = Fake(plan=[plan("기획 추천", "추천", [])])
+    t = agent(conn, f).ask("기획 추천해줘")
+    assert t.answer.abstained and f.count("answer") == 0 and [c["name"] for c in t.tool_log] == REC_TOOLS
+
+
+def test_prompts_narrow_general_and_give_examples():
+    from agent import prompts
+    p = prompts.PLAN_SYSTEM
+    assert "추천" in prompts.PLAN_SCHEMA["properties"]["type"]["enum"] and "창업지원단 담당자" in p and "학생을 대상으로 하는 지원 프로그램" in p
+    assert p.count("기획 추천해줘") >= 1 and "아이디어를 추천해줘" in p and "이번 학기에 뭘 기획하면 좋을까?" in p        # 추천 예시 3
+    assert "기획안 목표 어떻게 잡아?" in p and "안녕하세요" in p                                                           # 일반 예시 2
+    assert "딥러닝 스터디 활동이 어땠어?" in p and "그로우업의 최근 회의 내용은?" in p                                     # 내부 예시 2
+    assert "일반이 아니다" in p                                                                                          # 기획, 프로그램, 동아리 관련은 일반 금지
+    from agent import PROMPT_VERSION
+    assert PROMPT_VERSION == "chat-v4"
 
 
 # ── 일반 질문 ──

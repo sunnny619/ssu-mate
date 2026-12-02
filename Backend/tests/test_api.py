@@ -100,7 +100,7 @@ def test_chat_returns_sentences_with_tag_and_sources(conn):  # noqa: F811
     assert set(src) == {"id", "label", "org", "file", "page_or_date"} and src["file"].endswith(".pdf") and "/" not in src["file"]
     assert body["tool_calls"][0]["name"] == "search_evidence" and body["tool_calls"][0]["ok"] is True
     assert isinstance(body["tool_calls"][0]["ms"], int)
-    assert body["usage"] == {"llm_calls": 2, "input_tokens": 200, "output_tokens": 40}
+    assert body["usage"] == {"llm_calls": 2, "input_tokens": 200, "output_tokens": 40, "cache_hit": False}
 
 
 def test_abstain_and_external_notice(conn):  # noqa: F811

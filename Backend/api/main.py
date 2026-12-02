@@ -25,6 +25,8 @@ from ingest import config
 from structuring.llm import LLMCallError
 
 from . import sources as source_lookup
+from . import stats as stats_lookup
+from .fixed import cacheable, fixed_key, is_fixed, replay
 from .cache import build_cache
 from .db import make_pool as make_db_pool
 from .format import clean_history, format_turn
@@ -158,10 +160,16 @@ def create_app(settings: Settings | None = None, pool=None, client_factory=None)
         question = body.question.strip()
         if not question:
             raise ApiError(422, "invalid_request", "질문이 비어 있습니다.")
-        llm = client()
+        fixed, cache = is_fixed(question), build_cache()
         with state["pool"].connection(timeout=DB_WAIT_S) as conn:
-            turn = Agent(conn, llm, cache=build_cache()).ask(question, clean_history(body.history))
-        return format_turn(turn)
+            key = fixed_key(conn, question) if fixed else None
+            if key and (stored := cache.get(key)):                       # 고정 질문: 완성된 답변이 있으면 LLM 호출 없이 (데이터가 바뀌면 키가 달라짐)
+                return replay(stored)
+            turn = Agent(conn, client(), cache=cache).ask(question, [] if fixed else clean_history(body.history))
+        out = format_turn(turn)
+        if key and cacheable(out):
+            cache.put(key, out)
+        return out
 
     @app.get("/api/sources/{source_id}", dependencies=[Depends(check_token)])
     def get_source(source_id: str):
@@ -170,6 +178,11 @@ def create_app(settings: Settings | None = None, pool=None, client_factory=None)
         if found is None:
             raise ApiError(404, "not_found", "해당 출처를 찾을 수 없습니다.")
         return found
+
+    @app.get("/api/stats", dependencies=[Depends(check_token)])
+    def get_stats():
+        with state["pool"].connection(timeout=DB_WAIT_S) as conn:
+            return stats_lookup.stats(conn)
 
     @app.get("/api/health")
     def health():

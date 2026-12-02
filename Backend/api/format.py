@@ -50,7 +50,7 @@ def format_turn(turn) -> dict:
         out["notice"] = notice
     out["tool_calls"] = [{"name": c["name"], "ok": not c.get("error"), "ms": int(round(c.get("seconds", 0) * 1000))}
                          for c in turn.tool_log]
-    out["usage"] = {"llm_calls": tk["calls"], "input_tokens": tk["input"], "output_tokens": tk["output"]}
+    out["usage"] = {"llm_calls": tk["calls"], "input_tokens": tk["input"], "output_tokens": tk["output"], "cache_hit": False}
     return out
 
 

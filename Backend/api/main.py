@@ -19,13 +19,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from agent.cache import Cache
 from agent.llm import ChatClient, QuotaExceeded, env as llm_env
 from agent.loop import Agent
 from ingest import config
 from structuring.llm import LLMCallError
 
 from . import sources as source_lookup
+from .cache import build_cache
+from .db import make_pool as make_db_pool
 from .format import clean_history, format_turn
 from .settings import TOKEN_HEADER, Settings
 
@@ -54,9 +55,18 @@ class ChatRequest(BaseModel):
 
 
 def make_pool(settings: Settings):
-    return psycopg_pool.ConnectionPool(config.database_url(), min_size=1, max_size=settings.pool_max, open=False,
-                                       kwargs={"autocommit": True,           # 이 풀의 연결은 쓰기를 못 한다 (INSERT, UPDATE 는 DB 가 거부).
-                                               "options": "-c default_transaction_read_only=on"})   # conn.read_only 는 autocommit 에서 무시된다
+    """로컬 Docker 면 읽기 전용 시작 옵션, Supabase 면 Transaction pooler 설정 (api/db.py)."""
+    return make_db_pool(config.database_url(), settings.pool_max)
+
+
+class NoPool:
+    """DATABASE_URL 이 없어 풀을 못 만들 때: 서버는 뜨고, DB 가 필요한 요청은 db_error(500) 가 된다 (health 는 db=false)."""
+
+    def connection(self, timeout=None):
+        raise psycopg.OperationalError("DATABASE_URL 이 설정되지 않았습니다")
+
+    def close(self):
+        pass
 
 
 def _error(status, error, message):
@@ -73,8 +83,12 @@ def create_app(settings: Settings | None = None, pool=None, client_factory=None)
         if not settings.api_token:
             log.warning("API_TOKEN 이 없어 토큰 검사 없이 모두 통과시킵니다 (배포 전에 .env 에 API_TOKEN 을 넣으세요)")
         if state["pool"] is None:
-            state["pool"] = make_pool(settings)
-            state["pool"].open(wait=False)                        # DB 가 아직 없어도 서버는 뜬다 (health 가 false 로 알림)
+            try:
+                state["pool"] = make_pool(settings)
+                state["pool"].open(wait=False)                    # DB 가 아직 없어도 서버는 뜬다 (health 가 false 로 알림)
+            except SystemExit as e:                               # DATABASE_URL 없음
+                log.error("DB 풀을 만들 수 없음: %s", e)
+                state["pool"] = NoPool()
         yield
         if state["owns_pool"] and state["pool"] is not None:
             state["pool"].close()
@@ -146,7 +160,7 @@ def create_app(settings: Settings | None = None, pool=None, client_factory=None)
             raise ApiError(422, "invalid_request", "질문이 비어 있습니다.")
         llm = client()
         with state["pool"].connection(timeout=DB_WAIT_S) as conn:
-            turn = Agent(conn, llm, cache=Cache()).ask(question, clean_history(body.history))
+            turn = Agent(conn, llm, cache=build_cache()).ask(question, clean_history(body.history))
         return format_turn(turn)
 
     @app.get("/api/sources/{source_id}", dependencies=[Depends(check_token)])

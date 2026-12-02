@@ -26,7 +26,7 @@ def isolated(monkeypatch, tmp_path):
     monkeypatch.setattr(agent_loop, "Cache", agent_loop.Cache)          # 캐시는 임시 폴더로 (실제 .cache 를 건드리지 않음)
     logging.getLogger("api").disabled = False                         # 앞서 돈 alembic 의 fileConfig 가 기존 로거를 꺼 둘 수 있다
     import api.main as m
-    monkeypatch.setattr(m, "Cache", lambda: agent_loop.Cache(tmp_path))
+    monkeypatch.setattr(m, "build_cache", lambda: agent_loop.Cache(tmp_path))
 
 
 def res(obj):

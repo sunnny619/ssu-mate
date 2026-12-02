@@ -18,7 +18,7 @@ import {
 import { CLUBS, CLUBS_META, DIVISIONS } from "@/data/ssu-mate";
 import { ChatAnswerView, PENDING_TEXT, SourcePanel } from "@/components/ChatAnswer";
 import { askChat, fetchStats, MSG_DISCONNECTED, MSG_OTHER } from "@/lib/chat-api";
-import type { Asset, ChatMessage, ChatSession, Club, Stats, UserProfile } from "@/types/ssu-mate";
+import type { Asset, Brief, ChatMessage, ChatSession, Club, Stats, UserProfile } from "@/types/ssu-mate";
 
 type View = "chat" | "clubs" | "mypage";
 type MyTab = "assets" | "briefs" | "recent";
@@ -55,8 +55,7 @@ export function SsuMateApp() {
   const [myTab, setMyTab] = useState<MyTab>("assets");
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [assets] = useState<Asset[]>([]);
-  const [recent, setRecent] = useState<string[]>([]);
+    const [recent, setRecent] = useState<string[]>([]);
   const [toast, setToast] = useState("");
   const [query, setQuery] = useState("");
   const [division, setDivision] = useState("전체");
@@ -69,6 +68,8 @@ export function SsuMateApp() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [statsFailed, setStatsFailed] = useState(false);
   const today = useMemo(() => todayText(), []);
+  const assets: Asset[] = stats?.assets ?? [];            // 창업지원단 자료와 브리핑은 DB 에서 온다 (/api/stats)
+  const briefs: Brief[] = stats?.briefs ?? [];
   const [sourceId, setSourceId] = useState<string | null>(null);
 
   const active = sessions.find((session) => session.id === activeId) ?? null;
@@ -306,6 +307,9 @@ export function SsuMateApp() {
               tab={myTab}
               setTab={setMyTab}
               assets={assets}
+              briefs={briefs}
+              loading={!stats && !statsFailed}
+              failed={statsFailed}
               recent={recent}
               clubsById={clubsById}
               user={user}
@@ -626,18 +630,19 @@ function ClubDetail({ club, onBack, onAsk, onMenu }: { club: Club; onBack: () =>
   );
 }
 
-function MyPageView({ user, tab, setTab, assets, recent, clubsById, onMenu, onChat, onOpenClub }: { user: UserProfile; tab: MyTab; setTab: (tab: MyTab) => void; assets: Asset[]; recent: string[]; clubsById: Map<string, Club>; onMenu: () => void; onChat: () => void; onOpenClub: (id: string) => void }) {
+function MyPageView({ user, tab, setTab, assets, briefs, loading, failed, recent, clubsById, onMenu, onChat, onOpenClub }: { user: UserProfile; tab: MyTab; setTab: (tab: MyTab) => void; assets: Asset[]; briefs: Brief[]; loading: boolean; failed: boolean; recent: string[]; clubsById: Map<string, Club>; onMenu: () => void; onChat: () => void; onOpenClub: (id: string) => void }) {
   const tabs: { key: MyTab; label: string; count: number }[] = [
     { key: "assets", label: "창업지원단 자료", count: assets.length },
-    { key: "briefs", label: "활동 브리핑", count: 0 },
+    { key: "briefs", label: "활동 브리핑", count: briefs.length },
     { key: "recent", label: "최근 조회한 동아리", count: recent.length },
   ];
   return (
     <>
       <Topbar onMenu={onMenu} title="마이페이지" subtitle={`${user.department} · ${user.name} ${user.rank}${user.duty ? ` · ${user.duty}` : ""}`} actions={<button className="btn ghost sm" onClick={onChat}>채팅으로 돌아가기</button>} />
       <div className="mp"><div className="mp-in"><h1>{tabs.find((item) => item.key === tab)?.label}</h1><p className="sub">저장된 자료와 최근 조회한 동아리를 확인합니다.</p><div className="mtabs" role="tablist">{tabs.map((item) => <button key={item.key} role="tab" aria-selected={tab === item.key} onClick={() => setTab(item.key)}>{item.label}<span>{item.count}</span></button>)}</div>
-        {tab === "assets" ? <AssetsTab assets={assets} /> : null}
-        {tab === "briefs" ? <BriefsTab /> : null}
+        {(tab === "assets" || tab === "briefs") && (loading || failed) ? <div className="mp-empty"><b>{failed ? MSG_DISCONNECTED : "불러오는 중..."}</b></div> : null}
+        {tab === "assets" && !loading && !failed ? <AssetsTab assets={assets} /> : null}
+        {tab === "briefs" && !loading && !failed ? <BriefsTab briefs={briefs} /> : null}
         {tab === "recent" ? <RecentTab recent={recent} clubsById={clubsById} onOpenClub={onOpenClub} /> : null}
       </div></div>
     </>
@@ -650,8 +655,9 @@ function AssetsTab({ assets }: { assets: Asset[] }) {
   return <>{assets.map((asset) => <div className="item" key={asset.id}><div className="ih"><b>{asset.event}</b><span className="badge gray">{asset.type}</span><span>{asset.year ?? "-"}</span></div>{asset.gist ? <p>{asset.gist}</p> : null}<div className="facts"><div><span>파일</span>{asset.file}</div></div></div>)}</>;
 }
 
-function BriefsTab() {
-  return <div className="mp-empty"><b>아직 활동 브리핑이 없습니다</b>2차 확장에서 월 1회 자동 수집이 붙으면 동아리 활동 변화가 여기에 쌓입니다.</div>;
+function BriefsTab({ briefs }: { briefs: Brief[] }) {
+  if (!briefs.length) return <div className="mp-empty"><b>아직 활동 브리핑이 없습니다</b>동아리 활동보고서와 회의록이 새로 들어오면 여기에 쌓입니다.</div>;
+  return <>{briefs.map((brief) => <div className="brief" key={`${brief.club}-${brief.month}`}><b>{brief.club}</b><span>{brief.month.replace("-", ".")}</span><div>{brief.what}</div><small>누적 문서 {brief.from}건에서 {brief.to}건으로 늘었습니다</small></div>)}</>;
 }
 
 function RecentTab({ recent, clubsById, onOpenClub }: { recent: string[]; clubsById: Map<string, Club>; onOpenClub: (id: string) => void }) {

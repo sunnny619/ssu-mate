@@ -301,6 +301,7 @@ svg { display: block; }
 }
 .home-in { position: relative; z-index: 1; width: 100%; max-width: 760px; text-align: center; }
 .hero { margin: 0 0 10px; font-size: 25px; font-weight: 600; letter-spacing: 0; }
+.hero-date { margin: -14px 0 18px; color: var(--muted); font-size: 12px; }
 .hero-sub { margin: 0 0 26px; color: var(--text2); font-size: 13.5px; line-height: 1.6; }
 .glow {
   position: relative;

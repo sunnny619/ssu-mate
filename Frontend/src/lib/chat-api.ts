@@ -1,5 +1,5 @@
 // 브라우저에서 부르는 쪽: 같은 서버의 /api/chat, /api/sources 만 호출한다 (FastAPI 주소와 토큰은 모른다).
-import type { ChatAnswer, SourceDetail } from "@/types/ssu-mate";
+import type { ChatAnswer, SourceDetail, Stats } from "@/types/ssu-mate";
 
 export type ApiFailKind = "not_configured" | "daily_quota" | "unauthorized" | "unreachable" | "other";
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; kind: ApiFailKind; message: string };
@@ -38,6 +38,10 @@ export function askChat(question: string, history: { role: "user" | "assistant";
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question, history }),
   });
+}
+
+export function fetchStats() {
+  return call<Stats>("/api/stats");
 }
 
 const sourceCache = new Map<string, SourceDetail>();

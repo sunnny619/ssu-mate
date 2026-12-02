@@ -17,8 +17,8 @@ import {
 } from "lucide-react";
 import { CLUBS, CLUBS_META, DIVISIONS } from "@/data/ssu-mate";
 import { ChatAnswerView, PENDING_TEXT, SourcePanel } from "@/components/ChatAnswer";
-import { askChat, MSG_OTHER } from "@/lib/chat-api";
-import type { Asset, ChatMessage, ChatSession, Club, UserProfile } from "@/types/ssu-mate";
+import { askChat, fetchStats, MSG_DISCONNECTED, MSG_OTHER } from "@/lib/chat-api";
+import type { Asset, ChatMessage, ChatSession, Club, Stats, UserProfile } from "@/types/ssu-mate";
 
 type View = "chat" | "clubs" | "mypage";
 type MyTab = "assets" | "briefs" | "recent";
@@ -29,12 +29,13 @@ type Screen = {
 };
 
 
-const QUICK = [
-  { icon: FileText, title: "이번 학기 기획 거리", desc: "추세, 애로, 창업 신호로 제안", query: "이번 학기 기획 거리 보여줘" },
-  { icon: Search, title: "관심이 늘어난 분야", desc: "분야별 활동 동아리 증감", query: "요즘 관심이 늘어난 분야는?" },
-  { icon: Bell, title: "반복되는 애로사항", desc: "애로사항 상위 3가지", query: "반복되는 애로사항 TOP 3" },
-  { icon: UsersRound, title: "창업 가능성 있는 동아리", desc: "창업 신호가 기록된 동아리", query: "창업 가능성 있는 동아리는?" },
-];
+const QUICK_ICONS: Record<string, typeof Search> = { plan: FileText, trend: Search, pain: Bell, startup: UsersRound };
+const pad = (n: number) => String(n).padStart(2, "0");
+const todayText = () => {
+  const d = new Date();
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
+};
+const monthText = (ym: string | null) => (ym ? ym.replace("-", ".") : "-");
 
 const now = () => new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
 const uid = (prefix: string) => `${prefix}${Date.now()}${Math.random().toString(16).slice(2, 7)}`;
@@ -65,11 +66,27 @@ export function SsuMateApp() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const busyRef = useRef(false);
   const [busy, setBusy] = useState(false);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [statsFailed, setStatsFailed] = useState(false);
+  const today = useMemo(() => todayText(), []);
   const [sourceId, setSourceId] = useState<string | null>(null);
 
   const active = sessions.find((session) => session.id === activeId) ?? null;
   const clubsById = useMemo(() => new Map(CLUBS.map((club) => [club.id, club])), []);
   const currentScreen: Screen = { view, myTab, clubPageId };
+
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    fetchStats().then((r) => {                       // 홈과 마이페이지의 숫자, 자료, 브리핑, 추천 질문은 서버(DB)에서 온다
+      if (!alive) return;
+      if (r.ok) setStats(r.data);
+      else setStatsFailed(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
@@ -253,7 +270,9 @@ export function SsuMateApp() {
             <ChatView
               active={active}
               user={user}
-              assets={assets}
+              stats={stats}
+              statsFailed={statsFailed}
+              today={today}
               onSend={sendText}
               onSource={setSourceId}
               busy={busy}
@@ -408,7 +427,7 @@ function Sidebar({ open, sessions, activeId, user, view, onView, onNew, onSelect
   );
 }
 
-function ChatView({ active, user, assets, onSend, onSource, busy, onMenu }: { active: ChatSession; user: UserProfile; assets: Asset[]; onSend: (text: string) => void; onSource: (id: string) => void; busy: boolean; onMenu: () => void }) {
+function ChatView({ active, user, stats, statsFailed, today, onSend, onSource, busy, onMenu }: { active: ChatSession; user: UserProfile; stats: Stats | null; statsFailed: boolean; today: string; onSend: (text: string) => void; onSource: (id: string) => void; busy: boolean; onMenu: () => void }) {
   const empty = active.messages.length === 0;
   const chatWrapRef = useRef<HTMLDivElement>(null);
   const lastMessageId = active.messages.at(-1)?.id;
@@ -427,8 +446,8 @@ function ChatView({ active, user, assets, onSend, onSource, busy, onMenu }: { ac
 
   return (
     <>
-      <Topbar onMenu={onMenu} title="슈메이트 에이전트" subtitle={`동아리 데이터 ${CLUBS.length}곳 · 창업지원단 자료 ${assets.length}건 연결됨`} icon={<Bot size={17} />} />
-      {empty ? <HomeComposer user={user} onSend={onSend} assetCount={assets.length} /> : (
+      <Topbar onMenu={onMenu} title="슈메이트 에이전트" subtitle={stats ? `동아리 ${stats.club_count}곳 / 문서 ${stats.document_count}건 / 데이터 기준 ${monthText(stats.data_range.last)}` : statsFailed ? MSG_DISCONNECTED : "채팅 서버에 연결하는 중..."} icon={<Bot size={17} />} />
+      {empty ? <HomeComposer user={user} onSend={onSend} stats={stats} statsFailed={statsFailed} today={today} /> : (
         <>
           <div className="chatwrap" ref={chatWrapRef}><div className="msgs">
             {active.messages.map((message) => (
@@ -453,15 +472,17 @@ function Topbar({ title, subtitle, icon, onMenu, actions }: { title: string; sub
   );
 }
 
-function HomeComposer({ user, onSend, assetCount }: { user: UserProfile; onSend: (text: string) => void; assetCount: number }) {
+function HomeComposer({ user, onSend, stats, statsFailed, today }: { user: UserProfile; onSend: (text: string) => void; stats: Stats | null; statsFailed: boolean; today: string }) {
   return (
     <div className="home"><div className="home-in">
       <h1 className="hero">안녕하세요, {user.name}님.</h1>
       <p className="hero-sub">학생 활동 데이터와 창업지원단의 기존 사업자료를 바탕으로 필요한 정보를 찾아드릴게요.<br />무엇을 확인하고 싶으신가요?</p>
-      <ComposerFrame onSend={onSend} placeholder="궁금한 점을 물어보세요. 예: 이번 학기 기획 거리 보여줘" footer={`동아리 ${CLUBS.length}곳 · 창업지원단 자료 ${assetCount}건`} />
-      <div className="quick">{QUICK.map((item) => {
-        const Icon = item.icon;
-        return <button className="qc" key={item.title} onClick={() => onSend(item.query)}><Icon size={19} /><b>{item.title}</b><span>{item.desc}</span></button>;
+      <p className="hero-date">오늘 {today}{stats ? ` / 데이터 기준 ${monthText(stats.data_range.last)}` : ""}</p>
+      <ComposerFrame onSend={onSend} placeholder="궁금한 점을 물어보세요. 예: 이번 학기 기획 거리 보여줘" footer={stats ? `동아리 ${stats.club_count}곳, 창업지원단 자료 ${stats.internal_document_count}건` : "근거 기반 응답"} />
+      {statsFailed ? <p className="hero-date">{MSG_DISCONNECTED}</p> : null}
+      <div className="quick">{(stats?.suggestions ?? []).map((item) => {
+        const Icon = QUICK_ICONS[item.id] ?? Search;
+        return <button className="qc" key={item.id} onClick={() => onSend(item.question)}><Icon size={19} /><b>{item.title}</b><span>{item.desc}</span></button>;
       })}</div>
       {/* 기획안 만들기 진입점: 백엔드 /api/plan 이 생기면 여기에 버튼을 다시 둔다 (지금은 숨김) */}
       <div className="homefoot"><b>모든 답변에 근거가 붙습니다</b><span>활동보고서와 회의록의 시점과 건수를 함께 보여줍니다</span></div>

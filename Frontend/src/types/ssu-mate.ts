@@ -111,8 +111,22 @@ export type ChatSession = {
 
 export type Brief = {
   club: string;
+  month: string;
+  what: string;
   from: number;
   to: number;
-  what: string;
-  when: string;
+};
+
+// /api/stats 응답 (Backend 의 api/stats.py)
+export type Suggestion = { id: string; title: string; desc: string; question: string };
+
+export type Stats = {
+  club_count: number;
+  document_count: number;
+  internal_document_count: number;
+  data_range: { first: string | null; last: string | null };
+  months: string[];
+  suggestions: Suggestion[];
+  assets: Asset[];
+  briefs: Brief[];
 };

@@ -58,7 +58,6 @@ export type UserProfile = {
   email: string;
   rank: string;
   department: string;
-  duty?: string;
 };
 
 // /api/chat 응답 (Backend 의 api/format.py 형식)

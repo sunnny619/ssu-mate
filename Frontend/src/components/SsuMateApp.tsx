@@ -136,12 +136,13 @@ export function SsuMateApp() {
   }
 
   function login(form: FormData) {
-    const profile = {
-      name: joinMode ? String(form.get("name") || "김직원") : "김직원",
-      email: String(form.get("email") || "startup@ssu.ac.kr"),
-      rank: joinMode ? String(form.get("rank") || "팀원") : "팀원",
-      department: joinMode ? String(form.get("department") || "창업지원단") : "창업지원단",
-      duty: "대학혁신지원사업 학부생 대상 창업지원 프로그램 기획·운영",
+    // 입력한 값만 쓴다. 로그인에는 이메일만 있으므로 이름은 이메일 앞부분, 직급과 부서는 비운다.
+    const email = String(form.get("email") ?? "").trim();
+    const profile: UserProfile = {
+      name: (joinMode ? String(form.get("name") ?? "").trim() : "") || email.split("@")[0],
+      email,
+      rank: joinMode ? String(form.get("rank") ?? "") : "",
+      department: joinMode ? String(form.get("department") ?? "") : "",
     };
     const session = createSession();
     setUser(profile);
@@ -346,14 +347,14 @@ function AuthScreen({ joinMode, setJoinMode, onSubmit }: { joinMode: boolean; se
         </div>
         {joinMode ? (
           <>
-            <label className="field">이름<input name="name" placeholder="김직원" /></label>
+            <label className="field">이름<input name="name" placeholder="이름" required /></label>
             <div className="row2">
               <label className="field">직급<select name="rank"><option>팀원</option><option>과장</option><option>팀장</option><option>센터장</option><option>교수</option></select></label>
               <label className="field">부서<select name="department"><option>창업지원단</option><option>교수학습혁신센터</option><option>진로취업센터</option></select></label>
             </div>
           </>
         ) : null}
-        <label className="field">이메일<input name="email" type="email" placeholder="name@ssu.ac.kr" defaultValue="startup@ssu.ac.kr" /></label>
+        <label className="field">이메일<input name="email" type="email" placeholder="name@ssu.ac.kr" required /></label>
         <button className="btn block" type="submit">{joinMode ? "가입하고 시작하기" : "로그인"}</button>
         <div className="auth-note">기능명세서를 화면으로 확인하는 프로토타입입니다. 실제 인증은 동작하지 않으며, 어떤 값을 넣어도 들어갈 수 있습니다.</div>
       </form>
@@ -386,7 +387,7 @@ function Rail({ user, view, myTab, settingsOpen, setSettingsOpen, onNavigate, on
         </button>
         {settingsOpen ? (
           <div className="popmenu">
-            <div className="em"><b>{user.name} {user.rank}</b>{user.email}</div>
+            <div className="em"><b>{[user.name, user.rank].filter(Boolean).join(" ")}</b>{user.email}</div>
             <button onClick={onLogout}><LogOut size={17} />로그아웃</button>
           </div>
         ) : null}
@@ -426,7 +427,7 @@ function Sidebar({ open, sessions, activeId, user, view, onView, onNew, onSelect
           </div>
         )) : <div className="empty-small">검색 결과가 없습니다.</div>}
       </div>
-      <div className="side-bot"><div className="avatar">{user.name[0]}</div><div><div className="n">{user.name}</div><div className="m">{user.department} · {user.rank}</div></div></div>
+      <div className="side-bot"><div className="avatar">{user.name[0]}</div><div><div className="n">{user.name}</div><div className="m">{[user.department, user.rank].filter(Boolean).join(" · ") || user.email}</div></div></div>
     </aside>
   );
 }
@@ -638,7 +639,7 @@ function MyPageView({ user, tab, setTab, assets, briefs, loading, failed, recent
   ];
   return (
     <>
-      <Topbar onMenu={onMenu} title="마이페이지" subtitle={`${user.department} · ${user.name} ${user.rank}${user.duty ? ` · ${user.duty}` : ""}`} actions={<button className="btn ghost sm" onClick={onChat}>채팅으로 돌아가기</button>} />
+      <Topbar onMenu={onMenu} title="마이페이지" subtitle={[user.department, [user.name, user.rank].filter(Boolean).join(" ")].filter(Boolean).join(" · ")} actions={<button className="btn ghost sm" onClick={onChat}>채팅으로 돌아가기</button>} />
       <div className="mp"><div className="mp-in"><h1>{tabs.find((item) => item.key === tab)?.label}</h1><p className="sub">저장된 자료와 최근 조회한 동아리를 확인합니다.</p><div className="mtabs" role="tablist">{tabs.map((item) => <button key={item.key} role="tab" aria-selected={tab === item.key} onClick={() => setTab(item.key)}>{item.label}<span>{item.count}</span></button>)}</div>
         {(tab === "assets" || tab === "briefs") && (loading || failed) ? <div className="mp-empty"><b>{failed ? MSG_DISCONNECTED : "불러오는 중..."}</b></div> : null}
         {tab === "assets" && !loading && !failed ? <AssetsTab assets={assets} /> : null}

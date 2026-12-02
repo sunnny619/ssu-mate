@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "index.py": {
+      "maxDuration": 120,
+      "excludeFiles": "{tests/**,samples/**,storage/**,reports/**,agent/runs/**,agent/.cache/**,migrations/**,.pytest_cache/**}"
+    }
+  }
+}

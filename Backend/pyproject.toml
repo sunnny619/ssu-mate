@@ -1,0 +1,16 @@
+# Vercel 배포용 (Root Directory = Backend). 의존성 목록은 requirements-api.txt 와 같다 (tests/test_deploy.py 가 확인).
+# 로컬 개발은 requirements.txt (전체) 로 설치한다. 이 파일은 패키지를 빌드하지 않는다.
+[project]
+name = "ssu-mate-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110",
+    "psycopg[binary]>=3.2",
+    "psycopg_pool>=3.2",
+    "python-dotenv>=1.0",
+    "google-genai>=3.6",
+]
+
+[tool.uv]
+package = false

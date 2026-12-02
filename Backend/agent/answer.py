@@ -9,7 +9,7 @@ tag 는 문장이 인용한 source_ids 의 문서 종류로 결정한다 (Item.k
 """
 from dataclasses import dataclass, field
 
-TAGS = ("동아리", "내부", "메모", "일반")
+TAGS = ("동아리", "내부", "메모", "제안", "일반")
 TAG_PRIORITY = ("동아리", "내부", "메모")
 MAX_SHOWN_SOURCES = 3                       # 문장마다 화면에 보이는 대표 출처 수 (나머지는 total_sources 로 "외 N건")
 SCHEMA = {
@@ -18,7 +18,8 @@ SCHEMA = {
         "sentences": {"type": "array", "items": {
             "type": "object", "required": ["text", "source_ids"],
             "properties": {"text": {"type": "string"},
-                           "source_ids": {"type": "array", "items": {"type": "string"}}}}},
+                           "source_ids": {"type": "array", "items": {"type": "string"}},
+                           "proposal": {"type": "boolean"}}}},
         "abstained": {"type": "boolean"}},
 }
 
@@ -28,9 +29,10 @@ class Sentence:
     text: str
     tag: str
     source_ids: list = field(default_factory=list)
+    proposal: bool = False                      # 추천 유형의 제안 문장 (LLM 이 표시, 태그 "제안" 은 코드가 붙인다)
 
     def to_dict(self):
-        return {"text": self.text, "tag": self.tag, "source_ids": list(self.source_ids),
+        return {"text": self.text, "tag": self.tag, "source_ids": list(self.source_ids), "proposal": self.proposal,
                 "shown_source_ids": list(self.source_ids[:MAX_SHOWN_SOURCES]), "total_sources": len(self.source_ids)}
 
 
@@ -54,12 +56,15 @@ def parse(obj) -> Answer:
         ids = s.get("source_ids", [])
         if not isinstance(ids, list) or not all(isinstance(x, str) for x in ids):
             raise ValueError(f"sentences[{i}].source_ids 는 문자열 목록이어야 함")
-        out.append(Sentence(s["text"].strip(), "", ids))      # LLM 이 tag 를 보내도 무시: 코드가 정한다
+        out.append(Sentence(s["text"].strip(), "", ids, s.get("proposal") is True))      # LLM 이 tag 를 보내도 무시: 코드가 정한다
     return Answer(out, bool(obj.get("abstained", False)))
 
 
 def assign_tags(sentences, items_by_id: dict) -> None:
     """문장의 tag 를 인용한 항목의 문서 종류로 정한다 (동아리 > 내부 > 메모, 출처 없으면 일반)."""
     for s in sentences:
+        if s.proposal:
+            s.tag = "제안"
+            continue
         kinds = {items_by_id[x].kind for x in s.source_ids if x in items_by_id}
         s.tag = next((k for k in TAG_PRIORITY if k in kinds), "일반")

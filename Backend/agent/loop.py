@@ -1,6 +1,6 @@
 """에이전트 루프: 질문마다 LLM 호출 "계획 1회 + 답변 1회" (추가 호출은 질문당 최대 1회, 아래 EXTRA_CALLS).
 
-1. 계획 호출 (LLM 1회, 캐시): 질문 다시 쓰기, 유형(내부, 통계, 외부, 일반), 검색 키워드, 도구 계획(인자 포함)을 JSON 으로 받는다.
+1. 계획 호출 (LLM 1회, 캐시): 질문 다시 쓰기, 유형(내부, 통계, 외부, 추천, 일반), 검색 키워드, 도구 계획(인자 포함)을 JSON 으로 받는다.
 2. 도구는 코드가 실행한다. 내부, 통계, 외부 질문이면 search_evidence 를 먼저 반드시 실행하고 (모델이 계획에 넣지 않아도),
    이어서 계획의 도구를 순서대로 실행한다. 질문당 실행은 강제 검색을 포함해 최대 MAX_TOOL_CALLS 번.
    인자 검증에 실패한 호출은 실행하지 않고 한도에 세지 않는다 (tools.run_tool 이 코드로 한 번 고쳐 본다). 같은 도구는 두 번까지만 시도.
@@ -27,7 +27,8 @@ EXTRA_CALLS = 1                  # 계획 형식 오류 재요청 + 답변 재�
 MAX_ATTEMPTS_PER_TOOL = 2        # 같은 도구는 첫 시도 + 재시도 1번까지만
 EXTERNAL_NOTICE = "외부 검색은 아직 지원하지 않습니다."
 ABSTAIN_HEAD = "자료에 없습니다."
-TYPES = ("내부", "통계", "외부", "일반")
+TYPES = ("내부", "통계", "외부", "추천", "일반")
+RECOMMEND_TOOLS = ("trend_overview", "pain_point_stats", "startup_watchlist")      # 추천 유형: 코드가 정한 고정 계획 (모델이 고르지 않음)
 _WORD = re.compile(r"[0-9A-Za-z가-힣]{2,}")
 
 
@@ -52,7 +53,7 @@ class Turn:
 
     @classmethod
     def from_dict(cls, d: dict) -> "Turn":
-        a = ans.Answer([ans.Sentence(s["text"], s["tag"], s["source_ids"]) for s in d["answer"]["sentences"]],
+        a = ans.Answer([ans.Sentence(s["text"], s["tag"], s["source_ids"], s.get("proposal", False)) for s in d["answer"]["sentences"]],
                        d["answer"]["abstained"])
         return cls(d["question"], d["rewritten"], d["type"], a, d["sources"], d["tool_calls"], d["usage"], d["dropped"],
                    d.get("cached", False))
@@ -92,7 +93,7 @@ class Agent:
         out = json.loads(text)
         if not isinstance(out, dict) or out.get("type") not in TYPES or not isinstance(out.get("rewritten"), str) \
                 or not out["rewritten"].strip():
-            raise ValueError("rewritten 이 비었거나 type 이 내부, 통계, 외부, 일반 중 하나가 아님")
+            raise ValueError("rewritten 이 비었거나 type 이 내부, 통계, 외부, 추천, 일반 중 하나가 아님")
         tools = out.get("tools") or []
         if not isinstance(tools, list) or not all(isinstance(t, dict) for t in tools):
             raise ValueError("tools 는 {name, start, end} 객체의 목록이어야 함")
@@ -159,7 +160,10 @@ class Agent:
         turn.rewritten, turn.qtype = plan["rewritten"], plan["type"]
         results, attempts = [], {}
 
-        if turn.qtype != "일반":
+        if turn.qtype == "추천":                                  # 막연한 요청: 검색 없이 도구 3개를 고정 순서로 (도구 한도 3회 안)
+            for name in RECOMMEND_TOOLS:
+                self._run(turn, results, attempts, name, {})
+        elif turn.qtype != "일반":
             args = {"keywords": plan["keywords"] or [turn.rewritten]}
             for k in ("start_month", "end_month"):
                 if plan[k]:
@@ -225,6 +229,9 @@ class Agent:
             except ValueError as e:
                 err = f"- 형식 오류: {e}"
                 continue
+            for sent in parsed.sentences:
+                if turn.qtype != "추천":
+                    sent.proposal = False                      # 제안 표시는 추천 유형에서만 인정한다
             answer = parsed                                    # 마지막으로 읽힌 답을 가진다 (두 번째가 깨져도 첫 답의 통과 문장은 살림)
             fails = check.check_sentences(answer.sentences, items, turn.rewritten, need_src(turn, answer))
             if not fails:

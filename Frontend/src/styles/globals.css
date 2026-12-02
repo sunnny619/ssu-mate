@@ -637,3 +637,24 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* 챗봇 API 답변 (ChatAnswer.tsx) */
+.ans-notice { background: var(--line2); color: var(--text2); border-left: 3px solid var(--border); border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; font-size: 12.5px; }
+.ans-body.abstained { background: #fafafa; border: 1px dashed var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text2); }
+.ans-abstain-title { font-weight: 700; color: var(--text); margin-bottom: 6px; font-size: 13px; }
+.ans-sent { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin: 0 0 10px; line-height: 1.6; }
+.ans-sent:last-child { margin-bottom: 0; }
+.ans-text { flex: 1 1 100%; white-space: pre-wrap; }
+.tagchip { order: -1; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 7px; border: 1px solid transparent; }
+.tagchip.club { background: var(--blue-50); color: var(--blue-ink); border-color: var(--blue-100); }
+.tagchip.internal { background: var(--purple-50); color: var(--purple-ink); border-color: var(--purple-100); }
+.tagchip.note { background: #fff6e0; color: var(--amber); border-color: #f1dcaa; }
+.tagchip.general { background: var(--line2); color: var(--text2); border-color: var(--line); }
+.srcrow { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.srcchip { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--line); background: var(--white); color: var(--text2); border-radius: 99px; padding: 2px 10px; font-size: 11.5px; cursor: pointer; }
+.srcchip:hover { border-color: var(--blue); color: var(--blue-ink); }
+.srcmore { font-size: 11.5px; color: var(--muted); }
+.bub.err { background: #fdf2f2; border: 1px solid #f3d0d0; }
+.bub.pendingbub { color: var(--text2); }
+.srcquote { margin: 6px 0 14px; padding: 10px 12px; background: var(--line2); border-left: 3px solid var(--blue-100); border-radius: 4px; font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; color: var(--text); }
+.srcrefs { margin: 6px 0 0; padding-left: 18px; font-size: 12px; color: var(--text2); line-height: 1.7; }

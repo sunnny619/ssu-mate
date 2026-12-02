@@ -95,13 +95,46 @@ export type IdeaBlock = {
   external?: string;
 };
 
+// /api/chat 응답 (Backend 의 api/format.py 형식)
+export type AnswerTag = "동아리" | "내부" | "메모" | "일반";
+
+export type ChatSource = {
+  id: string;
+  label: string;
+  org: string;
+  file: string | null;
+  page_or_date: string;
+};
+
+export type ChatSentence = {
+  text: string;
+  tag: AnswerTag;
+  sources: ChatSource[];
+  total_sources: number;
+};
+
+export type ChatAnswer = {
+  sentences: ChatSentence[];
+  abstained: boolean;
+  notice?: string;
+};
+
+// /api/sources/{id} 응답
+export type SourceDetail = ChatSource & {
+  text: string;
+  refs: { file: string | null; page_or_date: string; where: string }[];
+};
+
 export type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   text: string;
   time: string;
   chips?: string[];
-  kind?: "match" | "profile" | "plan" | "mail" | "richMatch" | "similarPrograms" | "brief" | "ideas";
+  kind?: "match" | "profile" | "plan" | "mail" | "richMatch" | "similarPrograms" | "brief" | "ideas" | "answer";
+  answer?: ChatAnswer;
+  pending?: boolean;
+  isError?: boolean;
   clubIds?: string[];
   planId?: string;
   mailId?: string;

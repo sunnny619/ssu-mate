@@ -16,7 +16,6 @@ import {
   Search,
   Send,
   Settings,
-  UserRound,
   UsersRound,
 } from "lucide-react";
 import { CLUBS, CLUBS_META, DIVISIONS, INITIAL_ASSETS, INITIAL_BRIEFS, MONTHS } from "@/data/ssu-mate";
@@ -1303,7 +1302,7 @@ function MyPageView({ user, tab, setTab, plans, mails, assets, recent, clubsById
   return (
     <>
       <Topbar onMenu={onMenu} title="마이페이지" subtitle={`${user.department} · ${user.name} ${user.rank}${user.duty ? ` · ${user.duty}` : ""}`} actions={<button className="btn ghost sm" onClick={onChat}>채팅으로 돌아가기</button>} />
-      <div className="mp"><div className="mp-in"><h1>{tabs.find((item) => item.key === tab)?.label}</h1><p className="sub">채팅에서 만들거나 조회한 내용을 여기서 다시 확인합니다.</p><div className="mtabs">{tabs.map((item) => <button key={item.key} aria-selected={tab === item.key} onClick={() => setTab(item.key)}>{item.label}<span>{item.count}</span></button>)}</div>
+      <div className="mp"><div className="mp-in"><h1>{tabs.find((item) => item.key === tab)?.label}</h1><p className="sub">채팅에서 만들거나 조회한 내용을 여기서 다시 확인합니다.</p><div className="mtabs" role="tablist">{tabs.map((item) => <button key={item.key} role="tab" aria-selected={tab === item.key} onClick={() => setTab(item.key)}>{item.label}<span>{item.count}</span></button>)}</div>
         {tab === "plans" ? <PlansTab plans={plans} clubsById={clubsById} onDownload={onDownload} onChat={onChat} /> : null}
         {tab === "mails" ? <MailsTab mails={mails} clubsById={clubsById} onCopy={onCopy} /> : null}
         {tab === "assets" ? <AssetsTab assets={assets} onAddAsset={onAddAsset} /> : null}

@@ -15,7 +15,7 @@ export function ChatAnswerView({ answer, onSource }: { answer: Answer; onSource:
       {answer.notice ? <div className="ans-notice" role="note">{answer.notice}</div> : null}
       <div className={answer.abstained ? "ans-body abstained" : "ans-body"}>
         {answer.abstained ? <div className="ans-abstain-title">{ABSTAIN_TEXT}</div> : null}
-        {answer.sentences.map((s, i) => {
+        {answer.sentences.filter((s) => !(answer.abstained && s.text.trim().replace(/\.$/, "") === ABSTAIN_TEXT)).map((s, i) => { // 제목과 같은 문장은 한 번만
           const more = s.total_sources - s.sources.length;
           return (
             <div className="ans-sent" key={i}>
